@@ -1,0 +1,38 @@
+name: Build 30-minute documentary film
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  film:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+      - name: Build full documentary MP4
+        run: bash scripts/build-documentary.sh
+      - name: Upload final film and production assets
+        uses: actions/upload-artifact@v4
+        with:
+          name: prostokvashino-documentary-film
+          path: |
+            build/film/prostokvashino-documentary-30min.mp4
+            build/film/film-metadata.json
+            build/audio/narration-ru.mp3
+          if-no-files-found: error
+          retention-days: 90
+      - name: Commit film metadata
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add build/film/film-metadata.json
+          git diff --cached --quiet || git commit -m "Add verified documentary film metadata"
+          git push
