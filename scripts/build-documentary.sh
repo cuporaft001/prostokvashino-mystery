@@ -47,13 +47,13 @@ ffmpeg -y -i "$INTRO" -an -vf "scale=1280:720:force_original_aspect_ratio=increa
 
 audio_seconds="$(ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 "$AUDIO")"
 target_seconds="$(python3 -c "print(max(60.0, float('$audio_seconds') - 10.0))")"
-segment_seconds="$(python3 -c "print(float('$target_seconds') / 12.0)")"
+segment_seconds="$(python3 -c "print(float('$target_seconds') / 20.0)")"
 font="/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
 
 for i in "${!names[@]}"; do
   file="$ASSETS/${names[$i]}.png"
   clip="$OUT/clips/clip-$(printf '%02d' "$i").mp4"
-  label="${chapters[$i]}"
+  label="${chapters[$i]//:/\\:}"
   # A slow, varied Ken Burns move keeps the stills cinematic rather than static.
   if (( i % 2 == 0 )); then
     motion="zoompan=z='min(zoom+0.000035,1.10)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s=1280x720:fps=24"
