@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Тайна Простоквашино — Цена чуда</title>
+<meta name="description" content="Фанатская документальная реконструкция: Дядя Фёдор, чудо-энергия Простоквашино и цена волшебного посоха.">
+<style>
+:root{--ink:#07111d;--ice:#a9d8e6;--paper:#eef4f3;--muted:#a3b4be;--gold:#e7bb78}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#050b13;color:var(--paper);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+body{overflow-x:hidden}.film{min-height:100svh;display:grid;grid-template-rows:auto 1fr auto;position:relative;background:radial-gradient(ellipse at 75% 65%,#15334a 0,#091624 35%,#050b13 76%)}
+.film:before,.film:after{content:"";position:absolute;inset:0;pointer-events:none}
+.film:before{opacity:.55;background-image:radial-gradient(2px 2px at 12% 18%,#dff8ff 55%,transparent 100%),radial-gradient(1px 1px at 76% 32%,#dff8ff 55%,transparent 100%),radial-gradient(2px 2px at 87% 78%,#dff8ff 55%,transparent 100%),radial-gradient(1px 1px at 34% 72%,#dff8ff 55%,transparent 100%);background-size:230px 190px}
+.film:after{background:linear-gradient(90deg,rgba(3,8,15,.88),rgba(3,8,15,.36) 72%,rgba(3,8,15,.18))}
+header,main,footer{position:relative;z-index:1}.top{display:flex;justify-content:space-between;align-items:center;padding:24px clamp(20px,5vw,72px);border-bottom:1px solid #ffffff18;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+main{display:flex;align-items:center;padding:clamp(28px,8vh,92px) clamp(20px,9vw,140px);min-height:600px}
+.content{width:min(850px,100%);animation:reveal .8s ease both}.eyebrow{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--ice);margin-bottom:26px}
+h1{font-size:clamp(42px,8vw,104px);line-height:.98;letter-spacing:-.055em;font-weight:750;margin:0 0 28px;max-width:950px}
+.copy{max-width:720px;color:#d4e0e6;font-size:clamp(17px,2vw,24px);line-height:1.55}.sub{color:var(--muted);font-size:14px;letter-spacing:.05em;margin-top:30px}
+.progress{height:3px;background:#ffffff1a}.bar{height:100%;width:0;background:var(--ice);transition:width .25s linear}
+.controls{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:22px clamp(20px,5vw,72px) 28px;border-top:1px solid #ffffff18;background:#030811b8}
+button{border:1px solid #9dcbd64d;color:var(--paper);background:#102334;padding:12px 18px;border-radius:4px;font:inherit;cursor:pointer}button.primary{background:var(--ice);color:#07111d;border-color:var(--ice);font-weight:700}button:disabled{opacity:.4;cursor:not-allowed}
+.meta{margin-left:auto;color:var(--muted);font-size:12px;letter-spacing:.14em}.note{font-size:11px;color:#8da2af;padding:12px clamp(20px,5vw,72px);line-height:1.5}
+@keyframes reveal{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:600px){.top{font-size:10px}.controls{gap:8px}.meta{width:100%;margin-left:0}button{padding:10px 12px}}
+</style>
+</head>
+<body>
+<div class="film">
+<header class="top"><span>Независимое расследование · выпуск 01</span><span id="counter">01 / 09</span></header>
+<main><section class="content" aria-live="polite">
+<div class="eyebrow" id="eyebrow">ПРОЛОГ · 00:00–00:28</div>
+<h1 id="title">ТАЙНА<br>ПРОСТОКВАШИНО</h1>
+<div class="copy" id="copy">А что, если тихая деревня — аномальная зона, а Дядя Фёдор однажды стал Дедом Морозом?</div>
+<div class="sub" id="subtitle">ФАНАТСКАЯ ДОКУМЕНТАЛЬНАЯ РЕКОНСТРУКЦИЯ</div>
+</section></main>
+<div class="progress"><div class="bar" id="bar"></div></div>
+<footer>
+<div class="controls">
+<button class="primary" id="play">▶ Воспроизвести фильм</button>
+<button id="prev">← Назад</button><button id="next">Далее →</button>
+<button id="voice">Озвучка: включена</button>
+<div class="meta" id="time">00:00 / 04:42</div>
+</div>
+<div class="note">Это авторская фанатская теория, а не подтверждённый канон. Голос создаётся системным синтезатором речи браузера. Для полноценного релиза замените его на записанную дикторскую дорожку и добавьте лицензированную музыку.</div>
+</footer>
+</div>
+<script>
+const scenes = [
+{time:"00:00–00:28",seconds:28,chapter:"ПРОЛОГ",title:"ТАЙНА<br>ПРОСТОКВАШИНО",copy:"Есть одна тихая деревня, в которой случайности слишком часто становятся чудесами. Что, если Простоквашино — не просто место, а аномальная территория, где сама реальность реагирует на желания жителей?",sub:"ДЕРЕВНЯ, КОТОРАЯ НЕ ДОЛЖНА СУЩЕСТВОВАТЬ"},
+{time:"00:28–00:58",seconds:30,chapter:"ГЛАВА 1",title:"ЧУДО-<br>ЭНЕРГИЯ",copy:"Согласно нашей теории, под деревней скрывается источник энергии. Он меняет ход событий, исполняет желания и открывает проходы между мирами. Пока источник в равновесии, Простоквашино живёт по собственным странным законам.",sub:"ГИПОТЕЗА № 1 · АНОМАЛЬНАЯ ЗОНА"},
+{time:"00:58–01:28",seconds:30,chapter:"ГЛАВА 2",title:"ДВА<br>ДРУГА",copy:"Матроскин и Шарик были для Фёдора семьёй — его маленьким миром. Но в одной временной линии происходит трагедия: друзья исчезают. И чудо становится уже не развлечением, а единственным способом исправить прошлое.",sub:"ПОТЕРЯ, С КОТОРОЙ НАЧИНАЕТСЯ ИСТОРИЯ"},
+{time:"01:28–02:00",seconds:32,chapter:"ГЛАВА 3",title:"ТРЕЩИНА<br>В РЕАЛЬНОСТИ",copy:"Фёдор изучает энергию и собирает её в светящийся шар. Эксперимент пробивает границу привычного мира. За ней оказывается мультивселенная: множество реальностей, альтернативных деревень и других версий самого Фёдора.",sub:"ПЕРВЫЙ ПРОХОД МЕЖДУ МИРАМИ"},
+{time:"02:00–02:34",seconds:34,chapter:"ГЛАВА 4",title:"ПОСОХ",copy:"В одной из линий будущего Фёдор становится Дедом Морозом. Он собирает энергию Простоквашино в посох и получает возможность переходить между мирами и исполнять желания. Теперь он дарит другим то чудо, которого когда-то не хватило ему самому.",sub:"СИЛА ДЛЯ МНОЖЕСТВА МИРОВ"},
+{time:"02:34–03:08",seconds:34,chapter:"ГЛАВА 5",title:"ЦЕНА<br>ЧУДА",copy:"Но энергия поддерживала не только волшебство — она удерживала саму аномальную деревню. Забрав её в посох, Фёдор лишает зону опоры. Следы Матроскина и Шарика исчезают, а шанс вернуть друзей становится всё слабее.",sub:"СИЛА СОХРАНЕНА · СВЯЗЬ ПОТЕРЯНА"},
+{time:"03:08–03:38",seconds:30,chapter:"ГЛАВА 6",title:"ПЕЧКИН И<br>КУРОЧКИН?",copy:"А что, если Печкин — это Курочкин из истории о Васе Куролесове, скрывший прошлое и начавший новую жизнь? В этой версии энергия отказывает ему в велосипеде из-за прежних поступков. Но Фёдор даёт ему второй шанс.",sub:"ГИПОТЕЗА № 2 · ТАЙНА ПОЧТАЛЬОНА"},
+{time:"03:38–04:08",seconds:30,chapter:"ГЛАВА 7",title:"СНЕГУРОЧКА",copy:"Посох замечает одиночество хозяина. Энергия продолжает действовать самостоятельно и создаёт Фёдору спутницу — Снегурочку. Не по прямому приказу, а словно чтобы он больше не оставался один. Её искусственное происхождение не отменяет подлинности чувств.",sub:"СОЗДАНА ИЗ СОСТРАДАНИЯ?"},
+{time:"04:08–04:42",seconds:34,chapter:"ФИНАЛ",title:"ПОСЛЕДНЕЕ<br>ЖЕЛАНИЕ",copy:"Дед Мороз помогает другим версиям себя сохранить счастливое детство. Он дарит чудеса всем вокруг. Но своё главное желание исполнить не может: вернуть друзей и дом, которого больше нет. А если главная тайна Деда Мороза — тот, кого он однажды не смог спасти?",sub:"ЧУДЕСА МОЖНО ПОДАРИТЬ ДРУГИМ. НЕ ВСЁ МОЖНО ВЕРНУТЬ СЕБЕ."}
+];
+let index=0,playing=false,voice=true,timer=null,remaining=0,utterance=null;
+const $=id=>document.getElementById(id);
+function speak(text){if(!voice||!('speechSynthesis'in window))return; speechSynthesis.cancel();utterance=new SpeechSynthesisUtterance(text);utterance.lang='ru-RU';utterance.rate=.9;utterance.pitch=.92; speechSynthesis.speak(utterance);}
+function render(){const s=scenes[index];$('eyebrow').textContent=s.chapter+' · '+s.time;$('title').innerHTML=s.title;$('copy').textContent=s.copy;$('subtitle').textContent=s.sub;$('counter').textContent=String(index+1).padStart(2,'0')+' / '+String(scenes.length).padStart(2,'0');$('bar').style.width=((index+1)/scenes.length*100)+'%';$('time').textContent=s.time.replace('–',' / ');$('prev').disabled=index===0;$('next').disabled=index===scenes.length-1;}
+function stop(){playing=false;clearTimeout(timer);timer=null;if('speechSynthesis'in window)speechSynthesis.cancel();$('play').textContent='▶ Продолжить';}
+function advance(){if(index<scenes.length-1){index++;render();if(playing)beginScene();}else{stop();$('play').textContent='↻ Повторить фильм';}}
+function beginScene(){const s=scenes[index];remaining=s.seconds*1000; speak(s.copy); const started=Date.now();const tick=()=>{if(!playing)return;const elapsed=Date.now()-started;const left=Math.max(0,remaining-elapsed);$('time').textContent=s.time+' · '+Math.ceil(left/1000)+' сек';if(left<=0)advance();else timer=setTimeout(tick,250);};tick();}
+$('play').onclick=()=>{if(playing){stop();return;}if(index===scenes.length-1){index=0;render();}playing=true;$('play').textContent='Ⅱ Пауза';beginScene();};
+$('next').onclick=()=>{stop();advance();};$('prev').onclick=()=>{stop();index=Math.max(0,index-1);render();};
+$('voice').onclick=()=>{voice=!voice;$('voice').textContent='Озвучка: '+(voice?'включена':'выключена');if(!voice&&'speechSynthesis'in window)speechSynthesis.cancel();};
+document.addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();$('play').click();}if(e.code==='ArrowRight')$('next').click();if(e.code==='ArrowLeft')$('prev').click();});
+render();
+</script>
+</body></html>
