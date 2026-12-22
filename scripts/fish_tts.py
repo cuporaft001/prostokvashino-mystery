@@ -19,9 +19,9 @@ API_KEY = os.environ.get("FISH_API_KEY", "").strip()
 if not API_KEY:
     raise SystemExit("FISH_API_KEY is missing. Add it as a GitHub Actions secret.")
 MODEL = os.environ.get("FISH_MODEL", "s3-pro")
-# Selected Fish Audio public voice: Morpheus matrix (RU, male, middle-aged,
+# Selected Fish Audio public voice: Инциденты 2.0 (RU, male, middle-aged,
 # deep/low, serious, authoritative, cinematic narration).
-DEFAULT_VOICE_ID = "d5c6dacda7d247e78cd9bf551f112cfd"
+DEFAULT_VOICE_ID = "2270bb203a424d1881678ba5e4b82b54"
 VOICE = os.environ.get("FISH_REFERENCE_ID", "").strip() or DEFAULT_VOICE_ID
 
 raw = SCRIPT.read_text(encoding="utf-8")
