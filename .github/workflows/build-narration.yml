@@ -1,0 +1,51 @@
+name: Build Fish Audio narration
+
+on:
+  workflow_dispatch:
+    inputs:
+      model:
+        description: "Fish Audio model"
+        required: true
+        default: "s3-pro-free"
+        type: choice
+        options:
+          - s3-pro-free
+          - s3-pro
+
+permissions:
+  contents: write
+
+jobs:
+  narration:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+      - name: Generate speech with Fish Audio
+        env:
+          FISH_API_KEY: ${{ secrets.FISH_API_KEY }}
+          FISH_REFERENCE_ID: ${{ secrets.FISH_REFERENCE_ID }}
+          FISH_MODEL: ${{ inputs.model }}
+        run: python3 scripts/fish_tts.py
+      - name: Join narration segments
+        working-directory: build/audio
+        run: |
+          ffmpeg -y -f concat -safe 0 -i concat.txt -c:a libmp3lame -b:a 192k narration-ru.mp3
+          ffprobe -v error -show_entries format=duration,size -of json narration-ru.mp3 > narration-metadata.json
+      - name: Upload audio artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: fish-audio-narration
+          path: build/audio/
+          if-no-files-found: error
+      - name: Commit generated narration
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add build/audio/
+          git diff --cached --quiet || git commit -m "Generate Russian narration with Fish Audio"
+          git push
