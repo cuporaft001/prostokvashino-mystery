@@ -2,7 +2,7 @@
 """Generate Russian narration with Fish Audio REST API.
 
 Required env: FISH_API_KEY
-Optional env: FISH_REFERENCE_ID (a voice model ID owned/usable by this API key)
+Optional env: FISH_REFERENCE_ID (overrides the selected public Russian narrator)
 Optional env: FISH_MODEL (default s3-pro; use s3-pro-free for fair-use testing)
 """
 from __future__ import annotations
@@ -19,7 +19,10 @@ API_KEY = os.environ.get("FISH_API_KEY", "").strip()
 if not API_KEY:
     raise SystemExit("FISH_API_KEY is missing. Add it as a GitHub Actions secret.")
 MODEL = os.environ.get("FISH_MODEL", "s3-pro")
-VOICE = os.environ.get("FISH_REFERENCE_ID", "").strip()
+# Selected Fish Audio public voice: Morpheus matrix (RU, male, middle-aged,
+# deep/low, serious, authoritative, cinematic narration).
+DEFAULT_VOICE_ID = "d5c6dacda7d247e78cd9bf551f112cfd"
+VOICE = os.environ.get("FISH_REFERENCE_ID", "").strip() or DEFAULT_VOICE_ID
 
 raw = SCRIPT.read_text(encoding="utf-8")
 # Drop title and bracketed direction-only lines, retaining scene narration.
@@ -45,9 +48,7 @@ if current.strip():
     chunks.append(current.strip())
 
 def request_audio(chunk: str, index: int) -> Path:
-    payload = {"text": chunk, "format": "mp3", "mp3_bitrate": 192}
-    if VOICE:
-        payload["reference_id"] = VOICE
+    payload = {"text": chunk, "format": "mp3", "mp3_bitrate": 192, "reference_id": VOICE}
     req = Request(
         "https://api.fish.audio/v1/tts",
         data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
@@ -82,5 +83,5 @@ def request_audio(chunk: str, index: int) -> Path:
 parts = [request_audio(chunk, i + 1) for i, chunk in enumerate(chunks)]
 concat = OUT / "concat.txt"
 concat.write_text("".join(f"file '{p.name}'\n" for p in parts), encoding="utf-8")
-print(f"Generated {len(parts)} narration segments with {MODEL}; voice={'custom' if VOICE else 'Fish default'}.")
+print(f"Generated {len(parts)} narration segments with {MODEL}; voice={VOICE}.")
 print(f"Segments: {OUT}")
