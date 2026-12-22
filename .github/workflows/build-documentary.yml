@@ -17,6 +17,8 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y ffmpeg
+      - name: Validate build script
+        run: bash -n scripts/build-documentary.sh
       - name: Build full documentary MP4
         run: bash scripts/build-documentary.sh
       - name: Upload final film and production assets
