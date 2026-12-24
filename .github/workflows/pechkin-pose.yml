@@ -32,7 +32,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git pull --rebase origin main
           git add production/rig-tests/soviet-pechkin
           git commit -m "Add artificial pose test for Soviet Pechkin" || echo "No generated changes"
+          git pull --rebase origin main
           git push
