@@ -1,1 +1,62 @@
-<?xml version="1.0" encoding="UTF-8"?><svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080"><title>Зимняя улица</title><desc>Background plate without characters or lettering.</desc><rect width="1920" height="1080" fill="#71879b"/><circle cx="1550" cy="180" r="75" fill="#d8e6e9"/><path d="M0 580Q500 470 1000 580T1920 540V1080H0Z" fill="#dce5e5"/><path d="M250 570V320L570 160L900 320V640Z" fill="#a98c73" stroke="#67594f" stroke-width="18"/><path d="M200 325L570 90L950 325" fill="#dfe7e7" stroke="#7b7f83" stroke-width="26"/><rect x="410" y="390" width="170" height="180" fill="#7893a4" stroke="#67594f" stroke-width="16"/><path d="M1180 650V410L1440 280L1690 410V690Z" fill="#c6b59b" stroke="#74675b" stroke-width="18"/><path d="M1130 415L1440 220L1740 415" fill="#e7eeee" stroke="#7b7f83" stroke-width="26"/><g fill="#eaf0f0"><circle cx="130" cy="400" r="120"/><circle cx="1770" cy="400" r="145"/></g></svg>
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+<title>Простоквашино — зимняя улица</title>
+<desc>Многослойная зимняя декорация: поздний синий час, дома, сугробы, лес. Без персонажей.</desc>
+<defs>
+ <linearGradient id="nightSky" x2="0" y2="1"><stop stop-color="#243b59"/><stop offset=".58" stop-color="#627e96"/><stop offset="1" stop-color="#c2d0d0"/></linearGradient>
+ <linearGradient id="snow" x2="0" y2="1"><stop stop-color="#edf0e9"/><stop offset="1" stop-color="#a6b8c0"/></linearGradient>
+ <linearGradient id="warmWindow" x2="0" y2="1"><stop stop-color="#fff0b6"/><stop offset="1" stop-color="#d88743"/></linearGradient>
+ <linearGradient id="wood" x2="0" y2="1"><stop stop-color="#a17c62"/><stop offset="1" stop-color="#674d43"/></linearGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="36"/></filter>
+</defs>
+<g id="layer-sky">
+ <rect width="1920" height="1080" fill="url(#nightSky)"/>
+ <circle cx="1530" cy="185" r="94" fill="#e6e5d3" opacity=".66"/>
+ <circle cx="1530" cy="185" r="155" fill="#e6e5d3" opacity=".12" filter="url(#glow)"/>
+ <g fill="#f3f0e2" opacity=".8"><circle cx="240" cy="180" r="3"/><circle cx="380" cy="100" r="3"/><circle cx="620" cy="240" r="4"/><circle cx="980" cy="120" r="3"/><circle cx="1200" cy="260" r="3"/><circle cx="1750" cy="335" r="4"/><circle cx="800" cy="315" r="2"/></g>
+</g>
+<g id="layer-distant-forest" fill="#263d4c" stroke="#1b3142" stroke-width="12" stroke-linejoin="round">
+ <path d="M0 695l110-315 110 315zM170 710l135-395 135 395zM380 700l95-290 95 290zM1450 700l125-390 125 390zM1640 700l120-350 120 350zM1810 705l65-260 65 260z"/>
+</g>
+<g id="layer-distant-snow">
+ <path d="M0 650q230-110 470-15t440-5 430-5 580-20v450H0z" fill="#cdd8d8"/>
+ <path d="M0 740q310-90 560-15t530-10 420-20 410 30" fill="none" stroke="#eef2ed" stroke-width="35" opacity=".55"/>
+</g>
+<g id="layer-houses">
+ <!-- left timber house -->
+ <path d="M245 545l300-220 315 220v270H245z" fill="url(#wood)" stroke="#493a38" stroke-width="16"/>
+ <path d="M205 560l340-260 360 260" fill="none" stroke="#4e3c36" stroke-width="34" stroke-linejoin="round"/>
+ <path d="M225 550l320-235 330 235" fill="none" stroke="#e3e8e5" stroke-width="28" stroke-linejoin="round"/>
+ <path d="M310 540l235-175 245 175" fill="none" stroke="#98735a" stroke-width="12"/>
+ <rect x="330" y="600" width="142" height="130" fill="url(#warmWindow)" stroke="#473934" stroke-width="14"/>
+ <path d="M401 600v130m-71-65h142" stroke="#59433a" stroke-width="9"/>
+ <rect x="600" y="600" width="125" height="205" fill="#493b37" stroke="#3d3332" stroke-width="12"/>
+ <rect x="614" y="615" width="97" height="175" fill="#795b4a"/>
+ <!-- right cottage -->
+ <path d="M1210 560l270-190 285 190v255h-555z" fill="#b7a48a" stroke="#5a514b" stroke-width="15"/>
+ <path d="M1170 575l310-230 325 230" fill="none" stroke="#5b514c" stroke-width="32" stroke-linejoin="round"/>
+ <path d="M1185 565l295-210 300 210" fill="none" stroke="#edf0ec" stroke-width="28" stroke-linejoin="round"/>
+ <rect x="1290" y="610" width="125" height="125" fill="url(#warmWindow)" stroke="#594b43" stroke-width="12"/>
+ <path d="M1352 610v125m-62-62h125" stroke="#58473e" stroke-width="8"/>
+ <rect x="1500" y="615" width="110" height="200" fill="#654b3f" stroke="#453933" stroke-width="12"/>
+</g>
+<g id="layer-snowdrifts">
+ <path d="M0 800q180-100 350-15t340-10 360 0 340-15 530 25v295H0z" fill="url(#snow)"/>
+ <path d="M0 900q260-90 500-15t460-5 500-25 460 25" fill="none" stroke="#f9faf3" stroke-width="30" opacity=".8"/>
+ <path d="M0 1010q210-65 450-15t490-5 520-15 460 5" fill="none" stroke="#9eafb8" stroke-width="9" opacity=".35"/>
+</g>
+<g id="layer-lamppost">
+ <path d="M1050 830V390" stroke="#394852" stroke-width="20"/>
+ <path d="M1010 420h80l-10-75h-60z" fill="#5d6870" stroke="#35434c" stroke-width="10"/>
+ <path d="M1020 412h60l-10-50h-40z" fill="#f8dca0"/>
+ <circle cx="1050" cy="390" r="98" fill="#f6d79a" opacity=".22" filter="url(#glow)"/>
+ <path d="M1005 455q-100 85-160 205" fill="none" stroke="#f4d99e" stroke-width="70" opacity=".12"/>
+</g>
+<g id="layer-footpath">
+ <path d="M600 1080q210-160 395-260 140-72 270 15l300 245z" fill="#b6c1c1"/>
+ <path d="M720 1080q170-140 330-230" fill="none" stroke="#eff0e9" stroke-width="14" opacity=".6"/>
+</g>
+<g id="layer-snowflakes" fill="#f7f8f2" opacity=".8">
+ <circle cx="170" cy="280" r="5"/><circle cx="510" cy="200" r="4"/><circle cx="760" cy="360" r="6"/><circle cx="1110" cy="180" r="4"/><circle cx="1320" cy="300" r="5"/><circle cx="1740" cy="170" r="6"/><circle cx="1850" cy="470" r="4"/><circle cx="880" cy="650" r="4"/>
+</g>
+</svg>

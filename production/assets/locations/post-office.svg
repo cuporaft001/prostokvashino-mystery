@@ -1,1 +1,60 @@
-<?xml version="1.0" encoding="UTF-8"?><svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080"><title>Почта Печкина</title><desc>Background plate without characters or lettering.</desc><rect width="1920" height="1080" fill="#aebfc0"/><rect x="120" y="90" width="520" height="450" fill="#d9e1d8" stroke="#5e6f70" stroke-width="24"/><path d="M380 90V540M120 310H640" stroke="#5e6f70" stroke-width="18"/><rect y="720" width="1920" height="360" fill="#6d8290"/><rect x="260" y="570" width="1420" height="210" rx="18" fill="#3f6882" stroke="#344d5c" stroke-width="22"/><g fill="#d8caa7"><rect x="340" y="620" width="220" height="100"/><rect x="650" y="620" width="220" height="100"/><rect x="960" y="620" width="220" height="100"/><rect x="1270" y="620" width="220" height="100"/><rect x="850" y="120" width="300" height="230"/></g><path d="M900 180H1100M900 230H1100" stroke="#8a6e4f" stroke-width="16"/></svg>
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+<title>Почтовое отделение Простоквашино</title>
+<desc>Самостоятельная декорация почты: рабочая стойка, ячейки корреспонденции, окно и шкафы. Без персонажей.</desc>
+<defs>
+ <linearGradient id="wall" x2="0" y2="1"><stop stop-color="#c5d1c9"/><stop offset="1" stop-color="#8fa3a1"/></linearGradient>
+ <linearGradient id="wood" x2="0" y2="1"><stop stop-color="#9f7551"/><stop offset="1" stop-color="#5a4739"/></linearGradient>
+ <linearGradient id="counter" x2="0" y2="1"><stop stop-color="#57758a"/><stop offset="1" stop-color="#304d63"/></linearGradient>
+ <linearGradient id="glass" x2="0" y2="1"><stop stop-color="#a8c7c9"/><stop offset="1" stop-color="#e5e3c9"/></linearGradient>
+</defs>
+<g id="layer-room">
+ <rect width="1920" height="1080" fill="#6f8590"/>
+ <rect width="1920" height="790" fill="url(#wall)"/>
+ <path d="M0 120H1920M0 240H1920M0 360H1920M0 480H1920M0 600H1920" stroke="#eef0df" stroke-width="7" opacity=".34"/>
+ <rect y="790" width="1920" height="290" fill="#6f5b49"/>
+ <path d="M0 860H1920M0 980H1920" stroke="#b18a62" stroke-width="10" opacity=".45"/>
+</g>
+<g id="layer-window">
+ <rect x="120" y="105" width="480" height="430" fill="#554a43" stroke="#55483d" stroke-width="26"/>
+ <rect x="150" y="135" width="420" height="370" fill="url(#glass)"/>
+ <path d="M150 390q100-85 205-35t215-20v170H150z" fill="#6e8b6c"/>
+ <path d="M355 135v370m-205-195h420" stroke="#665443" stroke-width="18"/>
+ <path d="M120 105q-35 210 0 430m480-430q35 210 0 430" stroke="#b47751" stroke-width="24" fill="none"/>
+</g>
+<g id="layer-letter-slots">
+ <rect x="760" y="105" width="1000" height="450" fill="#9a714c" stroke="#554233" stroke-width="20"/>
+ <g fill="#d0b38b" stroke="#594334" stroke-width="10">
+  <rect x="800" y="145" width="210" height="112"/><rect x="1035" y="145" width="210" height="112"/><rect x="1270" y="145" width="210" height="112"/><rect x="1505" y="145" width="210" height="112"/>
+  <rect x="800" y="278" width="210" height="112"/><rect x="1035" y="278" width="210" height="112"/><rect x="1270" y="278" width="210" height="112"/><rect x="1505" y="278" width="210" height="112"/>
+  <rect x="800" y="411" width="210" height="112"/><rect x="1035" y="411" width="210" height="112"/><rect x="1270" y="411" width="210" height="112"/><rect x="1505" y="411" width="210" height="112"/>
+ </g>
+ <g fill="#73583f"><path d="M840 190h130v12H840zM1075 190h130v12h-130zM1310 190h130v12h-130zM1545 190h130v12h-130zM840 325h130v12H840zM1075 325h130v12h-130zM1310 325h130v12h-130zM1545 325h130v12h-130z"/></g>
+ <g fill="#f1dfb8"><path d="M930 180l45 58h-90zM1165 316l45 58h-90zM1400 445l45 58h-90z"/></g>
+</g>
+<g id="layer-map">
+ <rect x="690" y="610" width="520" height="160" fill="#e0d4b8" stroke="#6c5a49" stroke-width="14"/>
+ <path d="M735 735l105-70 80 35 90-80 130 50" fill="none" stroke="#6a8b7b" stroke-width="12"/>
+ <path d="M735 650l115 55 105-45 110 48" fill="none" stroke="#a46d4a" stroke-width="8"/>
+ <circle cx="840" cy="665" r="12" fill="#a64b3b"/><circle cx="1018" cy="700" r="12" fill="#a64b3b"/>
+</g>
+<g id="layer-counter">
+ <path d="M230 720h1510l-85 115H315z" fill="url(#counter)" stroke="#2f4657" stroke-width="20"/>
+ <path d="M315 835h1340v140H315z" fill="#3c596d" stroke="#2f4657" stroke-width="16"/>
+ <path d="M370 860h1230" stroke="#8ba4ac" stroke-width="7" opacity=".55"/>
+ <rect x="700" y="640" width="240" height="70" fill="#ddceb1" stroke="#4a5150" stroke-width="10"/>
+ <path d="M735 674h170" stroke="#8a6c4a" stroke-width="8"/>
+ <rect x="1310" y="665" width="150" height="65" rx="8" fill="#9a5c43" stroke="#493d36" stroke-width="9"/>
+</g>
+<g id="layer-postbags">
+ <path d="M100 820q-25-140 70-165 130-40 170 80l-15 180q-135 75-225-10z" fill="#8d704a" stroke="#453c34" stroke-width="15"/>
+ <path d="M130 700q75 55 160 0" fill="none" stroke="#d0b17a" stroke-width="12"/>
+ <path d="M1710 820q-25-140 70-165 110-40 140 80l-15 180q-130 75-210-10z" fill="#7b6247" stroke="#453c34" stroke-width="15"/>
+ <path d="M1740 700q70 55 145 0" fill="none" stroke="#d0b17a" stroke-width="12"/>
+</g>
+<g id="layer-ceiling-light">
+ <path d="M960 0v100" stroke="#4d514b" stroke-width="12"/>
+ <path d="M900 100h120l-30 90h-60z" fill="#e1c58d" stroke="#5c5144" stroke-width="12"/>
+ <path d="M920 185h80" stroke="#fff1c8" stroke-width="10"/>
+</g>
+</svg>

@@ -1,1 +1,69 @@
-<?xml version="1.0" encoding="UTF-8"?><svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080"><title>Интерьер дома</title><desc>Background plate without characters or lettering.</desc><rect width="1920" height="1080" fill="#9c7654"/><path d="M100 100V720M360 100V720M620 100V720M880 100V720M1140 100V720M1400 100V720M1660 100V720" stroke="#c69a68" stroke-width="14"/><rect x="700" y="130" width="520" height="390" fill="#d6e5df" stroke="#6b5039" stroke-width="28"/><path d="M960 130V520M700 320H1220" stroke="#6b5039" stroke-width="22"/><rect y="760" width="1920" height="320" fill="#8b6445"/><path d="M0 820H1920M0 930H1920" stroke="#b48b60" stroke-width="18"/><rect x="220" y="590" width="440" height="170" rx="18" fill="#d8c49a" stroke="#684e39" stroke-width="18"/><path d="M280 760V950M600 760V950" stroke="#684e39" stroke-width="24"/><rect x="1360" y="530" width="300" height="230" fill="#c7a46d" stroke="#6b5039" stroke-width="18"/></svg>
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+<title>Дом в Простоквашино — интерьер</title>
+<desc>Тёплый деревянный интерьер с окном, печью и кухонной мебелью. Отдельные группы для параллакса и монтажа.</desc>
+<defs>
+ <linearGradient id="wall" x2="0" y2="1"><stop stop-color="#dfc99e"/><stop offset="1" stop-color="#b58f67"/></linearGradient>
+ <linearGradient id="floor" x2="0" y2="1"><stop stop-color="#a87950"/><stop offset="1" stop-color="#634733"/></linearGradient>
+ <linearGradient id="windowView" x2="0" y2="1"><stop stop-color="#8fb5bd"/><stop offset="1" stop-color="#d5ddc8"/></linearGradient>
+ <linearGradient id="fireGlow" x2="0" y2="1"><stop stop-color="#ffdf91"/><stop offset="1" stop-color="#b85b30"/></linearGradient>
+ <filter id="softGlow"><feGaussianBlur stdDeviation="32"/></filter>
+</defs>
+<g id="layer-room">
+ <rect width="1920" height="1080" fill="#796149"/>
+ <rect x="0" y="0" width="1920" height="790" fill="url(#wall)"/>
+ <path d="M0 130q240-30 480 0t480 0 480 0 480 0M0 270q240-30 480 0t480 0 480 0 480 0" fill="none" stroke="#9f7b59" stroke-width="7" opacity=".35"/>
+ <path d="M80 0V790m260-790V790m260-790V790m260-790V790m260-790V790m260-790V790m260-790V790m260-790V790" stroke="#f1dfbd" stroke-width="5" opacity=".16"/>
+ <rect y="790" width="1920" height="290" fill="url(#floor)"/>
+ <path d="M0 845H1920M0 960H1920" stroke="#d4a778" stroke-width="10" opacity=".45"/>
+ <path d="M0 875l330 205m-20-205 330 205m-20-205 330 205m-20-205 330 205m-20-205 330 205m-20-205 330 205" stroke="#4c382c" stroke-width="5" opacity=".25"/>
+</g>
+<g id="layer-window">
+ <rect x="660" y="115" width="570" height="430" fill="#584338" stroke="#4d392f" stroke-width="26"/>
+ <rect x="690" y="145" width="510" height="370" fill="url(#windowView)"/>
+ <path d="M690 425q120-90 235-15t275-20v125H690z" fill="#8b9b70"/>
+ <path d="M690 470q120-70 230-25t280-15v85H690z" fill="#647b58"/>
+ <path d="M945 145v370m-255-185h510" stroke="#684c36" stroke-width="22"/>
+ <path d="M660 115l-70-20m640 20 70-20" stroke="#6b4c39" stroke-width="18"/>
+ <path d="M640 100q-35 175 10 430 70 10 110-5-60-190-20-425z" fill="#a34e3d" opacity=".9"/>
+ <path d="M1215 100q45 175 0 430-70 10-110-5 55-190 20-425z" fill="#a34e3d" opacity=".9"/>
+ <path d="M630 520q310 80 620 0" stroke="#e9c27f" stroke-width="18" fill="none"/>
+</g>
+<g id="layer-stove">
+ <rect x="140" y="355" width="360" height="465" rx="8" fill="#d4c9b0" stroke="#5b5147" stroke-width="22"/>
+ <path d="M170 380h300v110H170z" fill="#b3a58f" stroke="#67594c" stroke-width="12"/>
+ <rect x="215" y="535" width="210" height="215" fill="#5c4638" stroke="#4d3a30" stroke-width="15"/>
+ <rect x="242" y="560" width="156" height="165" fill="url(#fireGlow)"/>
+ <circle cx="322" cy="645" r="110" fill="#ffb05b" opacity=".22" filter="url(#softGlow)"/>
+ <path d="M170 820h300" stroke="#544437" stroke-width="22"/>
+ <path d="M215 315h215V355H215z" fill="#a9987c" stroke="#5b5147" stroke-width="15"/>
+ <path d="M245 315V105h155v210" fill="#b9ad97" stroke="#5b5147" stroke-width="16"/>
+</g>
+<g id="layer-cupboard">
+ <rect x="1450" y="240" width="335" height="575" fill="#9b6747" stroke="#503b30" stroke-width="22"/>
+ <path d="M1475 270h285v215h-285zM1475 520h285v265h-285z" fill="#be9164" stroke="#684735" stroke-width="14"/>
+ <path d="M1618 270v215m0 35v265" stroke="#684735" stroke-width="12"/>
+ <circle cx="1590" cy="385" r="8" fill="#e5cb91"/><circle cx="1645" cy="385" r="8" fill="#e5cb91"/>
+ <circle cx="1590" cy="650" r="8" fill="#e5cb91"/><circle cx="1645" cy="650" r="8" fill="#e5cb91"/>
+ <path d="M1500 310h235m-235 55h235m-235 55h235" stroke="#d8b487" stroke-width="6" opacity=".6"/>
+</g>
+<g id="layer-table">
+ <path d="M660 700h570l-50 70H710z" fill="#9b6848" stroke="#50392d" stroke-width="18"/>
+ <path d="M730 770l-45 270m480-270 45 270" stroke="#50392d" stroke-width="28"/>
+ <path d="M765 690q100-65 210 0t190 0" fill="none" stroke="#e4d1aa" stroke-width="9"/>
+ <ellipse cx="955" cy="670" rx="85" ry="16" fill="#e9dfc6" stroke="#6b5744" stroke-width="7"/>
+ <path d="M910 650q45-65 90 0" fill="none" stroke="#9c6647" stroke-width="8"/>
+</g>
+<g id="layer-lamp">
+ <path d="M960 0v115" stroke="#50443b" stroke-width="13"/>
+ <path d="M900 115h120l-25 85h-70z" fill="#a34e3d" stroke="#554437" stroke-width="12"/>
+ <path d="M915 190h90" stroke="#e8c77d" stroke-width="8"/>
+ <ellipse cx="960" cy="220" rx="240" ry="110" fill="#f2d394" opacity=".13" filter="url(#softGlow)"/>
+</g>
+<g id="layer-small-props">
+ <path d="M520 760h120" stroke="#5a4030" stroke-width="12"/>
+ <rect x="540" y="690" width="78" height="70" rx="8" fill="#628b8b" stroke="#4b4036" stroke-width="8"/>
+ <path d="M1520 220h250" stroke="#5b4738" stroke-width="12"/>
+ <path d="M1560 195l-25-48 45 10 20-52 28 54 46-17-24 55" fill="#658356" stroke="#4b4538" stroke-width="8"/>
+</g>
+</svg>

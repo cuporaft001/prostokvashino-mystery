@@ -1,1 +1,73 @@
-<?xml version="1.0" encoding="UTF-8"?><svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080"><title>Летнее Простоквашино</title><desc>Background plate without characters or lettering.</desc><rect width="1920" height="1080" fill="#b9d4d8"/><circle cx="1550" cy="180" r="90" fill="#f3d77d"/><path d="M0 590Q400 480 800 580T1920 550V1080H0Z" fill="#8da96b"/><path d="M250 570V300L570 170L900 300V620Z" fill="#c6a06b" stroke="#735a42" stroke-width="18"/><path d="M200 310L570 100L950 310" fill="#805d43" stroke="#604832" stroke-width="24"/><rect x="390" y="370" width="180" height="170" fill="#a8c9ca" stroke="#765c43" stroke-width="18"/><path d="M1180 650V390L1440 270L1690 390V690Z" fill="#d5bd8a" stroke="#806d4d" stroke-width="18"/><path d="M1130 400L1440 220L1740 400" fill="#7b5940" stroke="#604832" stroke-width="22"/><g fill="#416b43"><circle cx="120" cy="440" r="110"/><circle cx="1750" cy="420" r="140"/></g><path d="M0 940Q500 900 1000 930T1920 900" fill="none" stroke="#d8c38b" stroke-width="80"/></svg>
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+<title>Простоквашино — летняя улица</title>
+<desc>Самостоятельно нарисованный многослойный фон без персонажей и надписей. Слои рассчитаны на параллакс.</desc>
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#87b8c2"/><stop offset=".58" stop-color="#c5d2bc"/><stop offset="1" stop-color="#e6d9ae"/></linearGradient>
+ <linearGradient id="sunlitWall" x2=".2" y2="1"><stop stop-color="#e8d1a0"/><stop offset="1" stop-color="#bd9869"/></linearGradient>
+ <linearGradient id="roof" x2="0" y2="1"><stop stop-color="#9a6044"/><stop offset="1" stop-color="#684638"/></linearGradient>
+ <linearGradient id="meadow" x2="0" y2="1"><stop stop-color="#a7b875"/><stop offset="1" stop-color="#58734b"/></linearGradient>
+ <linearGradient id="path" x2="0" y2="1"><stop stop-color="#c9b17d"/><stop offset="1" stop-color="#8f7754"/></linearGradient>
+ <filter id="soft"><feGaussianBlur stdDeviation="22"/></filter>
+</defs>
+<g id="layer-sky">
+ <rect width="1920" height="1080" fill="url(#sky)"/>
+ <circle cx="1515" cy="180" r="77" fill="#f3d991" opacity=".82"/>
+ <path d="M0 260 Q230 160 440 225 T850 210 T1300 235 T1920 175" fill="none" stroke="#f1ead3" stroke-width="54" opacity=".32"/>
+ <path d="M0 315 Q300 265 540 310 T1080 290 T1600 305 T1920 280" fill="none" stroke="#f1ead3" stroke-width="22" opacity=".3"/>
+</g>
+<g id="layer-distant-hills">
+ <path d="M0 620 Q210 490 410 555 T790 555 T1160 510 T1550 565 T1920 490 V850 H0Z" fill="#8ca16e"/>
+ <path d="M0 665 Q280 555 520 620 T980 600 T1450 645 T1920 575 V890 H0Z" fill="#728c5c"/>
+ <g fill="#536f4e" opacity=".8"><path d="M50 640l52-150 55 150z M160 650l60-175 62 175z M1510 625l70-195 70 195z M1650 640l55-160 65 160z M1780 625l64-180 60 180z"/></g>
+</g>
+<g id="layer-houses">
+ <!-- distant cottage -->
+ <path d="M1280 520l190-135 205 135v190h-395z" fill="#c6a879" stroke="#594d3d" stroke-width="10" stroke-linejoin="round"/>
+ <path d="M1250 532l220-165 235 165" fill="none" stroke="#68483a" stroke-width="26" stroke-linejoin="round"/>
+ <path d="M1320 520l150-108 165 108" fill="none" stroke="#a36c4b" stroke-width="12"/>
+ <rect x="1345" y="565" width="92" height="100" fill="#9bb6af" stroke="#604e3d" stroke-width="9"/>
+ <path d="M1391 565v100m-46-50h92" stroke="#604e3d" stroke-width="7"/>
+ <rect x="1515" y="550" width="86" height="155" fill="#70513e" stroke="#513d32" stroke-width="9"/>
+ <!-- main house -->
+ <path d="M355 475l370-255 380 255v350H355z" fill="url(#sunlitWall)" stroke="#4f453b" stroke-width="15" stroke-linejoin="round"/>
+ <path d="M305 493l420-300 430 300" fill="none" stroke="#5b4034" stroke-width="34" stroke-linejoin="round"/>
+ <path d="M350 485l375-260 375 260" fill="none" stroke="url(#roof)" stroke-width="20" stroke-linejoin="round"/>
+ <path d="M410 460l315-215 315 215" fill="none" stroke="#b37a55" stroke-width="7"/>
+ <path d="M725 228v-68h86v126" fill="#aa8c69" stroke="#564638" stroke-width="12"/>
+ <path d="M805 155q-38-50 0-82t-5-70" fill="none" stroke="#f1ede0" stroke-width="15" opacity=".45"/>
+ <rect x="465" y="555" width="170" height="155" fill="#8eaaa7" stroke="#55473b" stroke-width="14"/>
+ <path d="M550 555v155m-85-78h170" stroke="#55473b" stroke-width="10"/>
+ <rect x="820" y="530" width="170" height="295" fill="#76513d" stroke="#4e3b31" stroke-width="14"/>
+ <path d="M842 550h126v250H842z" fill="#987052"/>
+ <circle cx="955" cy="680" r="7" fill="#d9c18a"/>
+ <path d="M350 825h780" stroke="#59483a" stroke-width="22"/>
+ <!-- porch -->
+ <path d="M785 820l120 0 40 95H760z" fill="#b28b62" stroke="#584638" stroke-width="12"/>
+ <path d="M780 915h180" stroke="#513e31" stroke-width="20"/>
+</g>
+<g id="layer-trees">
+ <!-- left birch -->
+ <path d="M145 820Q170 595 145 330Q190 280 225 345Q205 600 245 820Z" fill="#e1dfc9" stroke="#5a594b" stroke-width="11"/>
+ <path d="M165 470l45 15m-48 65 55 14m-54 70 58 16m-55 65 56 13" stroke="#4e5148" stroke-width="12" stroke-linecap="round"/>
+ <g fill="#527b4d" stroke="#3d6445" stroke-width="8"><path d="M35 405q-20-110 80-150 80-90 165-15 115 10 110 130 80 75 10 150-120 50-220 0-130 40-145-115z"/><path d="M1470 400q-20-100 85-145 70-100 175-20 120 0 120 130 90 75 5 150-100 55-225 5-130 30-160-120z"/></g>
+ <g fill="#79985a" opacity=".9"><circle cx="115" cy="315" r="50"/><circle cx="255" cy="360" r="62"/><circle cx="1510" cy="320" r="62"/><circle cx="1680" cy="315" r="58"/></g>
+</g>
+<g id="layer-meadow">
+ <path d="M0 700q270-90 510-10t510 0 500-5 400 20v375H0z" fill="url(#meadow)"/>
+ <path d="M0 835q270-80 500-10t490 0 500-20 430 25v250H0z" fill="#6d8952"/>
+ <!-- path leading to house -->
+ <path d="M790 1080q80-170 30-290 150-80 285-20 95 125 170 310z" fill="url(#path)" stroke="#776548" stroke-width="10"/>
+ <path d="M925 1080q65-150 45-280" stroke="#e0c99b" stroke-width="12" opacity=".55" fill="none"/>
+ <g stroke="#d4cb91" stroke-width="5" stroke-linecap="round"><path d="M60 980l-10-28m35 22 5-32m70 66 8-34m155-6-4-32m130 72 8-30m116-15 8-35m790 38 8-30m155 48 10-35m125 22 6-30m130 10 8-35"/></g>
+</g>
+<g id="layer-fence">
+ <path d="M0 760h440M1450 770h470" stroke="#574b3e" stroke-width="15"/>
+ <g stroke="#584b3d" stroke-width="13" fill="#b9966b"><path d="M35 710v150m100-150v150m100-150v150m100-150v150m100-150v150M1480 720v150m105-150v150m105-150v150m105-150v150m105-150v150"/></g>
+ <path d="M0 710h450m1000 0h470" stroke="#dbc394" stroke-width="10"/>
+</g>
+<g id="layer-foreground">
+ <path d="M0 1030q260-70 520 0t470 0 520-5 410 20v35H0z" fill="#405e43"/>
+ <g fill="#d7cd95"><circle cx="170" cy="920" r="7"/><circle cx="260" cy="1010" r="6"/><circle cx="440" cy="950" r="7"/><circle cx="1510" cy="965" r="7"/><circle cx="1675" cy="915" r="6"/><circle cx="1810" cy="1020" r="7"/></g>
+</g>
+</svg>
