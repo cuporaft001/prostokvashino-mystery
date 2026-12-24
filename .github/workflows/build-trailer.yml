@@ -1,0 +1,66 @@
+name: Build 1-minute documentary trailer
+
+on:
+  workflow_dispatch:
+    inputs:
+      model:
+        description: Fish Audio model
+        required: true
+        default: s3-pro-free
+        type: choice
+        options:
+          - s3-pro-free
+          - s3-pro
+  push:
+    paths:
+      - ".github/workflows/build-trailer.yml"
+      - "production/trailer-narration.txt"
+      - "scripts/build-trailer.py"
+      - "scripts/fish_tts_trailer.py"
+
+permissions:
+  contents: read
+
+jobs:
+  trailer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install FFmpeg and SVG renderer
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-dejavu-core
+          python -m pip install --upgrade pip
+          pip install cairosvg
+      - name: Generate Russian voice with Fish Audio
+        env:
+          FISH_API_KEY: ${{ secrets.FISH_API_KEY }}
+          FISH_REFERENCE_ID: ${{ secrets.FISH_REFERENCE_ID }}
+          FISH_MODEL: ${{ inputs.model || 's3-pro-free' }}
+        run: python3 scripts/fish_tts_trailer.py
+      - name: Render illustrated trailer
+        run: python3 scripts/build-trailer.py
+      - name: Verify final MP4 and audio
+        run: |
+          test -s build/trailer/prostokvashino-trailer-1min.mp4
+          ffprobe -v error -show_entries format=duration,size -show_entries stream=codec_type,width,height -of json build/trailer/prostokvashino-trailer-1min.mp4 | tee build/trailer/ffprobe.json
+          python3 - <<'PY'
+          import json
+          p=json.load(open("build/trailer/ffprobe.json"))
+          d=float(p["format"]["duration"])
+          assert 58 <= d <= 61, f"Unexpected duration: {d}"
+          assert any(s.get("codec_type")=="video" and s.get("width")==1920 and s.get("height")==1080 for s in p["streams"])
+          assert any(s.get("codec_type")=="audio" for s in p["streams"])
+          print("PASS: MP4 contains 1080p video and audio; duration",d)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: prostokvashino-trailer-1min
+          path: |
+            build/trailer/prostokvashino-trailer-1min.mp4
+            build/trailer/metadata.json
+            build/trailer/ffprobe.json
+            build/trailer/narration.mp3
+          if-no-files-found: error
+          retention-days: 30
