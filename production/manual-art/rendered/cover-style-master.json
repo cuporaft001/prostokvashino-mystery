@@ -1,0 +1,15 @@
+{
+  "source": "production/manual-art/cover-style-master.svg",
+  "output": "production/manual-art/rendered/cover-style-master.png",
+  "width": 1000,
+  "height": 1400,
+  "svg_paths": 74,
+  "gradients": 7,
+  "sampled_colors": 6067,
+  "mean_rgb": [
+    208.75,
+    191.18,
+    141.32
+  ],
+  "status": "rendered_and_structurally_validated"
+}
