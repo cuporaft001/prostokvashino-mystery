@@ -50,7 +50,7 @@
  <rect x="1730" y="690" width="65" height="65" fill="#dba66a" stroke="#594a40" stroke-width="7"/>
 </g>
 <!-- главный дом слева: бревенчатая изба с читаемой конструкцией -->
-<g id="layer-left-house" stroke-linejoin="round">
+<g id="layer-left-house" stroke-linejoin="round" transform="translate(-80 -60) scale(1.16)">
  <path d="M220 555l325-235 335 235v300H220z" fill="url(#wood)" stroke="#493a35" stroke-width="17"/>
  <path d="M190 565l355-270 370 270" fill="none" stroke="#4b3935" stroke-width="34"/>
  <path d="M205 552l340-250 350 250" fill="none" stroke="#e7ece7" stroke-width="25"/>
@@ -77,7 +77,7 @@
  <path d="M570 185q-35-42 5-72t-8-72" fill="none" stroke="#e2e4df" stroke-width="13" opacity=".42"/>
 </g>
 <!-- правый дом с оштукатуренными стенами -->
-<g id="layer-right-house" stroke-linejoin="round">
+<g id="layer-right-house" stroke-linejoin="round" transform="translate(-170 -60) scale(1.12)">
  <path d="M1200 570l275-195 290 195v285h-565z" fill="url(#plaster)" stroke="#574d45" stroke-width="16"/>
  <path d="M1165 580l310-235 325 235" fill="none" stroke="#4c4542" stroke-width="32"/>
  <path d="M1180 566l295-220 305 220" fill="none" stroke="#edf0eb" stroke-width="25"/>
