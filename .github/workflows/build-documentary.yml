@@ -1,14 +1,9 @@
-name: Build full documentary film
+name: Build 30-minute documentary film
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - 'scripts/build-documentary.sh'
 
 permissions:
-  actions: read
   contents: write
 
 jobs:
@@ -24,19 +19,15 @@ jobs:
           sudo apt-get install -y ffmpeg
       - name: Validate build script
         run: bash -n scripts/build-documentary.sh
-      - name: Build complete documentary MP4
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
+      - name: Build full documentary MP4
         run: bash scripts/build-documentary.sh
-      - name: Upload final film and quality-control reports
+      - name: Upload final film and production assets
         uses: actions/upload-artifact@v4
         with:
-          name: prostokvashino-documentary-complete
+          name: prostokvashino-documentary-film
           path: |
-            build/film/prostokvashino-documentary-complete.mp4
+            build/film/prostokvashino-documentary-30min.mp4
             build/film/film-metadata.json
-            build/film/audio-loudness.txt
-            build/film/audio-levels.txt
-            build/film/check-*.jpg
+            build/audio/narration-ru.mp3
           if-no-files-found: error
           retention-days: 90
