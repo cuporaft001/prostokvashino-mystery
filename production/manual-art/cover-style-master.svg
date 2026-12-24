@@ -258,4 +258,89 @@
  <path d="M50 890l22-12m-5 29l26-13m830-13l24-12m-4 29l27-13" stroke="#f4d45a" stroke-width="5"/>
  <path d="M95 1300q48-25 91-8m637-1q48-25 91-8" stroke="#b48b4e" stroke-width="4" opacity=".5"/>
 </g>
+
+<!-- MAX DETAIL PASS: painterly book-illustration finish, no lettering -->
+<defs>
+ <filter id="softPigment" x="-10%" y="-10%" width="120%" height="120%">
+  <feTurbulence type="fractalNoise" baseFrequency=".018 .035" numOctaves="2" seed="31" result="grain"/>
+  <feDisplacementMap in="SourceGraphic" in2="grain" scale="2.1"/>
+ </filter>
+ <pattern id="paperSpeckle" width="37" height="41" patternUnits="userSpaceOnUse">
+  <circle cx="4" cy="8" r="1" fill="#806746" opacity=".18"/><circle cx="23" cy="31" r=".8" fill="#8d704d" opacity=".2"/>
+  <path d="M12 19l4-1m13-14l3 1M2 37l5-1" stroke="#997d56" stroke-width=".8" opacity=".16"/>
+ </pattern>
+ <linearGradient id="warmEdge" x2="1" y2="1"><stop stop-color="#fff5c9" stop-opacity="0"/><stop offset="1" stop-color="#b77c40" stop-opacity=".12"/></linearGradient>
+</defs>
+<!-- hand-painted meadow and sky strokes framing the figures -->
+<g filter="url(#softPigment)" opacity=".72">
+ <path d="M0 315Q76 255 155 304Q210 348 177 421Q92 457 17 414Z" fill="#f3d54b" opacity=".55"/>
+ <path d="M0 505Q72 455 132 493Q174 542 123 593Q46 605 0 568Z" fill="#83c4b8" opacity=".48"/>
+ <path d="M790 268Q886 235 1000 303L1000 418Q908 455 826 403Q775 347 790 268Z" fill="#f4d84e" opacity=".48"/>
+ <path d="M846 486Q925 452 1000 500L1000 601Q925 630 860 583Z" fill="#72bdb3" opacity=".44"/>
+ <path d="M0 1030Q82 974 167 1035Q210 1100 151 1170Q55 1191 0 1132Z" fill="#eacb47" opacity=".36"/>
+ <path d="M824 1010Q914 953 1000 1024L1000 1150Q913 1190 842 1138Z" fill="#e8c34b" opacity=".4"/>
+</g>
+<!-- lively pencil gestures in the background -->
+<g fill="none" stroke-linecap="round" opacity=".72">
+ <g stroke="#fff7cf" stroke-width="8"><path d="M40 350q55-33 105-9m-89 29q42-23 80-9M830 322q60-37 117-8m-94 32q44-23 81-8"/></g>
+ <g stroke="#e0b83b" stroke-width="4"><path d="M24 664l34-19m-20 42l43-22m826-13l37-21m-17 43l42-22M50 944l38-20m-20 42l45-22m795-17l39-20m-18 42l45-22"/></g>
+ <g stroke="#68aaa3" stroke-width="4"><path d="M30 735q22-16 46-9m-35 28q24-13 48-5m815-19q25-15 49-6m-36 27q24-13 47-5"/></g>
+</g>
+<!-- tiny grasses, seed heads and flower marks at the lower margins -->
+<g fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".76">
+ <g stroke="#628c54" stroke-width="4">
+  <path d="M35 1260q-8-42 5-79m-4 49q-18-20-25-38m28 22q20-22 26-40m-4 93q-2-36 15-60m-12 34q-14-13-24-16"/>
+  <path d="M943 1265q-7-43 8-83m-5 51q-19-20-25-38m30 23q19-23 27-40m-5 92q-1-36 16-61m-13 34q-14-12-24-16"/>
+  <path d="M122 1322q-5-27 4-49m-2 30q-12-13-18-24m21 14q13-15 18-28M868 1320q-4-27 5-49m-2 30q-12-13-18-24m21 14q13-15 18-28"/>
+ </g>
+ <g stroke="#d1a63b" stroke-width="3">
+  <path d="M22 1170q-13-12-7-24q12-4 16 8q6-13 17-8q3 14-11 23q-7 8-15 1Z"/>
+  <path d="M949 1168q-13-12-7-24q12-4 16 8q6-13 17-8q3 14-11 23q-7 8-15 1Z"/>
+ </g>
+</g>
+<!-- face refinement: fine eyelids, soft smile creases, nose highlights -->
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+ <g stroke="#87482f" opacity=".62">
+  <path d="M409 348q12-8 25-2m83-2q14-8 28 0" stroke-width="2.5"/>
+  <path d="M443 427q9 8 20 8m16 0q11-1 20-9" stroke-width="2"/>
+  <path d="M458 396q-5 8-2 15" stroke="#d88c6e" stroke-width="2.5"/>
+ </g>
+ <g stroke="#69746c" opacity=".65">
+  <path d="M247 525q-9-5-18 0m118-2q-9-5-18 0m-65 47q-9 5-17 2m99-2q9 5 17 2" stroke-width="2.5"/>
+  <path d="M641 488q-8-5-17 0m111-2q-8-5-17 0m-49 90q-8 6-16 2m111-2q8 5 16 1" stroke-width="2.5"/>
+ </g>
+</g>
+<!-- delicate garment seams and fold highlights -->
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+ <g stroke="#b48b22" stroke-width="2.5" opacity=".7">
+  <path d="M411 676q18 14 35 13m-29 17q17 10 34 8m-32 19q13 7 28 6m97-61q-15 13-31 13m25 18q-14 9-30 9m26 17q-13 7-25 6"/>
+  <path d="M430 784q-9 28-4 50m145-49q8 28 4 49m-131 35q17 8 33 4m58 0q17 5 32-4"/>
+ </g>
+ <g stroke="#2b5b88" stroke-width="3" opacity=".7">
+  <path d="M454 914q-10 33-4 62m63-62q10 33 4 62m-67 81q18 7 35 3m31-3q17 6 34-2"/>
+  <path d="M461 1112q-8 16-6 34m60-34q8 16 6 34" />
+ </g>
+ <g stroke="#777e74" stroke-width="2.5" opacity=".65">
+  <path d="M231 690q-7 24-2 43m145-42q7 24 3 43m-122 71q15 9 30 5m47 0q15 6 29-4"/>
+  <path d="M238 920q-8 20-4 38m126-39q8 20 4 38"/>
+ </g>
+ <g stroke="#94602f" stroke-width="2.5" opacity=".65">
+  <path d="M631 694q-7 24-2 43m128-42q7 24 3 43m-105 70q14 9 28 5m42 0q14 6 28-4"/>
+  <path d="M645 922q-8 20-4 38m111-39q8 20 4 38"/>
+ </g>
+</g>
+<!-- fine coat/fur hatching: varied lengths and angles -->
+<g fill="none" stroke-linecap="round" opacity=".48">
+ <g stroke="#7b8177" stroke-width="2.1">
+  <path d="M217 574l-10 7m20 9l-12 8m-17 17l-10 7m32 8l-13 9m-12 23l-11 8m28 7l-12 9m145-91l12 6m-10 17l14 7m-17 22l13 8m-8 23l13 7"/>
+  <path d="M229 841l-11 8m22 11l-12 8m-5 26l-11 8m31 8l-13 9m115-59l12 7m-11 18l14 7m-16 23l13 8"/>
+ </g>
+ <g stroke="#8d6038" stroke-width="2.2">
+  <path d="M627 578l-11 7m21 9l-13 8m-15 17l-11 7m31 8l-13 9m-9 23l-11 8m28 7l-12 9m128-91l12 6m-10 17l14 7m-17 22l13 8m-8 23l13 7"/>
+  <path d="M640 841l-11 8m22 11l-12 8m-5 26l-11 8m31 8l-13 9m102-59l12 7m-11 18l14 7m-16 23l13 8"/>
+ </g>
+</g>
+<!-- final paper tooth and warm printed edge -->
+<rect width="1000" height="1400" fill="url(#paperSpeckle)" opacity=".62"/>
+<rect width="1000" height="1400" fill="url(#warmEdge)" opacity=".45"/>
 </svg>
