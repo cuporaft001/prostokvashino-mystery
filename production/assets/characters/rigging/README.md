@@ -29,3 +29,19 @@ This folder is the production specification for the nine supplied character refe
 - `Приключения Васи Куролесова`: Kurochkin.
 
 A rig is complete only after its cutout parts and motion preview have been inspected against the untouched source. A generic skeleton JSON alone does not count as a rig.
+
+## Spine runtime integration
+
+The repository pins the official `EsotericSoftware/spine-runtimes` repository as a Git submodule at `vendor/spine-runtimes` (upstream commit `a58210a5f2e4230ddf3a4286b3161d23ba773af0`, Spine Runtime 4.3.17). This is the runtime/player code, not the Spine Editor and not a rig authoring application.
+
+To initialize the submodule in a local clone:
+
+```bash
+git submodule update --init --recursive
+```
+
+The runtime can only load exported Spine skeleton data and atlases. It does not create bones, cut source art into parts, or generate side/back views. Do not mark a character rig complete until source-matched cutouts, a populated skeleton with attachments, and inspected motion previews exist.
+
+## Turnaround policy
+
+The supplied references are single-view illustrations, not model sheets. Front/three-quarter/side/back views must be treated as separate artwork deliverables. Side and rear details that are not visible in the source must be marked as design decisions requiring approval; they must not be presented as recovered originals. Preserve the untouched supplied reference and keep any newly constructed view clearly labelled as an interpretation.
