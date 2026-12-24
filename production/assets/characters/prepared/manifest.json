@@ -1,0 +1,95 @@
+{
+  "method": "rembg foreground extraction",
+  "characters": [
+    {
+      "source": "IMG_1662.JPG",
+      "sha256": "2579f8c40bba489c9b5a71a5bfcb3359ec99f272558d5d41ccac861564003a1b",
+      "output": "production/assets/characters/prepared/soviet/fyodor.png",
+      "size_px": [
+        101,
+        240
+      ],
+      "status": "background-removed; not yet split into rig parts"
+    },
+    {
+      "source": "IMG_1663.JPG",
+      "sha256": "1c8e116ec29c7bb729a825ab1085f6fdda9c1f1ebcbae5ef599edcaab73edb2f",
+      "output": "production/assets/characters/prepared/soviet/matroskin.png",
+      "size_px": [
+        200,
+        234
+      ],
+      "status": "background-removed; not yet split into rig parts"
+    },
+    {
+      "source": "IMG_1664.JPG",
+      "sha256": "c994eabf9da5a0d85061c8fb0d451d29fb758ebddebe5b51f50fc1c94133e733",
+      "output": "production/assets/characters/prepared/soviet/sharik.png",
+      "size_px": [
+        418,
+        425
+      ],
+      "status": "background-removed; not yet split into rig parts"
+    },
+    {
+      "source": "IMG_1665.JPG",
+      "sha256": "af66c56eb44b9e169088b641fea17a3b402e469844147adb1a2141e2e6c31d89",
+      "output": "production/assets/characters/prepared/soviet/pechkin.png",
+      "size_px": [
+        623,
+        492
+      ],
+      "status": "background-removed; not yet split into rig parts"
+    },
+    {
+      "source": "IMG_1666.JPG",
+      "sha256": "13d35575a02482933cc798544410fc8064372afd4db9bace86fd1866b636dce0",
+      "output": "production/assets/characters/prepared/modern/pechkin.png",
+      "size_px": [
+        286,
+        605
+      ],
+      "status": "background-removed; not yet split into rig parts"
+    },
+    {
+      "source": "IMG_1667.JPG",
+      "sha256": "b412b4393e2bd2937e2220ba796922d71b9e9974cc6ab3ecec723c54619c7990",
+      "output": "production/assets/characters/prepared/modern/fyodor.png",
+      "size_px": [
+        154,
+        299
+      ],
+      "status": "background-removed; not yet split into rig parts"
+    },
+    {
+      "source": "IMG_1668.JPG",
+      "sha256": "5498aaa22c69c9da020127c5c386a4bc95a19fa23a65c84b3db58f57eaf612cc",
+      "output": "production/assets/characters/prepared/modern/matroskin.png",
+      "size_px": [
+        287,
+        378
+      ],
+      "status": "background-removed; not yet split into rig parts"
+    },
+    {
+      "source": "IMG_1669.JPG",
+      "sha256": "55e2950081f8056615d21d30c32bc986b8741da1c221e24bde1d447d58b37082",
+      "output": "production/assets/characters/prepared/modern/sharik.png",
+      "size_px": [
+        178,
+        404
+      ],
+      "status": "background-removed; not yet split into rig parts"
+    },
+    {
+      "source": "IMG_1670.JPG",
+      "sha256": "3df0791f8cdbaa1b81f0dfe9b4ff8e77812fc7b0010d3c4e4f1a5d3a3c85b01f",
+      "output": "production/assets/characters/prepared/vasya-kurolesov/kurochkin.png",
+      "size_px": [
+        457,
+        428
+      ],
+      "status": "background-removed; not yet split into rig parts"
+    }
+  ]
+}
