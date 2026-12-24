@@ -188,4 +188,79 @@
  <path d="M45 780q45-30 85-13m-67 42q32-17 60-7M855 750q45-35 98-12m-82 40q36-17 67-5" stroke="#76b7b2" stroke-width="9"/>
  <path d="M120 300l22-17m-5 40l27-14m680-17l25-19m-5 42l28-16" stroke="#d7a64d" stroke-width="5"/>
  <path d="M80 1190q32-26 60-8m720-6q31-23 63-4" stroke="#fff5c9" stroke-width="10"/>
-</g></svg>
+</g>
+<!-- MAXIMUM PICTURE-BOOK PAINT PASS: layered ink, pencil and gouache accents -->
+<defs>
+ <filter id="paintRough" x="-8%" y="-8%" width="116%" height="116%">
+  <feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="17" result="noise"/>
+  <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.25" xChannelSelector="R" yChannelSelector="G"/>
+ </filter>
+ <pattern id="dryBrush" width="23" height="27" patternUnits="userSpaceOnUse">
+  <path d="M1 4l8-2m4 8l7-1M2 21l6-2m9 6l4-1" stroke="#755b3b" stroke-opacity=".16" stroke-width="1.4"/>
+  <path d="M7 14l3-1" stroke="#fff9df" stroke-opacity=".35" stroke-width="1"/>
+ </pattern>
+ <linearGradient id="warmVignette"><stop stop-color="#f8e6a8" stop-opacity="0"/><stop offset="1" stop-color="#9f683e" stop-opacity=".16"/></linearGradient>
+</defs>
+<!-- hand-painted loose colour fields behind the trio -->
+<g filter="url(#paintRough)" opacity=".72">
+ <path d="M15 390Q90 300 210 345Q280 390 260 500Q190 570 80 540Q-5 500 15 390Z" fill="#e9c94e" opacity=".48"/>
+ <path d="M730 270Q860 245 970 350L985 520Q885 565 770 505Q700 430 730 270Z" fill="#f1d34c" opacity=".42"/>
+ <path d="M60 1000Q175 925 285 1010Q345 1100 260 1210Q135 1265 45 1165Z" fill="#6fb9b4" opacity=".28"/>
+ <path d="M720 980Q850 900 970 1020L1000 1190Q880 1260 750 1190Q690 1100 720 980Z" fill="#e3b94b" opacity=".32"/>
+ <path d="M300 190Q410 145 510 190Q605 225 630 300" fill="none" stroke="#fff4bd" stroke-width="23" opacity=".55"/>
+</g>
+<!-- expressive contour accents, deliberately varied like pencil over ink -->
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+ <g stroke="#7d4029" opacity=".55">
+  <path d="M375 318Q363 257 409 217Q454 177 521 192Q579 205 599 261" stroke-width="3"/>
+  <path d="M389 292q-8 22-4 42m18-111q-7 19-4 34m139-36q10 16 11 31" stroke="#e18a4d" stroke-width="5"/>
+  <path d="M390 427q-12 33 4 58m190-66q12 32-1 57" stroke-width="4"/>
+  <path d="M448 459q30 23 62 2" stroke="#fff0d0" stroke-width="3" opacity=".6"/>
+ </g>
+ <g stroke="#49544d" opacity=".72">
+  <path d="M178 474q18 17 31 37m-25-67q21 13 40 34m-39 78q15 9 31 7" stroke-width="4"/>
+  <path d="M219 492q-16 21-19 43m174-63q17 7 28 22m-192 114q19-7 34-2" stroke="#fffdf0" stroke-width="3"/>
+  <path d="M235 630q-9 13-9 26m155 24q10 8 20 9m-173 91q-6 15-3 29" stroke-width="3"/>
+ </g>
+ <g stroke="#67472f" opacity=".7">
+  <path d="M611 436q-8-35 22-57m139 9q28 14 31 47m-189 91q-4 20 11 37" stroke-width="4"/>
+  <path d="M621 606q-10 14-8 31m144-30q14 10 18 24m-159 166q-8 19-5 35" stroke="#f4d9a7" stroke-width="3"/>
+ </g>
+</g>
+<!-- individual hair locks, whisker roots, brows and mouth details -->
+<g fill="none" stroke-linecap="round">
+ <g stroke="#8f4728" stroke-width="4" opacity=".72">
+  <path d="M402 267q-12 31-4 57m26-95q-9 28-2 47m46-62q-4 35 12 61m35-48q-3 29 13 47m20 12q14 14 14 31"/>
+  <path d="M396 347q17-13 34-4m84-1q18-13 36-2" stroke-width="5"/>
+ </g>
+ <g stroke="#d48a63" stroke-width="3.5" opacity=".72">
+  <path d="M395 390q-7 19 1 32m174-31q7 19 0 32m-125 57q31 18 58 2"/>
+ </g>
+ <g stroke="#596158" stroke-width="3" opacity=".7">
+  <path d="M201 552q-24-9-43-4m51 21q-25-1-43 9m219-27q23-10 42-7m-39 24q21-2 39 5"/>
+  <path d="M249 537q-18 4-28 15m125-16q17 5 27 16"/>
+ </g>
+ <g stroke="#80542f" stroke-width="3" opacity=".65">
+  <path d="M639 540q-17 8-29 5m160-3q17 8 29 5m-122 43q22 9 39 4m28-1q19 6 35-5"/>
+ </g>
+</g>
+<!-- fur direction strokes: short tapered tufts, not uniform stripes -->
+<g fill="none" stroke-linecap="round" opacity=".62">
+ <g stroke="#747c71" stroke-width="3.5">
+  <path d="M211 600l-13 8m20 8l-16 10m-3 24l-13 9m35 4l-18 10m151-58l17 8m-14 17l19 8m-26 27l18 11"/>
+  <path d="M221 807l-13 9m22 13l-15 9m139-9l17 10m-13-34l17 8m-122 96l-12 8m149-5l14 7"/>
+ </g>
+ <g stroke="#8a6038" stroke-width="3.5">
+  <path d="M625 615l-15 9m19 8l-16 9m-4 26l-15 9m34 5l-17 10m137-61l16 8m-13 17l18 8m-24 26l17 10"/>
+  <path d="M632 804l-14 9m24 13l-16 9m117-7l17 10m-13-33l18 8m-106 90l-12 8m137-4l14 7"/>
+ </g>
+</g>
+<!-- paper and pigment variation over the illustration -->
+<rect x="0" y="0" width="1000" height="1400" fill="url(#dryBrush)" opacity=".58"/>
+<rect x="0" y="0" width="1000" height="1400" fill="url(#warmVignette)" opacity=".42"/>
+<g fill="none" stroke-linecap="round" opacity=".65">
+ <path d="M27 245q35-19 71-5m-54 21q27-13 53-4M882 220q42-19 78 0m-64 17q28-12 55-4" stroke="#fff9d6" stroke-width="7"/>
+ <path d="M50 890l22-12m-5 29l26-13m830-13l24-12m-4 29l27-13" stroke="#f4d45a" stroke-width="5"/>
+ <path d="M95 1300q48-25 91-8m637-1q48-25 91-8" stroke="#b48b4e" stroke-width="4" opacity=".5"/>
+</g>
+</svg>
