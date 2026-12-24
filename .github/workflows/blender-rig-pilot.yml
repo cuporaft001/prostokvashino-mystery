@@ -21,9 +21,15 @@ jobs:
       - name: Install Blender
         run: |
           sudo apt-get update
-          sudo apt-get install -y blender
+          sudo apt-get install -y blender libegl1 libegl-mesa0 libgl1 libgl1-mesa-dri
           blender --version
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+          MESA_LOADER_DRIVER_OVERRIDE: llvmpipe
       - name: Build and test first character rig
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+          MESA_LOADER_DRIVER_OVERRIDE: llvmpipe
         run: blender --background --factory-startup --python scripts/blender_rig_pilot.py
       - name: Commit Blender project and validation render
         run: |
