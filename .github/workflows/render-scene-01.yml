@@ -1,0 +1,28 @@
+name: Render silent scene 01 - winter village
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install renderer
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          python -m pip install cairosvg
+      - name: Render animated scene
+        run: python3 scripts/render_scene_01.py
+      - name: Verify silent scene
+        run: |
+          test -s build/scenes/scene-01/scene-01-winter-village-silent.mp4
+          test -s build/scenes/scene-01/validation.json
+          cat build/scenes/scene-01/validation.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: scene-01-winter-village-silent
+          path: build/scenes/scene-01/
+          retention-days: 90
