@@ -28,7 +28,12 @@ jobs:
         env:
           LIBGL_ALWAYS_SOFTWARE: "1"
           MESA_LOADER_DRIVER_OVERRIDE: llvmpipe
-      - name: Commit revised Pechkin rig
+      - name: Build Ded Moroz and Snegurochka rigs
+        run: blender --background --factory-startup --python scripts/blender_new_characters.py
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+          MESA_LOADER_DRIVER_OVERRIDE: llvmpipe
+      - name: Commit all three character rigs
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
