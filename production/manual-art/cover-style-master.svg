@@ -147,11 +147,6 @@
 <rect width="1000" height="1400" fill="url(#papergrain)" opacity=".8"/>
 <rect x="15" y="15" width="970" height="1370" fill="none" stroke="#9b7543" stroke-width="3" opacity=".28"/>
 
-<g font-family="DejaVu Sans, sans-serif" text-anchor="middle" paint-order="stroke fill">
- <text x="500" y="58" font-size="46" font-weight="bold" font-style="italic" fill="#b84a20" stroke="#fff1bc" stroke-width="1.5">Э. Успенский</text>
- <text x="500" y="112" font-size="43" font-weight="900" letter-spacing="1.5" fill="#28783f" stroke="#fff1bc" stroke-width="1.5">ДЯДЯ ФЁДОР,</text>
- <text x="500" y="158" font-size="43" font-weight="900" letter-spacing="2" fill="#28783f" stroke="#fff1bc" stroke-width="1.5">ПЁС И КОТ</text>
-</g>
 <g fill="none" stroke-linecap="round" stroke-linejoin="round">
  <g stroke="#6d756c" opacity=".8" stroke-width="5">
   <path d="M197 477l-18-15m25 34l-22-7m221-22l17-18m-24 34l22-8M215 605l-18 17m19 21l-20 11m180-30l22 10m-21 17l19 13"/>
