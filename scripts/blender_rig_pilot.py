@@ -56,7 +56,10 @@ tex = nodes.new("ShaderNodeTexImage")
 tex.image = img
 links.new(tex.outputs["Color"], bsdf.inputs["Base Color"])
 links.new(tex.outputs["Alpha"], bsdf.inputs["Alpha"])
-if hasattr(mat, "surface_render_method"):\n    mat.surface_render_method = "DITHERED"\nelif hasattr(mat, "blend_method"):\n    mat.blend_method = "BLEND"
+if hasattr(mat, "surface_render_method"):
+    mat.surface_render_method = "DITHERED"
+elif hasattr(mat, "blend_method"):
+    mat.blend_method = "BLEND"
 mesh.materials.append(mat)
 puppet = bpy.data.objects.new("Fyodor_Original_Artwork_Puppet", mesh)
 bpy.context.collection.objects.link(puppet)
