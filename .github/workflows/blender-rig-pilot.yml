@@ -37,4 +37,5 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add production/rig-tests/soviet-fyodor
           git commit -m "Create headless Blender rig pilot for Soviet Fyodor" || echo "No generated changes"
+          git pull --rebase origin main
           git push
