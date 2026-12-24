@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+<defs><radialGradient id="void"><stop stop-color="#314d69"/><stop offset=".65" stop-color="#17283f"/><stop offset="1" stop-color="#080f20"/></radialGradient><radialGradient id="orb"><stop stop-color="#fff8d2"/><stop offset=".2" stop-color="#f8d98b"/><stop offset=".55" stop-color="#8bd4e1"/><stop offset="1" stop-color="#4b72ad" stop-opacity=".1"/></radialGradient><filter id="glow"><feGaussianBlur stdDeviation="38"/></filter></defs>
+<rect width="1920" height="1080" fill="url(#void)"/>
+<g fill="none" stroke="#8bb4d0" opacity=".22"><path d="M0 180Q500 400 960 150T1920 190M0 880Q500 650 960 900T1920 850" stroke-width="4"/><path d="M120 0Q420 540 120 1080M1780 0Q1480 540 1780 1080" stroke-width="3"/></g>
+<!-- torn veil between worlds -->
+<path d="M920 0Q850 160 950 260T900 500T980 760T910 1080L1120 1080Q1050 900 1140 760T1080 500T1160 250T1100 0Z" fill="#b9e8ef" opacity=".12"/>
+<path d="M1010 0Q940 160 1040 270T990 500T1070 760T1000 1080" fill="none" stroke="#d5f4ed" stroke-width="13" opacity=".55"/>
+<circle cx="1010" cy="530" r="290" fill="#b4e7ed" opacity=".32" filter="url(#glow)"/>
+<circle cx="1010" cy="530" r="205" fill="url(#orb)" stroke="#d9f5ed" stroke-width="8"/>
+<circle cx="1010" cy="530" r="160" fill="none" stroke="#fff1c1" stroke-width="3" opacity=".8"/>
+<path d="M900 535Q1010 360 1120 530Q1010 700 900 535Z" fill="none" stroke="#fff7d9" stroke-width="9"/>
+<g fill="#fff6d5"><circle cx="1010" cy="530" r="18"/><circle cx="875" cy="430" r="8"/><circle cx="1145" cy="640" r="7"/><circle cx="830" cy="650" r="5"/><circle cx="1190" cy="390" r="6"/></g>
+<!-- Fyodor silhouette, coat and raised hands -->
+<g stroke="#111b2b" stroke-width="13" stroke-linejoin="round"><path d="M390 760Q430 650 550 650Q680 650 720 760L760 1080H350Z" fill="#26394d"/><path d="M450 640Q420 520 500 450Q580 390 650 470Q710 550 650 650Z" fill="#c99573"/><path d="M430 500Q450 380 570 370Q680 370 720 470Q640 435 570 470Q500 510 430 500Z" fill="#51413a"/><path d="M420 740Q350 650 300 550L350 520 500 690M680 700Q760 620 820 510L870 540 760 770" fill="#26394d"/></g>
+<path d="M530 665L570 780 610 665" fill="#e6d5b8" stroke="#1d2938" stroke-width="10"/>
+<!-- floating particles orbiting -->
+<g fill="none" stroke="#e8e4c8" opacity=".75"><path d="M650 250Q1000 80 1330 310T1370 760" stroke-width="3"/><path d="M550 830Q800 980 1200 860" stroke-width="2"/></g>
+<g fill="#f7e9bc"><circle cx="690" cy="275" r="7"/><circle cx="1320" cy="315" r="9"/><circle cx="1370" cy="760" r="6"/><circle cx="790" cy="920" r="8"/><circle cx="1250" cy="900" r="5"/><circle cx="750" cy="420" r="4"/></g>
+<path d="M0 1020Q450 970 800 1030T1920 1000" fill="none" stroke="#617c91" stroke-width="8" opacity=".35"/>
+</svg>
