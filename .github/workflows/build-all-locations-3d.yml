@@ -1,0 +1,32 @@
+name: Build all stylized 3D locations
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/build-all-locations-3d.yml'
+      - 'scripts/build_all_locations_3d.py'
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Blender and FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender ffmpeg
+      - name: Build every 3D location in one run
+        run: blender -b --python scripts/build_all_locations_3d.py
+      - name: Validate renders and silent reel
+        run: |
+          test -s build/locations-3d/validation.json
+          test -s build/locations-3d/prostokvashino-all-locations-3d-silent.mp4
+          test "$(find build/locations-3d/frames -name '*.png' | wc -l)" -eq 5
+          cat build/locations-3d/validation.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: prostokvashino-all-locations-3d
+          path: build/locations-3d/
+          retention-days: 90
