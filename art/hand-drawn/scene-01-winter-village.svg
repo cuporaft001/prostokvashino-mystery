@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#172b49"/><stop offset=".58" stop-color="#526d88"/><stop offset="1" stop-color="#b6c4ca"/></linearGradient>
+ <linearGradient id="snow" x2="0" y2="1"><stop stop-color="#f0f0e7"/><stop offset="1" stop-color="#aabac2"/></linearGradient>
+ <linearGradient id="coat" x2="1" y2="1"><stop stop-color="#b84e37"/><stop offset="1" stop-color="#6e2930"/></linearGradient>
+ <linearGradient id="window" x2="0" y2="1"><stop stop-color="#ffe9a1"/><stop offset="1" stop-color="#d47a35"/></linearGradient>
+ <filter id="soft"><feGaussianBlur stdDeviation="18"/></filter>
+ <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".7" numOctaves="2" seed="12"/><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 .08 0"/></filter>
+</defs>
+<!-- painted winter sky -->
+<rect width="1920" height="1080" fill="url(#sky)"/>
+<path d="M0 400 Q240 315 460 390 T900 360 T1370 385 T1920 330 V650 H0Z" fill="#263e59" opacity=".42"/>
+<g fill="#dbe4e5" opacity=".22"><path d="M0 210 Q240 165 440 220 T840 200 T1240 220 T1640 175 T1920 205" fill="none" stroke="#dbe4e5" stroke-width="5"/><path d="M0 260 Q300 215 560 270 T1100 250 T1660 270 T1920 245" fill="none" stroke="#dbe4e5" stroke-width="2"/></g>
+<!-- distant pine forest -->
+<g fill="#182f40" stroke="#152a3a" stroke-width="8" stroke-linejoin="round">
+ <path d="M10 650 L95 355 180 650Z M120 660 L230 300 340 660Z M290 660 L390 370 490 660Z M1450 660 L1560 300 1670 660Z M1620 660 L1735 340 1850 660Z M1780 660 L1870 390 1960 660Z"/>
+</g>
+<g fill="#d9e2df" opacity=".75"><path d="M68 470l27-92 27 92-27-15z M198 420l32-105 32 105-32-18z M355 490l35-104 35 104-35-16z M1525 425l35-105 35 105-35-17z M1697 465l38-108 38 108-38-16z"/></g>
+<!-- village house -->
+<ellipse cx="1040" cy="675" rx="430" ry="70" fill="#172b3b" opacity=".35" filter="url(#soft)"/>
+<path d="M620 525 L1000 260 L1380 525 L1340 560 L1000 325 L660 560Z" fill="#3c4650" stroke="#172c3c" stroke-width="15"/>
+<path d="M680 515 L1000 300 L1320 515 V790 H680Z" fill="#7b5946" stroke="#382f31" stroke-width="12"/>
+<path d="M640 530 L1000 285 L1360 530" fill="none" stroke="#e3e5df" stroke-width="30" stroke-linecap="round"/>
+<path d="M700 520 L1000 325 L1300 520" fill="none" stroke="#f8f2dc" stroke-width="10" opacity=".9"/>
+<rect x="790" y="575" width="160" height="145" rx="5" fill="#3b302d" stroke="#342b2a" stroke-width="12"/>
+<rect x="805" y="590" width="130" height="115" fill="url(#window)"/>
+<path d="M870 590V705 M805 647H935" stroke="#65412e" stroke-width="12"/>
+<rect x="1080" y="545" width="155" height="170" fill="#332c2c" stroke="#392c2a" stroke-width="12"/>
+<rect x="1095" y="560" width="125" height="140" fill="url(#window)"/>
+<path d="M1157 560V700 M1095 630H1220" stroke="#68442d" stroke-width="12"/>
+<path d="M720 790H1300" stroke="#4b3932" stroke-width="20"/>
+<!-- chimney smoke -->
+<path d="M1245 300 Q1190 245 1260 205 Q1325 160 1270 110" fill="none" stroke="#d1d8d8" stroke-width="22" opacity=".28" stroke-linecap="round"/>
+<!-- snowy foreground -->
+<path d="M0 790 Q220 730 430 800 T850 790 T1280 800 T1640 770 T1920 810 V1080H0Z" fill="url(#snow)"/>
+<path d="M0 900 Q300 835 550 900 T1060 895 T1510 875 T1920 920" fill="none" stroke="#fff" stroke-width="16" opacity=".55"/>
+<!-- fence and birch -->
+<g stroke="#e4e6df" stroke-width="22" stroke-linecap="round"><path d="M120 690Q160 550 145 380 M180 690Q220 550 210 430" fill="none"/></g>
+<g stroke="#344653" stroke-width="7"><path d="M120 480l45 15m-38 55 48 10m-40 55 45 12 M180 510l-35 15m60 45-45 12"/></g>
+<g fill="#fff" opacity=".8"><path d="M120 470q30-20 55 0M180 505q25-20 50 0"/></g>
+<g stroke="#6b7475" stroke-width="14" fill="none"><path d="M0 760L420 760 M0 700L420 700"/></g>
+<g stroke="#5d6668" stroke-width="12"><path d="M35 665V800 M150 665V800 M270 665V800 M390 665V800"/></g>
+<!-- boy, back three-quarter view -->
+<g stroke="#302d31" stroke-width="10" stroke-linejoin="round" stroke-linecap="round">
+ <!-- legs and boots -->
+ <path d="M780 850 Q770 930 750 990 L830 1000 870 885Z" fill="#354354"/>
+ <path d="M875 855 Q900 930 925 980 L1000 972 960 845Z" fill="#354354"/>
+ <path d="M750 975Q710 1005 725 1030H850Q865 1010 830 985Z" fill="#282d35"/>
+ <path d="M920 960Q900 1000 930 1025H1040Q1050 1000 1000 975Z" fill="#282d35"/>
+ <!-- coat -->
+ <path d="M760 610Q810 570 890 595Q965 610 990 690L1015 870Q900 920 760 870L740 700Q735 650 760 610Z" fill="url(#coat)"/>
+ <path d="M820 602Q860 650 900 600L935 640 885 710 810 650Z" fill="#e1d5bd"/>
+ <path d="M875 700L885 865 M770 735L980 760" fill="none" stroke="#e7b08a" stroke-width="7" opacity=".65"/>
+ <!-- scarf -->
+ <path d="M805 595Q870 635 925 590L950 635Q875 690 795 640Z" fill="#d7b05e"/>
+ <path d="M915 620Q950 660 945 735L905 760 895 655Z" fill="#d7b05e"/>
+ <!-- head -->
+ <path d="M790 500Q800 430 870 425Q945 425 962 505L945 590Q900 640 835 600Q790 565 790 500Z" fill="#e7b98e"/>
+ <path d="M785 495Q775 425 840 395Q925 375 970 455L955 500Q910 460 875 475Q830 490 785 495Z" fill="#684b3e"/>
+ <path d="M800 465Q820 410 890 410" fill="none" stroke="#9a7154" stroke-width="13"/>
+ <path d="M830 525Q855 510 880 525" fill="none" stroke="#4a3431" stroke-width="7"/>
+ <path d="M920 520Q940 510 952 525" fill="none" stroke="#4a3431" stroke-width="7"/>
+ <path d="M880 550Q900 565 920 548" fill="none" stroke="#a75e51" stroke-width="6"/>
+</g>
+<!-- cat: seated, tabby, expressive -->
+<g stroke="#292c32" stroke-width="9" stroke-linejoin="round" stroke-linecap="round">
+ <path d="M1160 865Q1110 810 1140 735Q1160 690 1210 700Q1270 700 1290 770Q1310 840 1275 900Z" fill="#a8a59a"/>
+ <path d="M1150 745L1145 675 1200 710 M1240 710L1290 665 1285 755" fill="#a8a59a"/>
+ <path d="M1158 710L1160 690 1185 716 M1258 715L1280 687 1277 725" fill="#d8a6a0"/>
+ <path d="M1140 790Q1100 770 1085 815Q1070 860 1125 875" fill="none" stroke="#a8a59a" stroke-width="28"/>
+ <path d="M1180 715L1170 765 M1210 710L1200 765 M1250 725L1260 770 M1150 800L1190 820 M1240 820L1280 800" fill="none" stroke="#55545a" stroke-width="12"/>
+ <path d="M1180 795Q1205 780 1230 795L1220 825Q1200 840 1180 825Z" fill="#e7d8c8"/>
+ <path d="M1185 795L1195 790 1205 797 1195 805Z" fill="#5a4243"/>
+ <path d="M1185 820L1160 830 M1220 820L1245 830" fill="none" stroke="#51494a" stroke-width="5"/>
+ <path d="M1155 860Q1210 895 1280 860" fill="none" stroke="#7d302e" stroke-width="24"/>
+ <path d="M1160 850Q1215 880 1275 850" fill="none" stroke="#d7b05e" stroke-width="7"/>
+</g>
+<!-- dog, shaggy and warm -->
+<g stroke="#3a302b" stroke-width="9" stroke-linejoin="round" stroke-linecap="round">
+ <path d="M1370 885Q1335 820 1380 760Q1410 710 1480 735Q1550 750 1560 825L1545 920Q1470 960 1390 925Z" fill="#c19a70"/>
+ <path d="M1395 760Q1350 700 1330 750Q1310 805 1375 825Z" fill="#8a654d"/>
+ <path d="M1510 765Q1550 700 1580 745Q1605 800 1545 835Z" fill="#8a654d"/>
+ <path d="M1380 800l-25 20 30 10-25 25 38 2 M1515 800l30 20-30 12 28 24-40 4" fill="none" stroke="#e1bd8e" stroke-width="12"/>
+ <path d="M1405 815Q1440 785 1490 815L1500 870Q1455 920 1405 875Z" fill="#e4c59d"/>
+ <ellipse cx="1420" cy="820" rx="9" ry="13" fill="#29282b" stroke="none"/>
+ <ellipse cx="1480" cy="820" rx="9" ry="13" fill="#29282b" stroke="none"/>
+ <path d="M1440 850Q1455 840 1470 850Q1460 870 1445 865Z" fill="#302b2b"/>
+ <path d="M1455 866Q1445 888 1425 880 M1455 866Q1475 888 1490 875" fill="none" stroke="#5a3d37" stroke-width="6"/>
+ <path d="M1395 905Q1460 945 1535 900" fill="none" stroke="#7b3b34" stroke-width="18"/>
+ <path d="M1380 915Q1340 955 1315 920" fill="none" stroke="#c19a70" stroke-width="25"/>
+</g>
+<!-- snow glints and flakes -->
+<g fill="#f7f5eb"><circle cx="250" cy="300" r="5"/><circle cx="520" cy="180" r="4"/><circle cx="690" cy="350" r="6"/><circle cx="1080" cy="180" r="5"/><circle cx="1450" cy="260" r="4"/><circle cx="1700" cy="420" r="6"/><circle cx="580" cy="600" r="4"/><circle cx="1630" cy="650" r="5"/><circle cx="1050" cy="940" r="4"/><circle cx="520" cy="980" r="6"/></g>
+<g fill="none" stroke="#fff" stroke-width="3" opacity=".75"><path d="M380 280v16m-8-8h16 M1580 180v18m-9-9h18 M1040 450v14m-7-7h14 M1740 850v16m-8-8h16"/></g>
+<!-- subtle painted grain -->
+<rect width="1920" height="1080" filter="url(#grain)" opacity=".25"/>
+</svg>
