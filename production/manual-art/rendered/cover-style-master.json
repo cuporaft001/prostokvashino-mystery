@@ -3,13 +3,13 @@
   "output": "production/manual-art/rendered/cover-style-master.png",
   "width": 1000,
   "height": 1400,
-  "svg_paths": 74,
+  "svg_paths": 89,
   "gradients": 7,
-  "sampled_colors": 6067,
+  "sampled_colors": 6706,
   "mean_rgb": [
-    208.75,
-    191.18,
-    141.32
+    208.21,
+    190.5,
+    139.99
   ],
   "status": "rendered_and_structurally_validated"
 }
