@@ -1,9 +1,14 @@
-name: Build 30-minute documentary film
+name: Build full documentary film
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/build-documentary.sh'
 
 permissions:
+  actions: read
   contents: write
 
 jobs:
@@ -19,22 +24,19 @@ jobs:
           sudo apt-get install -y ffmpeg
       - name: Validate build script
         run: bash -n scripts/build-documentary.sh
-      - name: Build full documentary MP4
+      - name: Build complete documentary MP4
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: bash scripts/build-documentary.sh
-      - name: Upload final film and production assets
+      - name: Upload final film and quality-control reports
         uses: actions/upload-artifact@v4
         with:
-          name: prostokvashino-documentary-film
+          name: prostokvashino-documentary-complete
           path: |
-            build/film/prostokvashino-documentary-30min.mp4
+            build/film/prostokvashino-documentary-complete.mp4
             build/film/film-metadata.json
-            build/audio/narration-ru.mp3
+            build/film/audio-loudness.txt
+            build/film/audio-levels.txt
+            build/film/check-*.jpg
           if-no-files-found: error
           retention-days: 90
-      - name: Commit film metadata
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add build/film/film-metadata.json
-          git diff --cached --quiet || git commit -m "Add verified documentary film metadata"
-          git push
