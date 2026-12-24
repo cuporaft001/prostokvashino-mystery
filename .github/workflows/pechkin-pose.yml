@@ -1,0 +1,38 @@
+name: Repose Soviet Pechkin in Blender
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/pechkin-pose.yml"
+      - "scripts/blender_pechkin_pose.py"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  repose-pechkin:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Install Blender
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender libegl1 libegl-mesa0 libgl1 libgl1-mesa-dri
+          blender --version
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+          MESA_LOADER_DRIVER_OVERRIDE: llvmpipe
+      - name: Apply Pechkin artificial pose and render
+        run: blender --background --python scripts/blender_pechkin_pose.py
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+          MESA_LOADER_DRIVER_OVERRIDE: llvmpipe
+      - name: Commit revised Pechkin rig
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git pull --rebase origin main
+          git add production/rig-tests/soviet-pechkin
+          git commit -m "Add artificial pose test for Soviet Pechkin" || echo "No generated changes"
+          git push
