@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="980" viewBox="0 0 420 980">
+<title>Посох Деда Мороза — накопитель чудо-энергии</title>
+<desc>Многослойный векторный реквизит: деревянный посох с ледяным навершием, внутренним энергетическим каналом и отдельными световыми деталями.</desc>
+<defs>
+ <linearGradient id="wood" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#3d241d"/><stop offset=".22" stop-color="#855436"/><stop offset=".48" stop-color="#c18a57"/><stop offset=".72" stop-color="#795035"/><stop offset="1" stop-color="#35221d"/></linearGradient>
+ <linearGradient id="ice" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fffef1"/><stop offset=".35" stop-color="#9cecf1"/><stop offset=".7" stop-color="#398fae"/><stop offset="1" stop-color="#1c405b"/></linearGradient>
+ <radialGradient id="core"><stop stop-color="#fffbd0"/><stop offset=".38" stop-color="#a8f4e9"/><stop offset="1" stop-color="#26a7bd" stop-opacity=".08"/></radialGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="12"/></filter>
+</defs>
+<g id="staff-root" stroke-linecap="round" stroke-linejoin="round">
+ <g id="aura" opacity=".55" filter="url(#glow)"><path d="M208 65 L208 888" stroke="#65d9e8" stroke-width="34" fill="none"/></g>
+ <g id="shaft">
+  <path d="M200 205 C181 330 220 470 197 594 C177 713 211 822 190 913" fill="none" stroke="#2d1f1b" stroke-width="58"/>
+  <path d="M200 205 C181 330 220 470 197 594 C177 713 211 822 190 913" fill="none" stroke="url(#wood)" stroke-width="46"/>
+  <path d="M192 236 C183 364 206 450 189 580 C178 698 194 818 181 886" fill="none" stroke="#e0b07b" stroke-width="5" opacity=".6"/>
+  <path d="M220 271 C211 330 220 391 211 435 M217 635 C203 708 216 767 204 820" fill="none" stroke="#3f2a22" stroke-width="5" opacity=".65"/>
+  <path d="M180 316 C196 306 207 307 220 315 M178 710 C193 702 206 704 220 713" fill="none" stroke="#d3a06b" stroke-width="4" opacity=".75"/>
+  <path d="M180 908 Q194 929 214 913 L222 941 Q199 961 174 941Z" fill="#3b2b25" stroke="#201b19" stroke-width="7"/>
+ </g>
+ <g id="metal-collars" fill="#c9944c" stroke="#60452e" stroke-width="7">
+  <path d="M165 203 Q205 185 247 205 L246 232 Q205 250 164 231Z"/>
+  <path d="M171 878 Q197 895 223 879 L225 901 Q197 919 169 901Z"/>
+  <path d="M164 213 L246 213" stroke="#f0cb82" stroke-width="5"/>
+ </g>
+ <g id="crystal-mount">
+  <path d="M208 205 C175 176 163 148 177 119 C187 99 198 84 207 64 C218 91 243 112 242 144 C241 171 230 192 208 205Z" fill="url(#ice)" stroke="#173e54" stroke-width="9"/>
+  <path d="M208 186 C194 160 191 135 208 94 C225 130 225 158 208 186Z" fill="url(#core)" stroke="#d7fbf3" stroke-width="4"/>
+  <path d="M181 139 L205 152 L229 130 M185 167 L208 177 L232 159" fill="none" stroke="#f4ffff" stroke-width="5" opacity=".9"/>
+ </g>
+ <g id="snowflake-crown" stroke="#d9fbff" stroke-width="11" fill="none">
+  <path d="M208 92 L208 16 M208 16 L186 39 M208 16 L230 39"/>
+  <path d="M208 16 L208 79 M208 79 L180 51 M208 79 L236 51"/>
+  <path d="M208 79 L208 123 M208 123 L188 105 M208 123 L228 105"/>
+  <path d="M166 63 L250 63 M166 63 L186 42 M166 63 L186 84 M250 63 L230 42 M250 63 L230 84"/>
+ </g>
+ <g id="energy-channel" fill="none" stroke="#c3ffff" stroke-width="5">
+  <path d="M207 237 C228 285 178 329 205 371 C228 407 180 451 203 498 C221 535 183 571 199 621 C214 667 181 712 194 756 C207 802 179 841 190 875" opacity=".8"/>
+  <path d="M193 244 C177 290 219 329 194 372 C173 411 215 453 193 498" opacity=".55"/>
+ </g>
+ <g id="runes" fill="#eafffb" stroke="#4aa5b7" stroke-width="2">
+  <path d="M160 384 L174 365 L188 384 L174 405Z"/>
+  <path d="M222 534 L236 515 L250 534 L236 555Z"/>
+  <path d="M155 674 L169 655 L183 674 L169 695Z"/>
+  <circle cx="207" cy="466" r="8"/><circle cx="202" cy="780" r="7"/>
+ </g>
+</g>
+</svg>

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="900" viewBox="0 0 900 900">
+<title>Сфера чудо-энергии</title>
+<desc>Отдельный анимационный VFX-ассет с изолированными слоями: ядро, оболочка, энергетические ленты, орбиты, искры и блики.</desc>
+<defs>
+ <radialGradient id="sphere"><stop stop-color="#fffde1" stop-opacity=".98"/><stop offset=".19" stop-color="#d5fff3" stop-opacity=".94"/><stop offset=".43" stop-color="#69dce0" stop-opacity=".72"/><stop offset=".73" stop-color="#2c82bd" stop-opacity=".32"/><stop offset="1" stop-color="#153954" stop-opacity="0"/></radialGradient>
+ <radialGradient id="core"><stop stop-color="#fffefa"/><stop offset=".32" stop-color="#fff4b6"/><stop offset=".68" stop-color="#95f0e2"/><stop offset="1" stop-color="#44bfd3" stop-opacity=".12"/></radialGradient>
+ <linearGradient id="ribbon" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff7c0"/><stop offset=".32" stop-color="#b7fff2"/><stop offset=".7" stop-color="#52bdd7"/><stop offset="1" stop-color="#a9b5ff"/></linearGradient>
+ <filter id="blur"><feGaussianBlur stdDeviation="24"/></filter>
+ <filter id="smallGlow"><feGaussianBlur stdDeviation="7"/></filter>
+</defs>
+<g id="orb-root">
+ <g id="ambient-glow" opacity=".72" filter="url(#blur)"><circle cx="450" cy="450" r="320" fill="#62dce5"/></g>
+ <g id="outer-orbits" fill="none" stroke="url(#ribbon)">
+  <ellipse cx="450" cy="450" rx="355" ry="132" stroke-width="8" transform="rotate(-31 450 450)" opacity=".7"/>
+  <ellipse cx="450" cy="450" rx="315" ry="175" stroke-width="5" transform="rotate(49 450 450)" opacity=".55"/>
+  <ellipse cx="450" cy="450" rx="260" ry="340" stroke-width="4" transform="rotate(13 450 450)" opacity=".4"/>
+ </g>
+ <circle id="shell" cx="450" cy="450" r="250" fill="url(#sphere)" stroke="#b8ffff" stroke-width="5" stroke-opacity=".55"/>
+ <circle id="core" cx="450" cy="450" r="118" fill="url(#core)" opacity=".94"/>
+ <g id="energy-ribbons" fill="none" stroke="url(#ribbon)" stroke-linecap="round">
+  <path d="M235 526 C295 356 435 315 525 385 C631 467 561 609 435 617 C333 623 315 513 391 452 C461 396 548 428 561 491" stroke-width="24" opacity=".82"/>
+  <path d="M311 300 C369 223 506 218 579 291 C657 370 623 499 548 538" stroke-width="12" opacity=".78"/>
+  <path d="M269 610 C340 713 501 735 612 641" stroke-width="10" opacity=".76"/>
+  <path d="M395 207 C442 265 452 310 441 354" stroke-width="8" opacity=".7"/>
+ </g>
+ <g id="inner-arcs" fill="none" stroke="#f6fff1" stroke-width="5" opacity=".7">
+  <path d="M348 393 C382 325 468 296 528 340"/>
+  <path d="M331 489 C350 566 431 604 502 571"/>
+  <path d="M481 314 C555 349 590 419 570 480"/>
+ </g>
+ <g id="spark-field" fill="#fffbdc">
+  <path d="M181 293 L192 327 L226 338 L192 349 L181 383 L170 349 L136 338 L170 327Z"/>
+  <path d="M681 232 L690 258 L716 267 L690 276 L681 302 L672 276 L646 267 L672 258Z"/>
+  <path d="M711 594 L719 618 L743 626 L719 634 L711 658 L703 634 L679 626 L703 618Z"/>
+  <path d="M263 688 L270 708 L290 715 L270 722 L263 742 L256 722 L236 715 L256 708Z"/>
+  <circle cx="321" cy="203" r="9"/><circle cx="595" cy="688" r="7"/><circle cx="746" cy="411" r="8"/>
+  <circle cx="151" cy="493" r="6"/><circle cx="570" cy="165" r="6"/><circle cx="390" cy="748" r="8"/>
+ </g>
+ <g id="flare-points" fill="#fff">
+  <circle cx="450" cy="450" r="33" filter="url(#smallGlow)" opacity=".8"/>
+  <circle cx="450" cy="450" r="16"/>
+  <circle cx="348" cy="374" r="8"/><circle cx="551" cy="519" r="7"/>
+ </g>
+</g>
+</svg>

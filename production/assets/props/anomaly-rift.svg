@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="1000" viewBox="0 0 1400 1000">
+<title>Разлом аномальной зоны Простоквашино</title>
+<desc>Изолированный векторный слой портала для композитинга поверх фона. Содержит внешнюю трещину, холодный энергетический контур, внутреннюю тьму и частицы.</desc>
+<defs>
+ <radialGradient id="void"><stop stop-color="#02080e"/><stop offset=".66" stop-color="#071724"/><stop offset="1" stop-color="#0b3145" stop-opacity=".35"/></radialGradient>
+ <linearGradient id="edge" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f4f3cf"/><stop offset=".28" stop-color="#7ff5e7"/><stop offset=".62" stop-color="#38a7d6"/><stop offset="1" stop-color="#9a87dc"/></linearGradient>
+ <filter id="halo"><feGaussianBlur stdDeviation="30"/></filter>
+ <filter id="flare"><feGaussianBlur stdDeviation="10"/></filter>
+</defs>
+<g id="rift-root">
+ <g id="outer-halo" opacity=".8" filter="url(#halo)">
+  <path d="M700 82 C834 158 935 287 925 423 C914 567 1012 675 923 817 C844 944 690 921 569 853 C440 780 385 666 427 540 C468 413 392 288 501 168 C562 100 635 68 700 82Z" fill="none" stroke="#43c9dc" stroke-width="80"/>
+ </g>
+ <path id="rift-shadow" d="M700 132 C813 194 885 305 871 425 C853 573 955 664 875 784 C795 903 674 882 579 822 C480 759 437 673 473 555 C515 420 440 301 536 200 C581 151 645 111 700 132Z" fill="url(#void)" stroke="#133b52" stroke-width="22"/>
+ <path id="rift-edge" d="M700 90 C837 159 927 293 912 425 C897 568 996 674 908 809 C829 930 682 922 564 846 C448 772 396 664 438 539 C483 404 391 280 500 164 C559 102 638 68 700 90Z" fill="none" stroke="url(#edge)" stroke-width="18" stroke-linejoin="round"/>
+ <path id="inner-fractures" d="M496 221 L572 265 L547 346 L615 389 L586 477 L641 528 L603 620 L661 693 M865 242 L807 302 L841 375 L779 431 L816 514 L752 578 L788 681 M448 557 L515 588 L489 674 L559 717 M911 550 L848 589 L891 666" fill="none" stroke="#a5fff0" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+ <g id="energy-arcs" fill="none" stroke="#d8fff3" stroke-linecap="round">
+  <path d="M567 145 C640 102 759 116 827 184" stroke-width="9"/>
+  <path d="M451 391 C485 312 476 262 536 221" stroke-width="6"/>
+  <path d="M886 414 C860 492 897 546 938 591" stroke-width="7"/>
+  <path d="M510 752 C596 835 728 884 811 808" stroke-width="8"/>
+  <path d="M686 105 C715 161 703 198 680 230" stroke-width="5"/>
+ </g>
+ <g id="debris-and-particles" fill="#c9fff1">
+  <path d="M354 245 L370 277 L401 291 L370 305 L354 338 L338 305 L307 291 L338 277Z"/>
+  <path d="M1002 292 L1014 317 L1039 329 L1014 341 L1002 366 L990 341 L965 329 L990 317Z"/>
+  <path d="M994 741 L1005 764 L1028 775 L1005 786 L994 809 L983 786 L960 775 L983 764Z"/>
+  <circle cx="388" cy="446" r="9"/><circle cx="1024" cy="482" r="7"/>
+  <circle cx="553" cy="900" r="6"/><circle cx="824" cy="104" r="8"/>
+  <circle cx="440" cy="820" r="5"/><circle cx="956" cy="189" r="6"/>
+ </g>
+ <g id="hot-fragments" fill="none" stroke="#e5dca9" stroke-width="6">
+  <path d="M477 170 L452 136 M493 180 L512 136 M911 704 L950 728 M893 724 L876 763"/>
+  <path d="M365 610 L330 627 M1011 535 L1047 517"/>
+ </g>
+ <g id="edge-glints" opacity=".55" filter="url(#flare)" fill="none" stroke="#e6fff7" stroke-width="13">
+  <path d="M515 185 C604 93 723 82 814 152"/>
+  <path d="M907 596 C950 693 893 813 820 855"/>
+ </g>
+</g>
+</svg>
