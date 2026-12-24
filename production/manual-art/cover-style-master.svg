@@ -139,4 +139,53 @@
 </g>
 <rect width="1000" height="1400" fill="url(#grain)" opacity=".8"/>
 <rect width="1000" height="1400" fill="none" stroke="#9b7543" stroke-width="3" opacity=".18"/>
+
+<!-- CHARACTER LIKENESS REFINEMENT: reference-specific props, markings and hand-ink detail -->
+<g stroke-linecap="round" stroke-linejoin="round">
+ <!-- Fedor's small blue book held against the yellow shirt -->
+ <path d="M428 686Q480 677 533 691L546 748Q489 759 435 743Z" fill="#2879a5" stroke="#674b35" stroke-width="5"/>
+ <path d="M435 690Q478 684 523 697L531 740Q485 731 441 742Z" fill="#3c9ab4" stroke="#d8c17d" stroke-width="3"/>
+ <path d="M478 689L484 747M490 695l4 44" fill="none" stroke="#f3e4b7" stroke-width="2.5"/>
+ <path d="M442 700q15-5 27-2m24 3q11 0 20 4" fill="none" stroke="#bce0d4" stroke-width="2" opacity=".8"/>
+ <!-- Fedor's fingers curled over the book edge -->
+ <path d="M432 728q9-8 18 0l11 9q-8 11-18 5m65-8q9-9 17-2l8 8q-8 10-18 5" fill="#f3b18d" stroke="#914f35" stroke-width="3"/>
+ <!-- cat: unmistakable tabby M-mark, cheek stripes, toe and paw detail -->
+ <path d="M240 480q14-18 29 1q14-18 29 0" fill="none" stroke="#777f75" stroke-width="7"/>
+ <path d="M219 535l-19 8m25 6l-22 11m171-30l18 7m-22 7l20 12" fill="none" stroke="#7e877d" stroke-width="4"/>
+ <path d="M244 588q13 7 26 3m55-4q14 6 26-2" fill="none" stroke="#b7b9aa" stroke-width="3"/>
+ <path d="M240 1156q11 10 23 3m93-5q12 11 25 3" fill="none" stroke="#8b9288" stroke-width="3"/>
+ <path d="M228 1180q-8 14 2 23m49-19q9 14 1 23m67-24q-8 14 1 24m46-21q9 13 1 22" fill="none" stroke="#d0cec0" stroke-width="3"/>
+ <!-- cat coat pencil strokes follow the body contour -->
+ <g fill="none" stroke="#92988d" stroke-width="3" opacity=".8">
+  <path d="M211 646l-10 12m21 2l-12 13m-11 30l-11 12m26 8l-11 12m-5 35l-10 12m29 7l-12 13"/>
+  <path d="M373 644l12 10m-13 18l14 9m-19 24l13 9m-14 30l13 8m-19 29l13 8"/>
+ </g>
+ <!-- Sharik: warm eyebrow patches, cheek fur, chest flecks and paw toes -->
+ <path d="M637 451q16-14 34 1m53-2q18-13 34 1" fill="none" stroke="#8b592f" stroke-width="5"/>
+ <path d="M625 563q13 8 25 4m114-5q-11 8-24 5" fill="none" stroke="#d7b47a" stroke-width="3"/>
+ <path d="M650 626q19 12 37 7m31-2q19 7 37-6" fill="none" stroke="#f6e5c4" stroke-width="3"/>
+ <g fill="none" stroke="#8f6237" stroke-width="3" opacity=".75">
+  <path d="M625 659l-12 10m23 2l-13 10m-16 29l-12 10m33 7l-14 10m120-79l13 9m-10 18l15 8m-12 27l14 8"/>
+  <path d="M635 875q16 8 31 4m47 2q17 6 32-4m-99 31q13 7 25 3"/>
+ </g>
+ <path d="M628 1164q12 11 26 4m88-5q12 11 26 4" fill="none" stroke="#b18b5c" stroke-width="3"/>
+ <!-- Fedor's hair individual curls and warm highlights -->
+ <g fill="none" stroke-linecap="round">
+  <path d="M383 278q-12 23-5 48m29-94q-8 24 2 47m34-74q-3 27 9 50m32-48q-1 25 12 46m38-28q-1 22 13 39" stroke="#f3a05b" stroke-width="4" opacity=".9"/>
+  <path d="M394 307q-7 14-4 28m179-36q8 13 7 27" stroke="#8f4429" stroke-width="3" opacity=".7"/>
+ </g>
+ <!-- fine facial accents, eyelids and soft smile creases -->
+ <path d="M413 357q15-8 29 0m71-1q17-9 32 1" fill="none" stroke="#9c5b42" stroke-width="2.5"/>
+ <path d="M448 459q27 19 57 0" fill="none" stroke="#f7c09c" stroke-width="2.5"/>
+ <ellipse cx="399" cy="420" rx="18" ry="9" fill="#f7a08e" opacity=".24" stroke="none"/>
+ <ellipse cx="558" cy="418" rx="18" ry="9" fill="#f7a08e" opacity=".24" stroke="none"/>
+</g>
+<!-- tree foliage is built from irregular leaf clusters, not smooth blobs -->
+<g fill="#76965a" opacity=".72">
+ <path d="M8 135q-8-28 22-38q-4-31 31-37q20-29 53-10q27-25 55-2q34-4 43 29q35 13 22 47q-17 32-53 28q-23 27-57 9q-31 18-51-7q-43 8-65-19Z"/>
+ <path d="M758 100q-2-30 30-39q8-30 42-24q25-27 53-6q34-7 49 24q36-1 45 34q33 20 12 50q-20 27-55 12q-23 25-55 5q-29 16-52-7q-40 5-69-19Z"/>
+</g>
+<g fill="none" stroke="#5d7e4c" stroke-width="3" opacity=".7">
+ <path d="M43 112q38-27 78-14m-48 38q42-31 91-17m-53-48q29 8 42 27m-13 38q31-23 65-10M800 83q34-20 70-10m-48 42q42-27 89-11m-50-47q30 8 45 27m-13 39q32-20 66-8"/>
+</g>
 </svg>
