@@ -5,11 +5,11 @@
   "height": 1400,
   "svg_paths": 89,
   "gradients": 7,
-  "sampled_colors": 6706,
+  "sampled_colors": 6721,
   "mean_rgb": [
-    208.21,
-    190.5,
-    139.99
+    207.06,
+    189.71,
+    139.44
   ],
   "status": "rendered_and_structurally_validated"
 }
