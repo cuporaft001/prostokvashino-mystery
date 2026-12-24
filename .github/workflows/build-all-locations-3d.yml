@@ -16,7 +16,7 @@ jobs:
       - name: Install Blender and FFmpeg
         run: |
           sudo apt-get update
-          sudo apt-get install -y blender ffmpeg
+          sudo apt-get install -y blender ffmpeg libegl1 libgl1 libxkbcommon0
       - name: Build every 3D location in one run
         run: blender -b --python scripts/build_all_locations_3d.py
       - name: Validate renders and silent reel
