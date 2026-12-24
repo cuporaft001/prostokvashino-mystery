@@ -1,0 +1,34 @@
+name: Blender headless rig pilot
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/blender-rig-pilot.yml"
+      - "scripts/blender_rig_pilot.py"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  rig-pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Install Blender
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender
+          blender --version
+      - name: Build and test first character rig
+        run: blender --background --factory-startup --python scripts/blender_rig_pilot.py
+      - name: Commit Blender project and validation render
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add production/rig-tests/soviet-fyodor
+          git commit -m "Create headless Blender rig pilot for Soviet Fyodor" || echo "No generated changes"
+          git push
