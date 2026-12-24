@@ -5,11 +5,11 @@
   "height": 1400,
   "svg_paths": 80,
   "gradients": 8,
-  "sampled_colors": 6198,
+  "sampled_colors": 5909,
   "mean_rgb": [
-    198.28,
-    184.61,
-    134.3
+    199.61,
+    187.93,
+    137.46
   ],
   "finish": "subtle_warm_paper_grain_pigment_wash_dry_brush",
   "status": "rendered_and_structurally_validated"
