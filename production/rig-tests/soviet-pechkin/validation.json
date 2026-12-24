@@ -51,5 +51,23 @@
     12,
     24
   ],
-  "status": "automated_2d_template_rig; requires per-character pivot calibration, separated sprite parts and visual deformation review"
+  "status": "artificial_pose_test_rendered; visual_deformation_review_required",
+  "pose_revision": {
+    "name": "Pechkin_Artificial_Standing_Test",
+    "frame": 12,
+    "adjusted_bones": [
+      "upper_arm.L",
+      "forearm.L",
+      "hand.L",
+      "upper_arm.R",
+      "forearm.R",
+      "hand.R",
+      "thigh.L",
+      "shin.L",
+      "thigh.R",
+      "shin.R"
+    ],
+    "source_artwork_unchanged": true,
+    "note": "Artificial armature pose test on the existing single-plane artwork. Not a clean cutout turnaround; inspect deformation before production use."
+  }
 }
