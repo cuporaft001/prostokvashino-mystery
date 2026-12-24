@@ -1,6 +1,11 @@
 name: Render silent scene 01 - winter village
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/render-scene-01.yml'
+      - 'scripts/render_scene_01.py'
+      - 'production/assets/locations/winter-village.svg'
 permissions:
   contents: read
 jobs:
