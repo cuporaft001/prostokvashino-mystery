@@ -146,4 +146,46 @@
 </g>
 <rect width="1000" height="1400" fill="url(#papergrain)" opacity=".8"/>
 <rect x="15" y="15" width="970" height="1370" fill="none" stroke="#9b7543" stroke-width="3" opacity=".28"/>
-</svg>
+
+<g font-family="Georgia, serif" text-anchor="middle" paint-order="stroke fill">
+ <text x="500" y="58" font-size="48" font-weight="bold" font-style="italic" fill="#b84a20" stroke="#f8e9ae" stroke-width="5">Э. Успенский</text>
+ <text x="500" y="112" font-size="43" font-weight="900" letter-spacing="1.5" fill="#3c9651" stroke="#fff1bc" stroke-width="7">ДЯДЯ ФЁДОР,</text>
+ <text x="500" y="158" font-size="43" font-weight="900" letter-spacing="2" fill="#3c9651" stroke="#fff1bc" stroke-width="7">ПЁС И КОТ</text>
+</g>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+ <g stroke="#6d756c" opacity=".8" stroke-width="5">
+  <path d="M197 477l-18-15m25 34l-22-7m221-22l17-18m-24 34l22-8M215 605l-18 17m19 21l-20 11m180-30l22 10m-21 17l19 13"/>
+  <path d="M224 840l-18 15m30 18l-17 13m136-12l18 13m-13-40l20 8"/>
+ </g>
+ <g stroke="#82572f" opacity=".8" stroke-width="5">
+  <path d="M619 447l-18-19m24 39l-20-10m165-11l17-19m-24 38l22-8M618 600l-18 11m24 15l-19 11m138-21l21 8m-20 18l18 13"/>
+  <path d="M632 840l-17 12m26 17l-15 13m117-8l17 12m-13-38l19 7"/>
+ </g>
+ <g stroke="#9e552d" opacity=".75" stroke-width="4">
+  <path d="M387 251q-12 20-8 43m24-67q-5 20 1 36m158-28q15 16 17 35m-39-55q8 17 7 32M384 441q-8 17-4 29m211-30q9 15 5 30"/>
+ </g>
+ <g stroke="#b48b38" stroke-width="4" opacity=".58">
+  <path d="M402 744q18 32 14 67m150-73q-15 28-12 62m-117 51q31 12 59 6m39 0q25 9 46-3M422 886q18 10 37 7m54-1q21 8 39-2"/>
+ </g>
+ <g stroke="#9a9c91" stroke-width="3" opacity=".7">
+  <path d="M234 770q-8 24-2 42m142-35q9 22 5 42m-133 134q22 9 43 2m64 1q20 8 39-2M245 583l-45-11m50 25l-49 3m154-22l43-15m-42 30l45 2"/>
+ </g>
+ <g stroke="#8d6238" stroke-width="3.5" opacity=".7">
+  <path d="M633 777q-9 25-3 42m124-36q8 21 5 39m-116 128q20 10 39 3m43 0q22 9 42-1"/>
+ </g>
+</g>
+<g>
+ <ellipse cx="424" cy="365" rx="4.5" ry="7" fill="#fff"/><ellipse cx="521" cy="363" rx="4.5" ry="7" fill="#fff"/>
+ <path d="M410 340q17-13 34-2m72-2q18-13 36 0M452 427q24 19 50 0M459 397q-9 13-1 22" fill="none" stroke="#8b4b34" stroke-width="4" stroke-linecap="round"/>
+ <ellipse cx="401" cy="419" rx="16" ry="8" fill="#f3a18d" opacity=".5"/><ellipse cx="557" cy="417" rx="16" ry="8" fill="#f3a18d" opacity=".5"/>
+ <circle cx="260" cy="516" r="3.5" fill="#fff"/><circle cx="357" cy="511" r="3.5" fill="#fff"/>
+ <path d="M238 542q18 8 34 1m61-1q18 7 35-1M284 553q-8 11-20 12m55-12q10 10 22 9" fill="none" stroke="#858d82" stroke-width="3"/>
+ <circle cx="655" cy="473" r="3.5" fill="#fff"/><circle cx="746" cy="470" r="3.5" fill="#fff"/>
+ <path d="M644 565q10 8 20 3m95-5q-10 8-20 3" fill="none" stroke="#c59b67" stroke-width="3"/>
+</g>
+<g fill="none" stroke-linecap="round" opacity=".8">
+ <path d="M34 480q52-38 90-18m-68 42q37-19 69-7M855 340q48-35 104-9m-91 35q44-18 77-6" stroke="#f0c63e" stroke-width="12"/>
+ <path d="M45 780q45-30 85-13m-67 42q32-17 60-7M855 750q45-35 98-12m-82 40q36-17 67-5" stroke="#76b7b2" stroke-width="9"/>
+ <path d="M120 300l22-17m-5 40l27-14m680-17l25-19m-5 42l28-16" stroke="#d7a64d" stroke-width="5"/>
+ <path d="M80 1190q32-26 60-8m720-6q31-23 63-4" stroke="#fff5c9" stroke-width="10"/>
+</g></svg>
