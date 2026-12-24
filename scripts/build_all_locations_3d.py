@@ -165,7 +165,7 @@ def setup_camera(target=(0,0,2.6), loc=(13,-22,13), ortho=19):
 
 def lighting(world=(.22,.29,.38), strength=.55):
     scene=bpy.context.scene
-    scene.render.engine="BLENDER_EEVEE_NEXT"
+    scene.render.engine="BLENDER_EEVEE"
     scene.eevee.taa_render_samples=48
     scene.world.color=world
     scene.view_settings.view_transform="AgX"
