@@ -1,0 +1,55 @@
+{
+  "source": "production/assets/characters/prepared/modern/sharik.png",
+  "source_dimensions": [
+    178,
+    404
+  ],
+  "mesh_vertices": 1653,
+  "mesh_faces": 1568,
+  "bones": [
+    "root",
+    "pelvis",
+    "spine",
+    "neck",
+    "head",
+    "upper_arm.L",
+    "forearm.L",
+    "hand.L",
+    "upper_arm.R",
+    "forearm.R",
+    "hand.R",
+    "thigh.L",
+    "shin.L",
+    "foot.L",
+    "thigh.R",
+    "shin.R",
+    "foot.R"
+  ],
+  "vertex_groups": [
+    "root",
+    "pelvis",
+    "spine",
+    "neck",
+    "head",
+    "upper_arm.L",
+    "forearm.L",
+    "hand.L",
+    "upper_arm.R",
+    "forearm.R",
+    "hand.R",
+    "thigh.L",
+    "shin.L",
+    "foot.L",
+    "thigh.R",
+    "shin.R",
+    "foot.R"
+  ],
+  "armature_modifier": "modern_sharik_Rig",
+  "test_action": "modern_sharik_RigAction",
+  "frames": [
+    1,
+    12,
+    24
+  ],
+  "status": "automated_2d_template_rig; requires per-character pivot calibration, separated sprite parts and visual deformation review"
+}
