@@ -52,7 +52,7 @@
  <path d="M223 661Q179 662 185 721Q190 761 247 765L329 713Q347 693 328 672Q309 650 283 667L239 707Z" fill="url(#cat)" stroke-width="8"/>
  <path d="M385 655Q427 674 406 731Q390 773 337 756L267 717Q245 700 264 676Q283 653 310 673L359 700Z" fill="url(#cat)" stroke-width="8"/>
  <path d="M232 705q38 30 85 10m-40 20q46 25 86-3" fill="none" stroke="#8a9389" stroke-width="12"/>
- <!-- head with asymmetric ears -->
+<g transform="translate(91.5 124) scale(.70)"> <!-- head with asymmetric ears -->
  <path d="M198 520Q166 467 159 397Q207 418 250 464Q297 421 365 447Q410 408 447 391Q444 469 412 528Q397 603 312 619Q226 605 198 520Z" fill="url(#cat)" stroke-width="9"/>
  <path d="M176 423l63 48-45 48Z" fill="#d99a9b" stroke="none"/><path d="M400 452l43-43-12 71Z" fill="#d99a9b" stroke="none"/>
  <path d="M211 481q-9-35 22-64m-3 86q8-38 39-52m91 37q34-26 43-59" fill="none" stroke="#788379" stroke-width="14"/>
@@ -63,6 +63,7 @@
  <circle cx="260" cy="516" r="4" fill="#fff" stroke="none"/><circle cx="357" cy="511" r="4" fill="#fff" stroke="none"/>
  <path d="M295 553q15-14 31 1q-12 21-31-1Z" fill="#b97879" stroke-width="3"/><path d="M311 560q-3 27-30 27m30-27q8 25 34 20" fill="none" stroke-width="4"/>
  <path d="M280 561l-73-16m75 34l-76 8m130-28l70-20m-69 39l70 8" fill="none" stroke-width="3"/>
+</g>
 </g>
 <!-- DOG: upright, confident stance, long muzzle and floppy ears -->
 <g filter="url(#paint)" stroke="#795333" stroke-linejoin="round" stroke-linecap="round">
@@ -76,7 +77,7 @@
  <path d="M623 654Q575 625 557 687Q548 733 601 758L651 722Q666 696 642 672Z" fill="#bd8748" stroke-width="9"/>
  <path d="M753 651Q806 622 825 680Q836 723 785 755L737 721Q720 695 741 672Z" fill="#d4aa68" stroke-width="9"/>
  <path d="M601 745q-18 15-24 35q27 23 62 2l20-35m127-2q28 12 35 34q-26 26-63 5l-20-35" fill="#f2e4c4" stroke-width="6"/>
- <!-- head and pendulous ears -->
+<g transform="translate(210 189) scale(.70)"> <!-- head and pendulous ears -->
  <path d="M608 532Q579 458 626 409Q674 359 748 404Q813 447 789 537Q777 617 701 633Q628 615 608 532Z" fill="url(#dog)" stroke-width="9"/>
  <path d="M626 441Q572 379 550 438Q531 491 600 548Q631 542 650 496Z" fill="#9c6534" stroke-width="8"/>
  <path d="M760 440Q804 367 842 418Q867 469 799 536Q770 534 751 494Z" fill="#a8733c" stroke-width="8"/>
@@ -85,6 +86,7 @@
  <ellipse cx="661" cy="482" rx="5" ry="10" fill="#2b342d" stroke="none"/><ellipse cx="752" cy="480" rx="5" ry="10" fill="#2b342d" stroke="none"/>
  <circle cx="655" cy="474" r="3.5" fill="#fff" stroke="none"/><circle cx="746" cy="472" r="3.5" fill="#fff" stroke="none"/>
  <path d="M671 542q28-24 55 0q-18 25-55 0Z" fill="#303a35" stroke="none"/><path d="M699 556q-2 26-28 28m28-28q11 25 38 18" fill="none" stroke-width="5"/>
+</g>
 </g>
 <!-- FEDOR: boy with short russet hair, round cheeks, yellow tee and blue trousers -->
 <g filter="url(#paint)" stroke="#985638" stroke-linejoin="round" stroke-linecap="round">
@@ -102,7 +104,7 @@
  <path d="M431 701Q457 681 480 700L536 728Q551 741 538 756Q525 770 506 759L447 735Q422 725 431 701Z" fill="url(#skin)" stroke-width="6"/>
  <path d="M542 700Q519 681 497 700L440 728Q425 742 438 757Q451 770 471 759L527 735Q552 724 542 700Z" fill="url(#skin)" stroke-width="6"/>
  <path d="M451 704l75 29-8 34-77-29Z" fill="#278c86" stroke="#754c37" stroke-width="4"/>
- <!-- neck and face -->
+<g transform="translate(107.8 112.2) scale(.78)"> <!-- neck and face -->
  <path d="M445 465L445 525Q475 554 507 521L503 465Z" fill="url(#skin)" stroke-width="7"/>
  <path d="M373 315Q377 222 463 205Q566 195 595 290Q621 392 573 471Q540 515 475 510Q406 506 379 453Q359 400 373 315Z" fill="url(#skin)" stroke-width="9"/>
  <path d="M378 360Q337 334 342 386Q350 430 384 421M591 351Q630 327 626 376Q620 415 589 417" fill="#eda17c" stroke-width="7"/>
@@ -118,6 +120,7 @@
  <path d="M465 392q-16 29 7 34" fill="none" stroke-width="4"/><path d="M447 450q31 30 66 0" fill="none" stroke-width="6"/>
  <path d="M447 451q30 23 64 0q-25 38-52 8Z" fill="#a74740" stroke="none"/>
  <ellipse cx="398" cy="418" rx="25" ry="17" fill="#df7770" opacity=".68" stroke="none"/><ellipse cx="560" cy="416" rx="25" ry="17" fill="#df7770" opacity=".68" stroke="none"/>
+</g>
 </g>
 <!-- sketchy pencil corrections, hatching and painted meadow marks -->
 <g fill="none" stroke-linecap="round">
