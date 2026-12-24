@@ -1,346 +1,142 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1400" viewBox="0 0 1000 1400">
 <defs>
- <linearGradient id="paper" x2="0" y2="1"><stop stop-color="#fffbe0"/><stop offset=".58" stop-color="#f8edc3"/><stop offset="1" stop-color="#efd98f"/></linearGradient>
- <radialGradient id="sun"><stop stop-color="#fff2b0" stop-opacity=".95"/><stop offset="1" stop-color="#e9c66e" stop-opacity="0"/></radialGradient>
- <linearGradient id="skin" x2=".15" y2="1"><stop stop-color="#ffd0a1"/><stop offset="1" stop-color="#e79670"/></linearGradient>
- <linearGradient id="shirt" x2="0" y2="1"><stop stop-color="#ffe72e"/><stop offset="1" stop-color="#e5b91e"/></linearGradient>
- <linearGradient id="trousers" x2="0" y2="1"><stop stop-color="#397bb6"/><stop offset="1" stop-color="#174b82"/></linearGradient>
- <linearGradient id="catfur" x2=".3" y2="1"><stop stop-color="#fffef0"/><stop offset="1" stop-color="#b9bdb3"/></linearGradient>
- <linearGradient id="dogfur" x2=".2" y2="1"><stop stop-color="#e6c27b"/><stop offset="1" stop-color="#9d632f"/></linearGradient>
- <pattern id="papergrain" width="29" height="31" patternUnits="userSpaceOnUse"><path d="M2 5l6-1m8 15l4-1m5-12l3 1M3 27l5-1" stroke="#99764c" stroke-opacity=".18" stroke-width="1.2"/><circle cx="19" cy="24" r=".8" fill="#a27e4f" opacity=".2"/></pattern>
- <pattern id="furgrain" width="18" height="18" patternUnits="userSpaceOnUse"><path d="M2 3l5 2m4 8l5-2m-11 5l3-1" stroke="#fff" stroke-opacity=".23" stroke-width="1.2"/></pattern>
- <filter id="soft"><feGaussianBlur stdDeviation="18"/></filter>
+ <linearGradient id="paper" x2="0" y2="1"><stop stop-color="#fff9d8"/><stop offset=".58" stop-color="#fff0b6"/><stop offset="1" stop-color="#f0d98a"/></linearGradient>
+ <radialGradient id="glow"><stop stop-color="#fff9d2" stop-opacity=".95"/><stop offset="1" stop-color="#f0d35b" stop-opacity="0"/></radialGradient>
+ <linearGradient id="skin" x2=".15" y2="1"><stop stop-color="#ffd4a6"/><stop offset="1" stop-color="#e99170"/></linearGradient>
+ <linearGradient id="hair" x2=".2" y2="1"><stop stop-color="#e78b45"/><stop offset=".55" stop-color="#c65d2f"/><stop offset="1" stop-color="#984526"/></linearGradient>
+ <linearGradient id="yellow" x2="0" y2="1"><stop stop-color="#fff13b"/><stop offset="1" stop-color="#e8bd18"/></linearGradient>
+ <linearGradient id="blue" x2="0" y2="1"><stop stop-color="#478bc3"/><stop offset="1" stop-color="#174d84"/></linearGradient>
+ <linearGradient id="cat" x2=".2" y2="1"><stop stop-color="#fffef3"/><stop offset=".6" stop-color="#e5e4d8"/><stop offset="1" stop-color="#a9afa7"/></linearGradient>
+ <linearGradient id="dog" x2=".2" y2="1"><stop stop-color="#e9c987"/><stop offset=".58" stop-color="#c28b49"/><stop offset="1" stop-color="#8e572f"/></linearGradient>
+ <pattern id="grain" width="31" height="29" patternUnits="userSpaceOnUse"><path d="M3 5l7-1m8 13l5-1m4-10l3 1M3 26l6-1" stroke="#99764c" stroke-opacity=".18" stroke-width="1"/><circle cx="23" cy="23" r=".8" fill="#9b754a" opacity=".18"/></pattern>
+ <pattern id="fur" width="22" height="24" patternUnits="userSpaceOnUse"><path d="M2 4l5 2m8 9l5-2m-12 8l3-1" stroke="#fff" stroke-opacity=".3" stroke-width="1.2"/></pattern>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="17"/></filter>
 </defs>
-<rect width="1000" height="1400" fill="url(#paper)"/>
-<ellipse cx="505" cy="735" rx="480" ry="540" fill="url(#sun)"/>
-<!-- loose gouache background -->
-<g opacity=".8">
- <path d="M0 360Q120 290 235 355T450 345L415 560Q210 505 0 620Z" fill="#a9d8d1" opacity=".55"/>
- <path d="M0 960Q150 830 295 930T530 950L455 1400H0Z" fill="#e6c84c" opacity=".72"/>
- <path d="M670 330Q820 270 1000 390V690Q830 610 650 660Z" fill="#f2d14c" opacity=".58"/>
- <path d="M630 1010Q800 850 1000 940V1400H605Z" fill="#e3d17b" opacity=".75"/>
- <path d="M0 690q110-90 205-35t145-4" fill="none" stroke="#70b8bc" stroke-width="18" opacity=".48"/>
- <path d="M760 780q95-92 240-25" fill="none" stroke="#fff4bc" stroke-width="19" opacity=".92"/>
+<!-- sunny, loose painted landscape -->
+<rect width="1000" height="1400" fill="url(#paper)"/><ellipse cx="500" cy="670" rx="520" ry="650" fill="url(#glow)"/>
+<g opacity=".82">
+ <path d="M0 300Q95 235 198 292T420 300L385 510Q190 475 0 560Z" fill="#a9d8d1" opacity=".65"/>
+ <path d="M0 930Q135 830 270 910T500 940L420 1400H0Z" fill="#e8c943" opacity=".75"/>
+ <path d="M680 270Q835 225 1000 350V610Q820 580 650 640Z" fill="#f3d54b" opacity=".65"/>
+ <path d="M620 1000Q790 850 1000 930V1400H590Z" fill="#e7d17c" opacity=".78"/>
+ <path d="M25 670q95-70 185-30t150-10M765 745q100-80 220-20" fill="none" stroke="#6eb9b6" stroke-width="18" opacity=".5"/>
 </g>
-<!-- distant village -->
-<g stroke="#80583b" stroke-width="8" stroke-linejoin="round">
- <path d="M42 575L170 470 302 575V730H42Z" fill="#e9c98d"/>
- <path d="M20 580L170 445 325 580Z" fill="#a95434"/>
- <path d="M700 560L832 455 960 560V720H700Z" fill="#e9c98d"/>
- <path d="M680 565L832 430 980 565Z" fill="#a95434"/>
+<!-- distant village and trees -->
+<g stroke="#85603e" stroke-width="7" stroke-linejoin="round">
+ <path d="M35 565L160 458 290 565V725H35Z" fill="#f0d59a"/><path d="M15 570L160 430 312 570Z" fill="#b85e3a"/>
+ <path d="M730 565L850 465 980 565V715H730Z" fill="#f0d59a"/><path d="M710 570L850 438 998 570Z" fill="#b85e3a"/>
 </g>
-<g fill="#9cc8bd" stroke="#79543a" stroke-width="6"><rect x="92" y="620" width="62" height="90"/><rect x="200" y="620" width="62" height="65"/><rect x="752" y="610" width="68" height="95"/><rect x="860" y="610" width="62" height="68"/></g>
-<!-- birches and leaves -->
-<g>
- <path d="M95 120Q115 360 82 640" stroke="#f8edcf" stroke-width="37" fill="none"/><path d="M100 210l-20 27m26 82l-18 25m13 86l-19 22" stroke="#76634c" stroke-width="5" fill="none"/>
- <path d="M910 100Q875 350 920 650" stroke="#f8edcf" stroke-width="36" fill="none"/><path d="M900 190l18 25m-23 85l20 22m-14 80l19 20" stroke="#76634c" stroke-width="5" fill="none"/>
- <g fill="#7f9d5e" opacity=".85"><ellipse cx="65" cy="135" rx="100" ry="55"/><ellipse cx="155" cy="105" rx="95" ry="50"/><ellipse cx="900" cy="130" rx="115" ry="58"/><ellipse cx="810" cy="95" rx="85" ry="48"/></g>
-</g>
-<ellipse cx="500" cy="1220" rx="365" ry="65" fill="#80613c" opacity=".2" filter="url(#soft)"/>
-<!-- cat tail -->
-<path d="M245 895Q135 930 130 1060Q128 1130 195 1132Q252 1130 260 1075Q263 1045 229 1040" fill="none" stroke="#535b55" stroke-width="48" stroke-linecap="round"/>
-<path d="M245 895Q135 930 130 1060Q128 1130 195 1132Q252 1130 260 1075Q263 1045 229 1040" fill="none" stroke="#d8d6c6" stroke-width="35" stroke-linecap="round"/>
-<!-- cat legs -->
-<g stroke="#4e5752" stroke-width="9" stroke-linejoin="round">
- <path d="M222 870Q207 1000 228 1150Q238 1195 282 1175Q303 1155 282 1125L285 885Z" fill="url(#catfur)"/>
- <path d="M322 875Q336 1005 348 1148Q356 1193 400 1174Q420 1153 395 1122L380 875Z" fill="url(#catfur)"/>
- <path d="M220 1145q-20 36-4 54q27 23 73 0q16-14-5-34m67-22q-14 38 10 55q30 16 64-5q10-19-15-34" fill="#fffbed"/>
-</g>
-<!-- cat body and tabby stripes -->
-<path d="M205 580Q255 525 330 560Q400 582 410 670L387 885Q322 930 222 883Q185 780 205 580Z" fill="url(#catfur)" stroke="#4e5752" stroke-width="10"/>
-<g fill="none" stroke="#7f877e" stroke-width="23" stroke-linecap="round">
- <path d="M218 620q48 36 95 5m-104 90q65 37 140 5m-133 87q62 35 142 6m-124 78q60 33 125 6"/>
-</g>
-<!-- cat chest bib -->
-<path d="M255 638Q305 665 366 635Q386 715 362 780Q307 810 255 770Q235 715 255 638Z" fill="#f6f1dc" stroke="#7c8278" stroke-width="4"/>
-<!-- cat arms crossed -->
-<g stroke="#4e5752" stroke-width="9" stroke-linejoin="round">
- <path d="M222 652Q174 684 193 748Q211 786 282 754L342 703Q353 675 325 658Q302 646 280 670L244 700Z" fill="url(#catfur)"/>
- <path d="M375 654Q417 680 396 735Q381 770 319 747L263 715Q246 690 269 672Q290 654 312 677L354 700Z" fill="url(#catfur)"/>
- <path d="M209 704l28 16m120-34l-27 21" stroke="#9ba096" stroke-width="14"/>
-</g>
-<!-- cat ears and head -->
-<path d="M195 520Q160 466 161 402Q208 425 245 463Q302 425 365 453Q405 414 440 398Q441 470 408 525Q396 605 308 618Q223 600 195 520Z" fill="url(#catfur)" stroke="#4e5752" stroke-width="10" stroke-linejoin="round"/>
-<path d="M177 426l54 45-39 37Z M393 446l42-35-12 68Z" fill="#d58b8a"/>
-<path d="M198 492q-8-44 27-74m-10 103q5-38 36-54m111 39q39-28 47-61" fill="none" stroke="#7a8178" stroke-width="18" stroke-linecap="round"/>
-<g stroke="#45514a" stroke-linecap="round">
- <ellipse cx="258" cy="520" rx="15" ry="24" fill="#fffef0" stroke-width="4"/><ellipse cx="356" cy="515" rx="15" ry="24" fill="#fffef0" stroke-width="4"/>
+<g fill="#9bc9bd" stroke="#80583d" stroke-width="5"><rect x="83" y="615" width="62" height="92"/><rect x="190" y="615" width="60" height="65"/><rect x="780" y="610" width="62" height="92"/><rect x="885" y="610" width="58" height="65"/></g>
+<g><path d="M92 80Q112 340 78 660M914 65Q878 340 922 660" fill="none" stroke="#fff4d8" stroke-width="35"/><path d="M100 210l-20 27m27 82l-18 25m13 86l-19 22M902 190l18 25m-23 85l20 22m-14 80l19 20" fill="none" stroke="#79664d" stroke-width="5"/>
+ <g fill="#809d60"><ellipse cx="65" cy="140" rx="105" ry="57"/><ellipse cx="160" cy="103" rx="95" ry="50"/><ellipse cx="900" cy="130" rx="115" ry="58"/><ellipse cx="810" cy="95" rx="85" ry="48"/></g></g>
+<ellipse cx="500" cy="1240" rx="390" ry="60" fill="#765b3b" opacity=".22" filter="url(#shadow)"/>
+<!-- MATROSKIN: curled upright grey tabby, expressive folded arms -->
+<g stroke="#4d5751" stroke-linejoin="round" stroke-linecap="round">
+ <!-- tail -->
+ <path d="M248 884Q145 922 137 1055Q132 1125 190 1138Q246 1142 263 1088Q272 1057 236 1044" fill="none" stroke="#4d5751" stroke-width="49"/>
+ <path d="M248 884Q145 922 137 1055Q132 1125 190 1138Q246 1142 263 1088Q272 1057 236 1044" fill="none" stroke="#d8d8ca" stroke-width="35"/>
+ <path d="M222 870Q206 1004 224 1155Q231 1193 275 1180Q301 1166 283 1128L286 884Z" fill="url(#cat)" stroke-width="9"/>
+ <path d="M319 874Q338 1000 348 1150Q355 1193 397 1177Q418 1159 395 1125L380 875Z" fill="url(#cat)" stroke-width="9"/>
+ <path d="M220 1148q-21 35-5 53q27 23 72 0q17-15-6-35m69-18q-15 38 10 54q30 17 64-5q10-19-15-35" fill="#fffdf0" stroke-width="8"/>
+ <!-- torso -->
+ <path d="M204 584Q250 530 324 555Q392 575 408 670L387 885Q322 929 220 883Q183 777 204 584Z" fill="url(#cat)" stroke-width="10"/>
+ <path d="M205 580Q255 535 326 558Q391 580 406 670L386 880Q320 920 224 877Q190 773 205 580Z" fill="url(#fur)" stroke="none"/>
+ <!-- tabby coat stripes -->
+ <g fill="none" stroke="#858d82" stroke-width="22"><path d="M215 625q45 31 92 5m-104 85q63 33 137 5m-126 83q62 34 137 7m-118 76q58 30 119 6"/></g>
+ <!-- chest bib -->
+ <path d="M253 638Q307 666 366 635Q386 715 362 780Q307 810 255 770Q235 715 253 638Z" fill="#f8f3df" stroke="#899087" stroke-width="4"/>
+ <!-- crossed arms -->
+ <path d="M221 653Q174 683 194 747Q211 785 282 754L342 703Q353 675 325 658Q302 646 280 670L244 700Z" fill="url(#cat)" stroke-width="9"/>
+ <path d="M375 654Q417 680 396 735Q381 770 319 747L263 715Q246 690 269 672Q290 654 312 677L354 700Z" fill="url(#cat)" stroke-width="9"/>
+ <path d="M208 705l30 16m118-34l-27 21" fill="none" stroke="#9ba096" stroke-width="13"/>
+ <!-- head and pointed ears -->
+ <path d="M195 520Q160 466 161 402Q208 425 245 463Q302 425 365 453Q405 414 440 398Q441 470 408 525Q396 605 308 618Q223 600 195 520Z" fill="url(#cat)" stroke-width="10"/>
+ <path d="M177 426l54 45-39 37Z M393 446l42-35-12 68Z" fill="#d58b8a" stroke="none"/>
+ <!-- forehead tabby markings -->
+ <path d="M215 481q-8-35 22-62m-2 86q8-38 39-52m87 35q35-25 43-58" fill="none" stroke="#7d867b" stroke-width="15"/>
+ <!-- face -->
+ <ellipse cx="258" cy="520" rx="15" ry="24" fill="#fffef2" stroke-width="4"/><ellipse cx="356" cy="515" rx="15" ry="24" fill="#fffef2" stroke-width="4"/>
  <ellipse cx="264" cy="524" rx="6" ry="13" fill="#303b36" stroke="none"/><ellipse cx="360" cy="520" rx="6" ry="13" fill="#303b36" stroke="none"/>
+ <circle cx="260" cy="516" r="4" fill="#fff" stroke="none"/><circle cx="357" cy="511" r="4" fill="#fff" stroke="none"/>
  <path d="M296 553q15-14 30 1q-12 21-30-1Z" fill="#bd7772" stroke-width="3"/>
  <path d="M311 560q-3 27-30 27m30-27q8 25 34 20" fill="none" stroke-width="4"/>
  <path d="M280 561l-73-16m75 34l-76 8m130-28l70-20m-69 39l70 8" fill="none" stroke-width="3"/>
 </g>
-<!-- dog tail -->
-<path d="M700 885Q800 915 840 1040Q860 1100 815 1125Q770 1148 742 1100Q728 1070 761 1050" fill="none" stroke="#69472d" stroke-width="46" stroke-linecap="round"/>
-<path d="M700 885Q800 915 840 1040Q860 1100 815 1125Q770 1148 742 1100Q728 1070 761 1050" fill="none" stroke="#b17b3d" stroke-width="33" stroke-linecap="round"/>
-<!-- dog legs -->
-<g stroke="#68482f" stroke-width="9" stroke-linejoin="round">
- <path d="M625 855Q605 1000 618 1150Q625 1195 671 1178Q695 1157 675 1125L683 870Z" fill="url(#dogfur)"/>
- <path d="M730 855Q747 1000 735 1150Q730 1195 775 1178Q802 1155 780 1125L785 865Z" fill="#d9b66f"/>
- <path d="M616 1148q-21 31-8 52q27 22 73 0q15-16-5-35m73-19q-17 36 5 54q32 16 65-6q10-20-15-36" fill="#f5e7c3"/>
+<!-- SHARIK: warm brown dog, floppy ears, white muzzle and belly, jaunty stance -->
+<g stroke="#68482f" stroke-linejoin="round" stroke-linecap="round">
+ <path d="M700 885Q800 915 840 1040Q860 1100 815 1125Q770 1148 742 1100Q728 1070 761 1050" fill="none" stroke="#69472d" stroke-width="46"/>
+ <path d="M700 885Q800 915 840 1040Q860 1100 815 1125Q770 1148 742 1100Q728 1070 761 1050" fill="none" stroke="#b17b3d" stroke-width="33"/>
+ <path d="M625 855Q605 1000 618 1150Q625 1195 671 1178Q695 1157 675 1125L683 870Z" fill="url(#dog)" stroke-width="9"/>
+ <path d="M730 855Q747 1000 735 1150Q730 1195 775 1178Q802 1155 780 1125L785 865Z" fill="#d9b66f" stroke-width="9"/>
+ <path d="M616 1148q-21 31-8 52q27 22 73 0q15-16-5-35m73-19q-17 36 5 54q32 16 65-6q10-20-15-36" fill="#f5e7c3" stroke-width="8"/>
+ <path d="M610 585Q680 540 755 590Q800 655 765 865Q710 925 625 882Q580 790 610 585Z" fill="url(#dog)" stroke-width="10"/>
+ <path d="M647 615Q690 647 744 620Q766 715 735 820Q690 855 644 820Q620 710 647 615Z" fill="#e9d3a2" stroke="#8b623b" stroke-width="4"/>
+ <!-- akimbo arms -->
+ <path d="M625 650Q577 633 560 692Q550 735 597 757L642 724Q660 698 642 675Z" fill="#bd8748" stroke-width="10"/>
+ <path d="M751 650Q802 620 820 678Q830 720 783 752L738 722Q720 695 738 674Z" fill="#d5aa62" stroke-width="10"/>
+ <path d="M593 749q-21 10-25 31q25 22 61 2l18-34m135 0q29 10 32 32q-25 25-61 4l-20-34" fill="#f0dfb9" stroke-width="6"/>
+ <!-- head, long ears -->
+ <path d="M605 530Q580 458 625 410Q670 360 745 402Q810 443 790 535Q779 620 700 632Q625 612 605 530Z" fill="url(#dog)" stroke-width="10"/>
+ <path d="M625 440Q570 382 550 438Q530 490 600 545Q630 540 650 495Z" fill="#9d632f" stroke-width="9"/>
+ <path d="M758 437Q800 367 839 415Q867 466 798 531Q770 531 751 491Z" fill="#a56c35" stroke-width="9"/>
+ <path d="M620 520Q651 485 703 505Q756 486 784 530Q789 584 716 601Q649 601 620 558Z" fill="#f5e6c6" stroke-width="7"/>
+ <ellipse cx="657" cy="478" rx="12" ry="19" fill="#fff8df" stroke-width="4"/><ellipse cx="748" cy="475" rx="12" ry="19" fill="#fff8df" stroke-width="4"/>
+ <ellipse cx="660" cy="481" rx="5" ry="10" fill="#28312d" stroke="none"/><ellipse cx="751" cy="478" rx="5" ry="10" fill="#28312d" stroke="none"/>
+ <circle cx="655" cy="473" r="3.5" fill="#fff" stroke="none"/><circle cx="746" cy="470" r="3.5" fill="#fff" stroke="none"/>
+ <path d="M671 540q28-23 54 1q-18 24-54-1Z" fill="#303a35" stroke="none"/>
+ <path d="M699 556q-2 26-28 28m28-28q11 25 38 18" fill="none" stroke-width="5"/>
 </g>
-<!-- dog body -->
-<path d="M610 585Q680 540 755 590Q800 655 765 865Q710 925 625 882Q580 790 610 585Z" fill="url(#dogfur)" stroke="#68482f" stroke-width="10"/>
-<path d="M647 615Q690 647 744 620Q766 715 735 820Q690 855 644 820Q620 710 647 615Z" fill="#e4c78c" opacity=".88"/>
-<!-- dog akimbo arms -->
-<g stroke="#68482f" stroke-width="10" stroke-linejoin="round" stroke-linecap="round">
- <path d="M625 650Q577 633 560 692Q550 735 597 757L642 724Q660 698 642 675Z" fill="#bd8748"/>
- <path d="M751 650Q802 620 820 678Q830 720 783 752L738 722Q720 695 738 674Z" fill="#d5aa62"/>
- <path d="M593 749q-21 10-25 31q25 22 61 2l18-34m135 0q29 10 32 32q-25 25-61 4l-20-34" fill="#f0dfb9"/>
+<!-- FEDOR: boy in yellow shirt and blue trousers, relaxed, smiling -->
+<g stroke="#914f35" stroke-linejoin="round" stroke-linecap="round">
+ <!-- legs and shoes -->
+ <path d="M405 838Q392 1000 410 1190Q420 1225 468 1210L478 850Z" fill="url(#blue)" stroke="#4e453b" stroke-width="10"/>
+ <path d="M485 838Q488 1000 500 1190Q510 1225 558 1208L555 850Z" fill="#28649d" stroke="#4e453b" stroke-width="10"/>
+ <path d="M406 1184q-20 36-3 55q31 20 86 1q17-18-8-45m19-11q-18 36 2 55q34 20 86 0q17-18-8-45" fill="#292d2d" stroke="#222725" stroke-width="8"/>
+ <path d="M433 880q-8 55-4 108m118-105q7 55 4 106" fill="none" stroke="#79a5cc" stroke-width="5" opacity=".75"/>
+ <!-- arms behind body -->
+ <path d="M395 555Q347 590 368 700Q385 746 440 720L469 670L447 610Z" fill="url(#skin)" stroke-width="9"/>
+ <path d="M562 555Q610 584 593 690Q580 740 530 720L500 670L522 610Z" fill="url(#skin)" stroke-width="9"/>
+ <!-- shirt -->
+ <path d="M389 525Q425 490 478 500Q531 492 570 530L596 850Q536 880 476 870Q410 877 367 847Z" fill="url(#yellow)" stroke-width="10"/>
+ <path d="M391 665Q478 690 568 658L574 704Q480 732 385 708Z" fill="#218c87" stroke="#8c4d32" stroke-width="5"/>
+ <path d="M438 510l40 44 40-44" fill="#f2df24" stroke-width="6"/>
+ <path d="M408 749q38 14 67 8m42 3q25 1 43-9m-146 39q23 10 43 7" fill="none" stroke="#c89d19" stroke-width="4" opacity=".65"/>
+ <!-- neck -->
+ <path d="M445 465L445 525Q475 554 507 521L503 465Z" fill="url(#skin)" stroke-width="8"/>
+ <!-- ears and face -->
+ <path d="M373 315Q377 222 463 205Q566 195 595 290Q621 392 573 471Q540 515 475 510Q406 506 379 453Q359 400 373 315Z" fill="url(#skin)" stroke-width="10"/>
+ <path d="M378 360Q336 333 342 386Q350 430 384 421M591 351Q630 327 626 376Q620 415 589 417" fill="#eda17c" stroke-width="8"/>
+ <!-- hair cap with separate locks -->
+ <path d="M367 340Q344 258 394 207Q442 153 526 181Q592 199 606 272Q611 304 592 344Q567 311 547 309Q528 331 505 306Q480 334 458 308Q432 333 412 309Q389 340 367 340Z" fill="url(#hair)" stroke="#7f4028" stroke-width="10"/>
+ <path d="M383 270q-9 37 4 65m35-116q-9 39 5 74m42-90q-3 40 14 74m42-59q-4 36 17 67" fill="none" stroke="#f0a05a" stroke-width="7"/>
+ <path d="M373 331q-16 32-4 76m216-73q17 32 2 68" fill="none" stroke="#a94f2a" stroke-width="16"/>
+ <!-- eyebrows, eyes, nose, smile -->
+ <path d="M407 350q20-18 40-2m66-2q21-17 42 2" fill="none" stroke="#884a34" stroke-width="6"/>
+ <ellipse cx="429" cy="373" rx="15" ry="23" fill="#fff9e7" stroke="none"/><ellipse cx="526" cy="371" rx="15" ry="23" fill="#fff9e7" stroke="none"/>
+ <ellipse cx="435" cy="377" rx="7" ry="13" fill="#30352f" stroke="none"/><ellipse cx="531" cy="375" rx="7" ry="13" fill="#30352f" stroke="none"/>
+ <circle cx="432" cy="369" r="4" fill="#fff" stroke="none"/><circle cx="529" cy="367" r="4" fill="#fff" stroke="none"/>
+ <path d="M465 392q-16 29 7 34" fill="none" stroke-width="5"/>
+ <path d="M447 450q31 30 66 0" fill="none" stroke-width="6"/>
+ <path d="M447 451q30 23 64 0q-25 38-52 8Z" fill="#a74740" stroke="none"/>
+ <ellipse cx="398" cy="418" rx="25" ry="17" fill="#df7770" opacity=".7" stroke="none"/><ellipse cx="560" cy="416" rx="25" ry="17" fill="#df7770" opacity=".7" stroke="none"/>
+ <!-- hands resting together -->
+ <path d="M376 678Q397 650 428 672L518 721Q542 742 522 762Q504 778 481 761L392 718Q365 704 376 678Z" fill="url(#skin)" stroke-width="8"/>
+ <path d="M578 679Q557 650 529 671L435 720Q413 742 433 761Q451 778 475 760L563 719Q588 704 578 679Z" fill="url(#skin)" stroke-width="8"/>
+ <path d="M461 740q18-17 37-1m-13 13q17-13 31 1" fill="none" stroke-width="4"/>
 </g>
-<!-- dog head and ears -->
-<path d="M605 530Q580 458 625 410Q670 360 745 402Q810 443 790 535Q779 620 700 632Q625 612 605 530Z" fill="url(#dogfur)" stroke="#68482f" stroke-width="10"/>
-<path d="M625 440Q570 382 550 438Q530 490 600 545Q630 540 650 495Z" fill="#9d632f" stroke="#68482f" stroke-width="9"/>
-<path d="M758 437Q800 367 839 415Q867 466 798 531Q770 531 751 491Z" fill="#a56c35" stroke="#68482f" stroke-width="9"/>
-<path d="M620 520Q651 485 703 505Q756 486 784 530Q789 584 716 601Q649 601 620 558Z" fill="#f5e6c6" stroke="#68482f" stroke-width="7"/>
-<path d="M671 540q28-23 54 1q-18 24-54-1Z" fill="#303a35" stroke="none"/>
-<path d="M699 556q-2 26-28 28m28-28q11 25 38 18" fill="none" stroke="#68482f" stroke-width="5"/>
-<ellipse cx="657" cy="478" rx="12" ry="19" fill="#fff8df" stroke="#68482f" stroke-width="4"/><ellipse cx="748" cy="475" rx="12" ry="19" fill="#fff8df" stroke="#68482f" stroke-width="4"/>
-<ellipse cx="660" cy="481" rx="5" ry="10" fill="#28312d"/><ellipse cx="751" cy="478" rx="5" ry="10" fill="#28312d"/>
-<!-- Fedor trousers -->
-<g stroke="#4e453b" stroke-width="10" stroke-linejoin="round">
- <path d="M405 845Q392 1000 410 1190Q420 1225 468 1210L478 850Z" fill="url(#trousers)"/>
- <path d="M485 845Q488 1000 500 1190Q510 1225 558 1208L555 850Z" fill="#28649d"/>
- <path d="M406 1184q-20 36-3 55q31 20 86 1q17-18-8-45m19-11q-18 36 2 55q34 20 86 0q17-18-8-45" fill="#282d2c"/>
-</g>
-<!-- arms behind torso -->
-<g stroke="#914f35" stroke-width="9" stroke-linejoin="round">
- <path d="M395 555Q347 590 368 700Q385 746 440 720L469 670L447 610Z" fill="url(#skin)"/>
- <path d="M562 555Q610 584 593 690Q580 740 530 720L500 670L522 610Z" fill="url(#skin)"/>
-</g>
-<!-- shirt -->
-<path d="M389 525Q425 490 478 500Q531 492 570 530L596 850Q536 880 476 870Q410 877 367 847Z" fill="url(#shirt)" stroke="#8c4d32" stroke-width="10" stroke-linejoin="round"/>
-<path d="M391 665Q478 690 568 658L574 704Q480 732 385 708Z" fill="#218c87"/>
-<path d="M438 510l40 44 40-44" fill="#f2df24" stroke="#8c4d32" stroke-width="6"/>
-<!-- neck -->
-<path d="M445 465L445 525Q475 554 507 521L503 465Z" fill="url(#skin)" stroke="#914f35" stroke-width="8"/>
-<!-- face -->
-<path d="M373 315Q377 222 463 205Q566 195 595 290Q621 392 573 471Q540 515 475 510Q406 506 379 453Q359 400 373 315Z" fill="url(#skin)" stroke="#914f35" stroke-width="10"/>
-<path d="M378 360Q336 333 342 386Q350 430 384 421M591 351Q630 327 626 376Q620 415 589 417" fill="#eda17c" stroke="#914f35" stroke-width="8"/>
-<!-- hair -->
-<path d="M367 340Q344 258 394 207Q442 153 526 181Q592 199 606 272Q611 304 592 344Q567 311 547 309Q528 331 505 306Q480 334 458 308Q432 333 412 309Q389 340 367 340Z" fill="#b85b2e" stroke="#7f4028" stroke-width="10" stroke-linejoin="round"/>
-<path d="M383 270q-9 37 4 65m35-116q-9 39 5 74m42-90q-3 40 14 74m42-59q-4 36 17 67" fill="none" stroke="#d57a43" stroke-width="8" stroke-linecap="round"/>
-<path d="M373 331q-16 32-4 76m216-73q17 32 2 68" fill="none" stroke="#a94f2a" stroke-width="17"/>
-<!-- eyes brows nose smile -->
-<g stroke="#884a34" stroke-linecap="round" fill="none">
- <path d="M407 350q20-18 40-2m66-2q21-17 42 2" stroke-width="6"/>
- <path d="M419 366q-4 20 2 30m86-30q-3 20 2 30" stroke-width="5"/>
- <path d="M465 392q-16 29 7 34" stroke-width="5"/>
- <path d="M447 450q31 30 66 0" stroke-width="6"/>
-</g>
-<g fill="#fff9e7"><ellipse cx="429" cy="373" rx="15" ry="23"/><ellipse cx="526" cy="371" rx="15" ry="23"/></g>
-<g fill="#30352f"><ellipse cx="435" cy="377" rx="7" ry="13"/><ellipse cx="531" cy="375" rx="7" ry="13"/></g>
-<g fill="#df7770" opacity=".88"><ellipse cx="398" cy="418" rx="25" ry="17"/><ellipse cx="560" cy="416" rx="25" ry="17"/></g>
-<path d="M464 408q12-9 23 1q-9 17-23-1Z" fill="#d47e70"/>
-<!-- crossed hands -->
-<g stroke="#914f35" stroke-width="8" stroke-linejoin="round">
- <path d="M376 678Q397 650 428 672L518 721Q542 742 522 762Q504 778 481 761L392 718Q365 704 376 678Z" fill="url(#skin)"/>
- <path d="M578 679Q557 650 529 671L435 720Q413 742 433 761Q451 778 475 760L563 719Q588 704 578 679Z" fill="url(#skin)"/>
- <path d="M461 740q18-17 37-1m-13 13q17-13 31 1" fill="none" stroke-width="5"/>
-</g>
-<!-- hand-painted highlights and grass -->
-<g fill="none" stroke-linecap="round">
- <path d="M52 835q55-38 100-10m-62 38q47-23 85 3M850 840q42-35 94-7m-74 39q45-20 82 7" stroke="#fff1b2" stroke-width="9" opacity=".9"/>
- <path d="M75 1110l-28-38m43 52l5-50m760 43l-18-49m37 58l16-46" stroke="#7e9859" stroke-width="8"/>
- <path d="M255 1245q65-30 120 0m260 10q70-35 125-4" stroke="#a98b4f" stroke-width="5" opacity=".35"/>
-</g>
-<rect width="1000" height="1400" fill="url(#papergrain)" opacity=".8"/>
-<rect x="15" y="15" width="970" height="1370" fill="none" stroke="#9b7543" stroke-width="3" opacity=".28"/>
-
-<g fill="none" stroke-linecap="round" stroke-linejoin="round">
- <g stroke="#6d756c" opacity=".8" stroke-width="5">
-  <path d="M197 477l-18-15m25 34l-22-7m221-22l17-18m-24 34l22-8M215 605l-18 17m19 21l-20 11m180-30l22 10m-21 17l19 13"/>
-  <path d="M224 840l-18 15m30 18l-17 13m136-12l18 13m-13-40l20 8"/>
- </g>
- <g stroke="#82572f" opacity=".8" stroke-width="5">
-  <path d="M619 447l-18-19m24 39l-20-10m165-11l17-19m-24 38l22-8M618 600l-18 11m24 15l-19 11m138-21l21 8m-20 18l18 13"/>
-  <path d="M632 840l-17 12m26 17l-15 13m117-8l17 12m-13-38l19 7"/>
- </g>
- <g stroke="#9e552d" opacity=".75" stroke-width="4">
-  <path d="M387 251q-12 20-8 43m24-67q-5 20 1 36m158-28q15 16 17 35m-39-55q8 17 7 32M384 441q-8 17-4 29m211-30q9 15 5 30"/>
- </g>
- <g stroke="#b48b38" stroke-width="4" opacity=".58">
-  <path d="M402 744q18 32 14 67m150-73q-15 28-12 62m-117 51q31 12 59 6m39 0q25 9 46-3M422 886q18 10 37 7m54-1q21 8 39-2"/>
- </g>
- <g stroke="#9a9c91" stroke-width="3" opacity=".7">
-  <path d="M234 770q-8 24-2 42m142-35q9 22 5 42m-133 134q22 9 43 2m64 1q20 8 39-2M245 583l-45-11m50 25l-49 3m154-22l43-15m-42 30l45 2"/>
- </g>
- <g stroke="#8d6238" stroke-width="3.5" opacity=".7">
-  <path d="M633 777q-9 25-3 42m124-36q8 21 5 39m-116 128q20 10 39 3m43 0q22 9 42-1"/>
- </g>
-</g>
-<g>
- <ellipse cx="424" cy="365" rx="4.5" ry="7" fill="#fff"/><ellipse cx="521" cy="363" rx="4.5" ry="7" fill="#fff"/>
- <path d="M410 340q17-13 34-2m72-2q18-13 36 0M452 427q24 19 50 0M459 397q-9 13-1 22" fill="none" stroke="#8b4b34" stroke-width="4" stroke-linecap="round"/>
- <ellipse cx="401" cy="419" rx="16" ry="8" fill="#f3a18d" opacity=".5"/><ellipse cx="557" cy="417" rx="16" ry="8" fill="#f3a18d" opacity=".5"/>
- <circle cx="260" cy="516" r="3.5" fill="#fff"/><circle cx="357" cy="511" r="3.5" fill="#fff"/>
- <path d="M238 542q18 8 34 1m61-1q18 7 35-1M284 553q-8 11-20 12m55-12q10 10 22 9" fill="none" stroke="#858d82" stroke-width="3"/>
- <circle cx="655" cy="473" r="3.5" fill="#fff"/><circle cx="746" cy="470" r="3.5" fill="#fff"/>
- <path d="M644 565q10 8 20 3m95-5q-10 8-20 3" fill="none" stroke="#c59b67" stroke-width="3"/>
-</g>
-<g fill="none" stroke-linecap="round" opacity=".8">
- <path d="M34 480q52-38 90-18m-68 42q37-19 69-7M855 340q48-35 104-9m-91 35q44-18 77-6" stroke="#f0c63e" stroke-width="12"/>
- <path d="M45 780q45-30 85-13m-67 42q32-17 60-7M855 750q45-35 98-12m-82 40q36-17 67-5" stroke="#76b7b2" stroke-width="9"/>
- <path d="M120 300l22-17m-5 40l27-14m680-17l25-19m-5 42l28-16" stroke="#d7a64d" stroke-width="5"/>
- <path d="M80 1190q32-26 60-8m720-6q31-23 63-4" stroke="#fff5c9" stroke-width="10"/>
-</g>
-<!-- MAXIMUM PICTURE-BOOK PAINT PASS: layered ink, pencil and gouache accents -->
-<defs>
- <filter id="paintRough" x="-8%" y="-8%" width="116%" height="116%">
-  <feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="17" result="noise"/>
-  <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.25" xChannelSelector="R" yChannelSelector="G"/>
- </filter>
- <pattern id="dryBrush" width="23" height="27" patternUnits="userSpaceOnUse">
-  <path d="M1 4l8-2m4 8l7-1M2 21l6-2m9 6l4-1" stroke="#755b3b" stroke-opacity=".16" stroke-width="1.4"/>
-  <path d="M7 14l3-1" stroke="#fff9df" stroke-opacity=".35" stroke-width="1"/>
- </pattern>
- <linearGradient id="warmVignette"><stop stop-color="#f8e6a8" stop-opacity="0"/><stop offset="1" stop-color="#9f683e" stop-opacity=".16"/></linearGradient>
-</defs>
-<!-- hand-painted loose colour fields behind the trio -->
-<g filter="url(#paintRough)" opacity=".72">
- <path d="M15 390Q90 300 210 345Q280 390 260 500Q190 570 80 540Q-5 500 15 390Z" fill="#e9c94e" opacity=".48"/>
- <path d="M730 270Q860 245 970 350L985 520Q885 565 770 505Q700 430 730 270Z" fill="#f1d34c" opacity=".42"/>
- <path d="M60 1000Q175 925 285 1010Q345 1100 260 1210Q135 1265 45 1165Z" fill="#6fb9b4" opacity=".28"/>
- <path d="M720 980Q850 900 970 1020L1000 1190Q880 1260 750 1190Q690 1100 720 980Z" fill="#e3b94b" opacity=".32"/>
- <path d="M300 190Q410 145 510 190Q605 225 630 300" fill="none" stroke="#fff4bd" stroke-width="23" opacity=".55"/>
-</g>
-<!-- expressive contour accents, deliberately varied like pencil over ink -->
-<g fill="none" stroke-linecap="round" stroke-linejoin="round">
- <g stroke="#7d4029" opacity=".55">
-  <path d="M375 318Q363 257 409 217Q454 177 521 192Q579 205 599 261" stroke-width="3"/>
-  <path d="M389 292q-8 22-4 42m18-111q-7 19-4 34m139-36q10 16 11 31" stroke="#e18a4d" stroke-width="5"/>
-  <path d="M390 427q-12 33 4 58m190-66q12 32-1 57" stroke-width="4"/>
-  <path d="M448 459q30 23 62 2" stroke="#fff0d0" stroke-width="3" opacity=".6"/>
- </g>
- <g stroke="#49544d" opacity=".72">
-  <path d="M178 474q18 17 31 37m-25-67q21 13 40 34m-39 78q15 9 31 7" stroke-width="4"/>
-  <path d="M219 492q-16 21-19 43m174-63q17 7 28 22m-192 114q19-7 34-2" stroke="#fffdf0" stroke-width="3"/>
-  <path d="M235 630q-9 13-9 26m155 24q10 8 20 9m-173 91q-6 15-3 29" stroke-width="3"/>
- </g>
- <g stroke="#67472f" opacity=".7">
-  <path d="M611 436q-8-35 22-57m139 9q28 14 31 47m-189 91q-4 20 11 37" stroke-width="4"/>
-  <path d="M621 606q-10 14-8 31m144-30q14 10 18 24m-159 166q-8 19-5 35" stroke="#f4d9a7" stroke-width="3"/>
- </g>
-</g>
-<!-- individual hair locks, whisker roots, brows and mouth details -->
-<g fill="none" stroke-linecap="round">
- <g stroke="#8f4728" stroke-width="4" opacity=".72">
-  <path d="M402 267q-12 31-4 57m26-95q-9 28-2 47m46-62q-4 35 12 61m35-48q-3 29 13 47m20 12q14 14 14 31"/>
-  <path d="M396 347q17-13 34-4m84-1q18-13 36-2" stroke-width="5"/>
- </g>
- <g stroke="#d48a63" stroke-width="3.5" opacity=".72">
-  <path d="M395 390q-7 19 1 32m174-31q7 19 0 32m-125 57q31 18 58 2"/>
- </g>
- <g stroke="#596158" stroke-width="3" opacity=".7">
-  <path d="M201 552q-24-9-43-4m51 21q-25-1-43 9m219-27q23-10 42-7m-39 24q21-2 39 5"/>
-  <path d="M249 537q-18 4-28 15m125-16q17 5 27 16"/>
- </g>
- <g stroke="#80542f" stroke-width="3" opacity=".65">
-  <path d="M639 540q-17 8-29 5m160-3q17 8 29 5m-122 43q22 9 39 4m28-1q19 6 35-5"/>
- </g>
-</g>
-<!-- fur direction strokes: short tapered tufts, not uniform stripes -->
+<!-- ink hatching, coat texture, cloth folds -->
 <g fill="none" stroke-linecap="round" opacity=".62">
- <g stroke="#747c71" stroke-width="3.5">
-  <path d="M211 600l-13 8m20 8l-16 10m-3 24l-13 9m35 4l-18 10m151-58l17 8m-14 17l19 8m-26 27l18 11"/>
-  <path d="M221 807l-13 9m22 13l-15 9m139-9l17 10m-13-34l17 8m-122 96l-12 8m149-5l14 7"/>
- </g>
- <g stroke="#8a6038" stroke-width="3.5">
-  <path d="M625 615l-15 9m19 8l-16 9m-4 26l-15 9m34 5l-17 10m137-61l16 8m-13 17l18 8m-24 26l17 10"/>
-  <path d="M632 804l-14 9m24 13l-16 9m117-7l17 10m-13-33l18 8m-106 90l-12 8m137-4l14 7"/>
- </g>
+ <g stroke="#777f75" stroke-width="3"><path d="M211 600l-13 8m20 8l-16 10m-3 24l-13 9m35 4l-18 10m151-58l17 8m-14 17l19 8m-26 27l18 11M224 840l-18 15m30 18l-17 13m136-12l18 13"/></g>
+ <g stroke="#8a6038" stroke-width="3"><path d="M619 600l-15 9m19 8l-16 9m-4 26l-15 9m34 5l-17 10m137-61l16 8m-13 17l18 8m-24 26l17 10"/></g>
+ <g stroke="#c58d25" stroke-width="3"><path d="M410 748q20 16 39 13m85 0q19 1 37-10M421 889q-8 24-4 45m135-45q8 24 4 45"/></g>
+ <g stroke="#d98b4f" stroke-width="3"><path d="M397 260q-8 22-3 38m32-76q-7 19-2 36m119-34q10 16 11 31"/></g>
 </g>
-<!-- paper and pigment variation over the illustration -->
-<rect x="0" y="0" width="1000" height="1400" fill="url(#dryBrush)" opacity=".58"/>
-<rect x="0" y="0" width="1000" height="1400" fill="url(#warmVignette)" opacity=".42"/>
-<g fill="none" stroke-linecap="round" opacity=".65">
- <path d="M27 245q35-19 71-5m-54 21q27-13 53-4M882 220q42-19 78 0m-64 17q28-12 55-4" stroke="#fff9d6" stroke-width="7"/>
- <path d="M50 890l22-12m-5 29l26-13m830-13l24-12m-4 29l27-13" stroke="#f4d45a" stroke-width="5"/>
- <path d="M95 1300q48-25 91-8m637-1q48-25 91-8" stroke="#b48b4e" stroke-width="4" opacity=".5"/>
+<!-- foreground flowers and dry-brush colour flicks -->
+<g fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".82">
+ <g stroke="#6e9559" stroke-width="5"><path d="M35 1260q-8-42 5-79m-4 49q-18-20-25-38m28 22q20-22 26-40m-4 93q-2-36 15-60M943 1265q-7-43 8-83m-5 51q-19-20-25-38m30 23q19-23 27-40"/></g>
+ <g stroke="#fff4bc" stroke-width="9"><path d="M45 350q52-32 106-8m-90 30q42-21 81-8M835 320q55-33 113-8m-91 32q43-20 82-8"/></g>
+ <g stroke="#e1bb3f" stroke-width="5"><path d="M42 810l29-18m-14 39l34-19m820-15l31-18m-15 38l35-18M50 990l30-19m-14 39l34-19"/></g>
 </g>
-
-<!-- MAX DETAIL PASS: painterly book-illustration finish, no lettering -->
-<defs>
- <filter id="softPigment" x="-10%" y="-10%" width="120%" height="120%">
-  <feTurbulence type="fractalNoise" baseFrequency=".018 .035" numOctaves="2" seed="31" result="grain"/>
-  <feDisplacementMap in="SourceGraphic" in2="grain" scale="2.1"/>
- </filter>
- <pattern id="paperSpeckle" width="37" height="41" patternUnits="userSpaceOnUse">
-  <circle cx="4" cy="8" r="1" fill="#806746" opacity=".18"/><circle cx="23" cy="31" r=".8" fill="#8d704d" opacity=".2"/>
-  <path d="M12 19l4-1m13-14l3 1M2 37l5-1" stroke="#997d56" stroke-width=".8" opacity=".16"/>
- </pattern>
- <linearGradient id="warmEdge" x2="1" y2="1"><stop stop-color="#fff5c9" stop-opacity="0"/><stop offset="1" stop-color="#b77c40" stop-opacity=".12"/></linearGradient>
-</defs>
-<!-- hand-painted meadow and sky strokes framing the figures -->
-<g filter="url(#softPigment)" opacity=".72">
- <path d="M0 315Q76 255 155 304Q210 348 177 421Q92 457 17 414Z" fill="#f3d54b" opacity=".55"/>
- <path d="M0 505Q72 455 132 493Q174 542 123 593Q46 605 0 568Z" fill="#83c4b8" opacity=".48"/>
- <path d="M790 268Q886 235 1000 303L1000 418Q908 455 826 403Q775 347 790 268Z" fill="#f4d84e" opacity=".48"/>
- <path d="M846 486Q925 452 1000 500L1000 601Q925 630 860 583Z" fill="#72bdb3" opacity=".44"/>
- <path d="M0 1030Q82 974 167 1035Q210 1100 151 1170Q55 1191 0 1132Z" fill="#eacb47" opacity=".36"/>
- <path d="M824 1010Q914 953 1000 1024L1000 1150Q913 1190 842 1138Z" fill="#e8c34b" opacity=".4"/>
-</g>
-<!-- lively pencil gestures in the background -->
-<g fill="none" stroke-linecap="round" opacity=".72">
- <g stroke="#fff7cf" stroke-width="8"><path d="M40 350q55-33 105-9m-89 29q42-23 80-9M830 322q60-37 117-8m-94 32q44-23 81-8"/></g>
- <g stroke="#e0b83b" stroke-width="4"><path d="M24 664l34-19m-20 42l43-22m826-13l37-21m-17 43l42-22M50 944l38-20m-20 42l45-22m795-17l39-20m-18 42l45-22"/></g>
- <g stroke="#68aaa3" stroke-width="4"><path d="M30 735q22-16 46-9m-35 28q24-13 48-5m815-19q25-15 49-6m-36 27q24-13 47-5"/></g>
-</g>
-<!-- tiny grasses, seed heads and flower marks at the lower margins -->
-<g fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".76">
- <g stroke="#628c54" stroke-width="4">
-  <path d="M35 1260q-8-42 5-79m-4 49q-18-20-25-38m28 22q20-22 26-40m-4 93q-2-36 15-60m-12 34q-14-13-24-16"/>
-  <path d="M943 1265q-7-43 8-83m-5 51q-19-20-25-38m30 23q19-23 27-40m-5 92q-1-36 16-61m-13 34q-14-12-24-16"/>
-  <path d="M122 1322q-5-27 4-49m-2 30q-12-13-18-24m21 14q13-15 18-28M868 1320q-4-27 5-49m-2 30q-12-13-18-24m21 14q13-15 18-28"/>
- </g>
- <g stroke="#d1a63b" stroke-width="3">
-  <path d="M22 1170q-13-12-7-24q12-4 16 8q6-13 17-8q3 14-11 23q-7 8-15 1Z"/>
-  <path d="M949 1168q-13-12-7-24q12-4 16 8q6-13 17-8q3 14-11 23q-7 8-15 1Z"/>
- </g>
-</g>
-<!-- face refinement: fine eyelids, soft smile creases, nose highlights -->
-<g fill="none" stroke-linecap="round" stroke-linejoin="round">
- <g stroke="#87482f" opacity=".62">
-  <path d="M409 348q12-8 25-2m83-2q14-8 28 0" stroke-width="2.5"/>
-  <path d="M443 427q9 8 20 8m16 0q11-1 20-9" stroke-width="2"/>
-  <path d="M458 396q-5 8-2 15" stroke="#d88c6e" stroke-width="2.5"/>
- </g>
- <g stroke="#69746c" opacity=".65">
-  <path d="M247 525q-9-5-18 0m118-2q-9-5-18 0m-65 47q-9 5-17 2m99-2q9 5 17 2" stroke-width="2.5"/>
-  <path d="M641 488q-8-5-17 0m111-2q-8-5-17 0m-49 90q-8 6-16 2m111-2q8 5 16 1" stroke-width="2.5"/>
- </g>
-</g>
-<!-- delicate garment seams and fold highlights -->
-<g fill="none" stroke-linecap="round" stroke-linejoin="round">
- <g stroke="#b48b22" stroke-width="2.5" opacity=".7">
-  <path d="M411 676q18 14 35 13m-29 17q17 10 34 8m-32 19q13 7 28 6m97-61q-15 13-31 13m25 18q-14 9-30 9m26 17q-13 7-25 6"/>
-  <path d="M430 784q-9 28-4 50m145-49q8 28 4 49m-131 35q17 8 33 4m58 0q17 5 32-4"/>
- </g>
- <g stroke="#2b5b88" stroke-width="3" opacity=".7">
-  <path d="M454 914q-10 33-4 62m63-62q10 33 4 62m-67 81q18 7 35 3m31-3q17 6 34-2"/>
-  <path d="M461 1112q-8 16-6 34m60-34q8 16 6 34" />
- </g>
- <g stroke="#777e74" stroke-width="2.5" opacity=".65">
-  <path d="M231 690q-7 24-2 43m145-42q7 24 3 43m-122 71q15 9 30 5m47 0q15 6 29-4"/>
-  <path d="M238 920q-8 20-4 38m126-39q8 20 4 38"/>
- </g>
- <g stroke="#94602f" stroke-width="2.5" opacity=".65">
-  <path d="M631 694q-7 24-2 43m128-42q7 24 3 43m-105 70q14 9 28 5m42 0q14 6 28-4"/>
-  <path d="M645 922q-8 20-4 38m111-39q8 20 4 38"/>
- </g>
-</g>
-<!-- fine coat/fur hatching: varied lengths and angles -->
-<g fill="none" stroke-linecap="round" opacity=".48">
- <g stroke="#7b8177" stroke-width="2.1">
-  <path d="M217 574l-10 7m20 9l-12 8m-17 17l-10 7m32 8l-13 9m-12 23l-11 8m28 7l-12 9m145-91l12 6m-10 17l14 7m-17 22l13 8m-8 23l13 7"/>
-  <path d="M229 841l-11 8m22 11l-12 8m-5 26l-11 8m31 8l-13 9m115-59l12 7m-11 18l14 7m-16 23l13 8"/>
- </g>
- <g stroke="#8d6038" stroke-width="2.2">
-  <path d="M627 578l-11 7m21 9l-13 8m-15 17l-11 7m31 8l-13 9m-9 23l-11 8m28 7l-12 9m128-91l12 6m-10 17l14 7m-17 22l13 8m-8 23l13 7"/>
-  <path d="M640 841l-11 8m22 11l-12 8m-5 26l-11 8m31 8l-13 9m102-59l12 7m-11 18l14 7m-16 23l13 8"/>
- </g>
-</g>
-<!-- final paper tooth and warm printed edge -->
-<rect width="1000" height="1400" fill="url(#paperSpeckle)" opacity=".62"/>
-<rect width="1000" height="1400" fill="url(#warmEdge)" opacity=".45"/>
+<rect width="1000" height="1400" fill="url(#grain)" opacity=".8"/>
+<rect width="1000" height="1400" fill="none" stroke="#9b7543" stroke-width="3" opacity=".18"/>
 </svg>
