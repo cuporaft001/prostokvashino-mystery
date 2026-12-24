@@ -1,62 +1,138 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
-<title>Простоквашино — зимняя улица</title>
-<desc>Многослойная зимняя декорация: поздний синий час, дома, сугробы, лес. Без персонажей.</desc>
+<title>Простоквашино — зимняя улица, детализированная декорация</title>
+<desc>Многоплановая рисованная декорация в духе советской рисованной анимации: выразительные контуры, живописные цветовые пятна, фактура дерева, снега и хвои. Без персонажей и надписей.</desc>
 <defs>
- <linearGradient id="nightSky" x2="0" y2="1"><stop stop-color="#243b59"/><stop offset=".58" stop-color="#627e96"/><stop offset="1" stop-color="#c2d0d0"/></linearGradient>
- <linearGradient id="snow" x2="0" y2="1"><stop stop-color="#edf0e9"/><stop offset="1" stop-color="#a6b8c0"/></linearGradient>
- <linearGradient id="warmWindow" x2="0" y2="1"><stop stop-color="#fff0b6"/><stop offset="1" stop-color="#d88743"/></linearGradient>
- <linearGradient id="wood" x2="0" y2="1"><stop stop-color="#a17c62"/><stop offset="1" stop-color="#674d43"/></linearGradient>
- <filter id="glow"><feGaussianBlur stdDeviation="36"/></filter>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#263b59"/><stop offset=".52" stop-color="#657f94"/><stop offset="1" stop-color="#c5d0ca"/></linearGradient>
+ <linearGradient id="snow" x2=".12" y2="1"><stop stop-color="#f4f2e8"/><stop offset=".5" stop-color="#d5dedc"/><stop offset="1" stop-color="#a8bac2"/></linearGradient>
+ <linearGradient id="wood" x2="0" y2="1"><stop stop-color="#b58a67"/><stop offset=".5" stop-color="#987052"/><stop offset="1" stop-color="#674c40"/></linearGradient>
+ <linearGradient id="plaster" x2="0" y2="1"><stop stop-color="#d6c7a8"/><stop offset="1" stop-color="#a99579"/></linearGradient>
+ <linearGradient id="roof" x2="0" y2="1"><stop stop-color="#694d43"/><stop offset="1" stop-color="#3d3c40"/></linearGradient>
+ <linearGradient id="window" x2="0" y2="1"><stop stop-color="#fff0b0"/><stop offset=".65" stop-color="#e6a45e"/><stop offset="1" stop-color="#a95e3d"/></linearGradient>
+ <radialGradient id="moonHalo"><stop stop-color="#f0ead4" stop-opacity=".45"/><stop offset="1" stop-color="#f0ead4" stop-opacity="0"/></radialGradient>
+ <filter id="soft"><feGaussianBlur stdDeviation="24"/></filter>
+ <filter id="glow"><feGaussianBlur stdDeviation="12"/></filter>
+ <pattern id="snowgrain" width="90" height="70" patternUnits="userSpaceOnUse"><path d="M8 18l12-3m30 42 17-4M67 12l8 2" stroke="#fff" stroke-width="3" opacity=".22"/></pattern>
 </defs>
+<!-- небесный план -->
 <g id="layer-sky">
- <rect width="1920" height="1080" fill="url(#nightSky)"/>
- <circle cx="1530" cy="185" r="94" fill="#e6e5d3" opacity=".66"/>
- <circle cx="1530" cy="185" r="155" fill="#e6e5d3" opacity=".12" filter="url(#glow)"/>
- <g fill="#f3f0e2" opacity=".8"><circle cx="240" cy="180" r="3"/><circle cx="380" cy="100" r="3"/><circle cx="620" cy="240" r="4"/><circle cx="980" cy="120" r="3"/><circle cx="1200" cy="260" r="3"/><circle cx="1750" cy="335" r="4"/><circle cx="800" cy="315" r="2"/></g>
+ <rect width="1920" height="1080" fill="url(#sky)"/>
+ <circle cx="1530" cy="180" r="205" fill="url(#moonHalo)"/><circle cx="1530" cy="180" r="76" fill="#e9e7d8" opacity=".82"/>
+ <path d="M0 300q230-95 440-25t430-10 420 0 630-45" fill="none" stroke="#e1e6e1" stroke-width="36" opacity=".12"/>
+ <g fill="#f5f2e5" opacity=".8"><circle cx="230" cy="150" r="3"/><circle cx="380" cy="90" r="3"/><circle cx="620" cy="230" r="4"/><circle cx="980" cy="115" r="3"/><circle cx="1190" cy="255" r="3"/><circle cx="1760" cy="325" r="4"/><circle cx="820" cy="310" r="2"/><circle cx="1400" cy="85" r="2"/></g>
 </g>
-<g id="layer-distant-forest" fill="#263d4c" stroke="#1b3142" stroke-width="12" stroke-linejoin="round">
- <path d="M0 695l110-315 110 315zM170 710l135-395 135 395zM380 700l95-290 95 290zM1450 700l125-390 125 390zM1640 700l120-350 120 350zM1810 705l65-260 65 260z"/>
+<!-- дальний лес: отдельные силуэты и снежные шапки -->
+<g id="layer-distant-forest">
+ <g fill="#263e4b" stroke="#1b303e" stroke-width="9" stroke-linejoin="round">
+  <path d="M-30 715l95-250 35 90 35-155 50 170 40-100 100 245z"/>
+  <path d="M210 725l90-270 45 100 35-175 55 175 45-95 90 265z"/>
+  <path d="M470 710l75-210 35 70 35-145 45 160 40-75 80 200z"/>
+  <path d="M1370 710l80-250 45 95 35-170 55 175 40-95 90 245z"/>
+  <path d="M1600 720l85-265 40 95 40-150 45 155 35-70 90 235z"/>
+  <path d="M1810 720l55-190 30 65 25-120 40 125 35-65 55 185z"/>
+ </g>
+ <g fill="none" stroke="#dce5e2" stroke-width="13" stroke-linecap="round" opacity=".8"><path d="M48 500l38-10 40 16m165-8 35-14 40 12m-5 80 38-10 42 14m105-38 30-10 34 12m104-40 30-12 30 14m945 4 38-13 34 12m155-30 40-12 35 15"/></g>
 </g>
-<g id="layer-distant-snow">
- <path d="M0 650q230-110 470-15t440-5 430-5 580-20v450H0z" fill="#cdd8d8"/>
- <path d="M0 740q310-90 560-15t530-10 420-20 410 30" fill="none" stroke="#eef2ed" stroke-width="35" opacity=".55"/>
+<g id="layer-distant-hills">
+ <path d="M0 660q220-105 440-22t430-18 430-5 620-20v465H0z" fill="#cbd7d8"/>
+ <path d="M0 735q270-85 520-15t510-18 420-20 470 20" fill="none" stroke="#edf1ec" stroke-width="28" opacity=".65"/>
+ <path d="M0 785q220-45 430-5t440-20 470-15 580 15" fill="none" stroke="#9eafb8" stroke-width="8" opacity=".3"/>
 </g>
-<g id="layer-houses">
- <!-- left timber house -->
- <path d="M245 545l300-220 315 220v270H245z" fill="url(#wood)" stroke="#493a38" stroke-width="16"/>
- <path d="M205 560l340-260 360 260" fill="none" stroke="#4e3c36" stroke-width="34" stroke-linejoin="round"/>
- <path d="M225 550l320-235 330 235" fill="none" stroke="#e3e8e5" stroke-width="28" stroke-linejoin="round"/>
- <path d="M310 540l235-175 245 175" fill="none" stroke="#98735a" stroke-width="12"/>
- <rect x="330" y="600" width="142" height="130" fill="url(#warmWindow)" stroke="#473934" stroke-width="14"/>
- <path d="M401 600v130m-71-65h142" stroke="#59433a" stroke-width="9"/>
- <rect x="600" y="600" width="125" height="205" fill="#493b37" stroke="#3d3332" stroke-width="12"/>
- <rect x="614" y="615" width="97" height="175" fill="#795b4a"/>
- <!-- right cottage -->
- <path d="M1210 560l270-190 285 190v255h-555z" fill="#b7a48a" stroke="#5a514b" stroke-width="15"/>
- <path d="M1170 575l310-230 325 230" fill="none" stroke="#5b514c" stroke-width="32" stroke-linejoin="round"/>
- <path d="M1185 565l295-210 300 210" fill="none" stroke="#edf0ec" stroke-width="28" stroke-linejoin="round"/>
- <rect x="1290" y="610" width="125" height="125" fill="url(#warmWindow)" stroke="#594b43" stroke-width="12"/>
- <path d="M1352 610v125m-62-62h125" stroke="#58473e" stroke-width="8"/>
- <rect x="1500" y="615" width="110" height="200" fill="#654b3f" stroke="#453933" stroke-width="12"/>
+<!-- дальние постройки -->
+<g id="layer-far-houses" stroke-linejoin="round">
+ <path d="M90 655l120-90 130 90v125H90z" fill="#9d8e78" stroke="#5b5148" stroke-width="9"/>
+ <path d="M70 662l140-112 150 112" fill="none" stroke="#4e4541" stroke-width="20"/>
+ <path d="M75 650l135-105 140 105" fill="none" stroke="#e9ece5" stroke-width="17"/>
+ <rect x="135" y="690" width="55" height="62" fill="#dca76a" stroke="#57483e" stroke-width="7"/><path d="M162 690v62m-27-31h55" stroke="#59483c" stroke-width="5"/>
+ <path d="M1690 650l105-75 120 75v135h-225z" fill="#b3a38b" stroke="#5d554b" stroke-width="9"/>
+ <path d="M1665 655l130-95 140 95" fill="none" stroke="#4a4542" stroke-width="20"/>
+ <path d="M1670 644l125-90 130 90" fill="none" stroke="#eef0e9" stroke-width="16"/>
+ <rect x="1730" y="690" width="65" height="65" fill="#dba66a" stroke="#594a40" stroke-width="7"/>
 </g>
+<!-- главный дом слева: бревенчатая изба с читаемой конструкцией -->
+<g id="layer-left-house" stroke-linejoin="round">
+ <path d="M220 555l325-235 335 235v300H220z" fill="url(#wood)" stroke="#493a35" stroke-width="17"/>
+ <path d="M190 565l355-270 370 270" fill="none" stroke="#4b3935" stroke-width="34"/>
+ <path d="M205 552l340-250 350 250" fill="none" stroke="#e7ece7" stroke-width="25"/>
+ <path d="M270 555l275-205 285 205" fill="none" stroke="#8a654d" stroke-width="13"/>
+ <!-- брёвна и торцы -->
+ <g fill="none" stroke-linecap="round"><path d="M230 610h610M230 662h610M230 714h610M230 766h610M230 818h610" stroke="#594237" stroke-width="10" opacity=".8"/><path d="M240 600h585m-585 105h585m-585 105h585" stroke="#c69a72" stroke-width="5" opacity=".55"/></g>
+ <g fill="#d1a17a" stroke="#533d34" stroke-width="5"><ellipse cx="232" cy="610" rx="14" ry="8"/><ellipse cx="232" cy="662" rx="14" ry="8"/><ellipse cx="232" cy="714" rx="14" ry="8"/><ellipse cx="232" cy="766" rx="14" ry="8"/><ellipse cx="232" cy="818" rx="14" ry="8"/></g>
+ <!-- наличники и окно -->
+ <rect x="325" y="595" width="155" height="150" fill="url(#window)" stroke="#493a34" stroke-width="13"/>
+ <rect x="308" y="578" width="189" height="184" fill="none" stroke="#d7b58b" stroke-width="13"/>
+ <path d="M402 595v150m-77-75h155" stroke="#5b4338" stroke-width="10"/>
+ <path d="M315 585l18-20 18 20m86 0 18-20 18 20" fill="none" stroke="#e4c69b" stroke-width="8"/>
+ <path d="M315 755h185" stroke="#4c3932" stroke-width="12"/>
+ <!-- дверь -->
+ <rect x="610" y="595" width="135" height="260" fill="#563f35" stroke="#3d3330" stroke-width="13"/>
+ <rect x="625" y="610" width="105" height="230" fill="#896248" stroke="#c49a70" stroke-width="6"/>
+ <path d="M638 625v200m75-200v200M625 720h105" stroke="#5d4336" stroke-width="5" opacity=".65"/>
+ <circle cx="710" cy="735" r="8" fill="#e2c48a"/>
+ <!-- ступени -->
+ <path d="M590 855h175l30 28H570zM565 883h235l25 24H540z" fill="#8a6a50" stroke="#4b3b33" stroke-width="8"/>
+ <!-- конёк и труба -->
+ <path d="M520 318v-105h68v150" fill="#8b755f" stroke="#51443b" stroke-width="11"/>
+ <path d="M510 215h88" stroke="#d9d4c6" stroke-width="18"/>
+ <path d="M570 185q-35-42 5-72t-8-72" fill="none" stroke="#e2e4df" stroke-width="13" opacity=".42"/>
+</g>
+<!-- правый дом с оштукатуренными стенами -->
+<g id="layer-right-house" stroke-linejoin="round">
+ <path d="M1200 570l275-195 290 195v285h-565z" fill="url(#plaster)" stroke="#574d45" stroke-width="16"/>
+ <path d="M1165 580l310-235 325 235" fill="none" stroke="#4c4542" stroke-width="32"/>
+ <path d="M1180 566l295-220 305 220" fill="none" stroke="#edf0eb" stroke-width="25"/>
+ <path d="M1240 570l235-175 250 175" fill="none" stroke="#9e795c" stroke-width="9"/>
+ <path d="M1220 635h515m-515 65h515m-515 65h515m-515 65h515" stroke="#877966" stroke-width="5" opacity=".3"/>
+ <rect x="1280" y="610" width="135" height="132" fill="url(#window)" stroke="#594a40" stroke-width="12"/>
+ <path d="M1347 610v132m-67-66h135" stroke="#59473b" stroke-width="9"/>
+ <path d="M1265 600l15-18 15 18m105 0 15-18 15 18" fill="none" stroke="#e4d7bd" stroke-width="7"/>
+ <rect x="1515" y="610" width="120" height="245" fill="#684b3d" stroke="#493a33" stroke-width="12"/>
+ <rect x="1530" y="625" width="90" height="215" fill="#8c674e"/>
+ <circle cx="1600" cy="740" r="7" fill="#d9bd83"/>
+ <path d="M1480 855h205l25 28h-255z" fill="#92775b" stroke="#55463b" stroke-width="8"/>
+</g>
+<!-- деревья и кусты среднего плана -->
+<g id="layer-mid-trees">
+ <g fill="#233d4b" stroke="#1a303d" stroke-width="11" stroke-linejoin="round">
+  <path d="M20 790l90-250 30 80 35-145 55 160 38-85 95 240z"/>
+  <path d="M880 785l75-230 35 80 35-150 55 160 40-80 80 220z"/>
+  <path d="M1780 790l65-210 35 75 28-130 45 145 35-65 65 185z"/>
+ </g>
+ <g fill="none" stroke="#dce7e5" stroke-width="12" stroke-linecap="round"><path d="M45 610l45-15 40 16m-5 70 40-12 35 14m750-55 38-12 40 15m820-25 38-13 36 14"/></g>
+ <g fill="#667d69" stroke="#405c52" stroke-width="8"><path d="M30 865q25-90 100-75 55-75 120-10 90-20 100 80l-20 65H55z"/><path d="M1660 870q25-90 100-75 55-75 120-10 75-15 100 80l-20 65h-285z"/></g>
+ <g fill="#e6ece5" opacity=".9"><path d="M30 840q60-50 105-22 60-50 105 0 55-30 100 18l-15 25H45z"/><path d="M1660 845q60-50 105-22 60-50 105 0 55-30 100 18l-15 25h-285z"/></g>
+</g>
+<!-- сугробы среднего и переднего плана -->
 <g id="layer-snowdrifts">
- <path d="M0 800q180-100 350-15t340-10 360 0 340-15 530 25v295H0z" fill="url(#snow)"/>
- <path d="M0 900q260-90 500-15t460-5 500-25 460 25" fill="none" stroke="#f9faf3" stroke-width="30" opacity=".8"/>
- <path d="M0 1010q210-65 450-15t490-5 520-15 460 5" fill="none" stroke="#9eafb8" stroke-width="9" opacity=".35"/>
+ <path d="M0 820q165-85 315-25t315-5 340-10 330-15 340 15 280-10v310H0z" fill="url(#snow)"/>
+ <path d="M0 900q220-75 430-15t400-5 430-25 390 20 270-5" fill="none" stroke="#f8f8ef" stroke-width="28" opacity=".8"/>
+ <path d="M0 1010q230-55 450-10t480-8 500-20 490 10" fill="none" stroke="#91a8b5" stroke-width="9" opacity=".35"/>
+ <path d="M0 820q150-50 280-5m1080-10q170-55 310 0" fill="none" stroke="#fff" stroke-width="12" opacity=".5"/>
+ <rect y="800" width="1920" height="280" fill="url(#snowgrain)" opacity=".55"/>
 </g>
+<!-- фонарь с тёплым пятном на снегу -->
 <g id="layer-lamppost">
- <path d="M1050 830V390" stroke="#394852" stroke-width="20"/>
- <path d="M1010 420h80l-10-75h-60z" fill="#5d6870" stroke="#35434c" stroke-width="10"/>
- <path d="M1020 412h60l-10-50h-40z" fill="#f8dca0"/>
- <circle cx="1050" cy="390" r="98" fill="#f6d79a" opacity=".22" filter="url(#glow)"/>
- <path d="M1005 455q-100 85-160 205" fill="none" stroke="#f4d99e" stroke-width="70" opacity=".12"/>
+ <path d="M1050 850V390" stroke="#354650" stroke-width="20"/>
+ <path d="M1040 435q-65-30-65-85h150q0 55-65 85" fill="#52616a" stroke="#34434c" stroke-width="10"/>
+ <path d="M985 355h130l-15-72h-100z" fill="#586771" stroke="#35444d" stroke-width="10"/>
+ <path d="M1000 345h100l-12-52h-76z" fill="url(#window)"/>
+ <path d="M985 285h130" stroke="#35434b" stroke-width="12"/>
+ <circle cx="1050" cy="345" r="115" fill="#f4d99e" opacity=".17" filter="url(#glow)"/>
+ <path d="M1005 450q-120 100-185 270" fill="none" stroke="#f3d89e" stroke-width="85" opacity=".09" filter="url(#soft)"/>
+ <path d="M1015 475q-70 90-110 185" fill="none" stroke="#f7e4b8" stroke-width="5" opacity=".35"/>
 </g>
+<!-- тропинка, следы, изгородь -->
 <g id="layer-footpath">
- <path d="M600 1080q210-160 395-260 140-72 270 15l300 245z" fill="#b6c1c1"/>
- <path d="M720 1080q170-140 330-230" fill="none" stroke="#eff0e9" stroke-width="14" opacity=".6"/>
+ <path d="M570 1080q165-175 345-260 155-75 300 5l330 255z" fill="#aebfc2" opacity=".9"/>
+ <path d="M690 1080q175-145 320-225" fill="none" stroke="#f3f2e9" stroke-width="15" opacity=".65"/>
+ <g fill="#8499a5" opacity=".65"><ellipse cx="825" cy="1000" rx="13" ry="7" transform="rotate(-25 825 1000)"/><ellipse cx="875" cy="970" rx="13" ry="7" transform="rotate(-25 875 970)"/><ellipse cx="940" cy="935" rx="12" ry="7" transform="rotate(-25 940 935)"/><ellipse cx="990" cy="910" rx="12" ry="7" transform="rotate(-25 990 910)"/></g>
 </g>
-<g id="layer-snowflakes" fill="#f7f8f2" opacity=".8">
- <circle cx="170" cy="280" r="5"/><circle cx="510" cy="200" r="4"/><circle cx="760" cy="360" r="6"/><circle cx="1110" cy="180" r="4"/><circle cx="1320" cy="300" r="5"/><circle cx="1740" cy="170" r="6"/><circle cx="1850" cy="470" r="4"/><circle cx="880" cy="650" r="4"/>
+<g id="layer-fence">
+ <path d="M0 800h205m1610 0h105" stroke="#4b4038" stroke-width="15"/>
+ <g fill="#987b5c" stroke="#493d34" stroke-width="9"><path d="M25 760v145m65-145v145m65-145v145m65-145v145M1640 760v145m65-145v145m65-145v145m65-145v145m65-145v145"/></g>
+ <path d="M0 760h230m1390 0h300M0 815h230m1390 0h300" stroke="#d0b38b" stroke-width="12"/>
+ <path d="M25 752l15-18 15 18m45 0 15-18 15 18m45 0 15-18 15 18m1500 0 15-18 15 18m45 0 15-18 15 18" fill="none" stroke="#e6e3d7" stroke-width="8"/>
 </g>
+<!-- снежинки перед камерой -->
+<g id="layer-snowflakes" fill="#fbfcf5" opacity=".78"><circle cx="170" cy="280" r="5"/><circle cx="510" cy="200" r="4"/><circle cx="760" cy="360" r="6"/><circle cx="1110" cy="180" r="4"/><circle cx="1320" cy="300" r="5"/><circle cx="1740" cy="170" r="6"/><circle cx="1850" cy="470" r="4"/><circle cx="880" cy="650" r="4"/><circle cx="640" cy="490" r="3"/><circle cx="1460" cy="520" r="5"/></g>
 </svg>
