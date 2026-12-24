@@ -1,0 +1,33 @@
+{
+  "source": "Adobe Firefly isolated character image",
+  "dimensions": [
+    3104,
+    1360
+  ],
+  "bones": [
+    "root",
+    "pelvis",
+    "spine",
+    "neck",
+    "head",
+    "upper_arm.L",
+    "forearm.L",
+    "hand.L",
+    "upper_arm.R",
+    "forearm.R",
+    "hand.R",
+    "thigh.L",
+    "shin.L",
+    "foot.L",
+    "thigh.R",
+    "shin.R",
+    "foot.R"
+  ],
+  "vertices": 2145,
+  "frames": [
+    1,
+    12,
+    24
+  ],
+  "status": "2d_single_plane_template_rig; requires character-specific pivot calibration, separated limb artwork and visual deformation review"
+}
