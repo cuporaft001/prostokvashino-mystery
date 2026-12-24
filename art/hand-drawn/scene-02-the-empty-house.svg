@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+<defs><linearGradient id="night" x2="0" y2="1"><stop stop-color="#101c31"/><stop offset="1" stop-color="#66778a"/></linearGradient><linearGradient id="lamp" x2="0" y2="1"><stop stop-color="#fff0b0"/><stop offset="1" stop-color="#bd713d"/></linearGradient><filter id="blur"><feGaussianBlur stdDeviation="25"/></filter></defs>
+<rect width="1920" height="1080" fill="url(#night)"/>
+<circle cx="1500" cy="210" r="95" fill="#dbe1dc" opacity=".12"/><circle cx="1500" cy="210" r="65" fill="#e5e7db" opacity=".35"/>
+<path d="M0 700Q400 620 780 710T1500 680T1920 710V1080H0Z" fill="#b9c5c8"/>
+<path d="M260 580L760 250 1260 580V870H260Z" fill="#51443e" stroke="#1b2835" stroke-width="18"/>
+<path d="M210 590L760 210 1310 590" fill="none" stroke="#dce1dc" stroke-width="30"/>
+<rect x="420" y="600" width="230" height="185" fill="#282c35" stroke="#201f26" stroke-width="14"/><rect x="438" y="618" width="194" height="150" fill="url(#lamp)"/><path d="M535 618V768M438 693H632" stroke="#69432e" stroke-width="13"/>
+<rect x="830" y="580" width="200" height="200" fill="#272b34" stroke="#201f26" stroke-width="14"/><rect x="846" y="596" width="168" height="168" fill="#172334"/>
+<path d="M920 600V760M850 680H1010" stroke="#3b4149" stroke-width="12"/>
+<!-- lone boy, hunched, seen from behind -->
+<g stroke="#252934" stroke-width="12" stroke-linejoin="round"><path d="M1330 570Q1390 510 1470 555L1530 760 1500 950 1280 950 1270 760Z" fill="#6d3034"/><path d="M1330 565Q1310 480 1395 450Q1490 430 1510 535L1470 610 1360 610Z" fill="#d5aa86"/><path d="M1320 490Q1360 400 1470 435L1530 510Q1460 480 1400 520L1320 535Z" fill="#463b37"/><path d="M1300 680Q1230 730 1250 830L1305 865 1350 790Z" fill="#a44a3d"/><path d="M1475 660Q1540 700 1570 820L1510 850 1450 760Z" fill="#a44a3d"/><path d="M1320 940L1290 1015 1390 1025 1420 950M1450 945L1480 1015 1580 1000 1510 930" fill="#30394a"/></g>
+<!-- empty pet bowls -->
+<ellipse cx="550" cy="930" rx="95" ry="28" fill="#68747b" stroke="#303b43" stroke-width="10"/><ellipse cx="550" cy="920" rx="70" ry="15" fill="#202c39"/>
+<ellipse cx="760" cy="950" rx="85" ry="25" fill="#8b7763" stroke="#463e3a" stroke-width="10"/>
+<!-- drifting snow through open doorway -->
+<path d="M1030 600Q1150 560 1250 640L1250 860Q1140 820 1030 870Z" fill="#d8e0df" opacity=".18"/>
+<g fill="#fff"><circle cx="1120" cy="680" r="5"/><circle cx="1190" cy="740" r="4"/><circle cx="1070" cy="800" r="6"/><circle cx="1600" cy="600" r="4"/><circle cx="1720" cy="790" r="5"/></g>
+<path d="M0 1030Q500 990 900 1030T1920 1010" stroke="#f4f3e9" stroke-width="14" fill="none" opacity=".55"/>
+</svg>
