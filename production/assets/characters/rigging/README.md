@@ -1,0 +1,31 @@
+# Character extraction and 2D rigging standard
+
+This folder is the production specification for the nine supplied character reference images. It is not a collection of completed rigs.
+
+## Non-negotiable source handling
+1. Keep each original JPG byte-for-byte in `reference/originals/`; never replace it with a preview, re-encoded JPEG or enlarged copy.
+2. Record original pixel dimensions, file size and SHA-256 before editing.
+3. Build transparent PNG parts from the original pixels. Do not redraw faces, hands, fur, clothing or contours.
+4. Keep a clean untouched source plate alongside each cutout set.
+5. Where a still image hides a limb or body part, mark it as occluded. Do not invent the missing design; use a constrained pivot/hinge or choose a different reference pose.
+
+## Per-character deliverables
+- `source.json` — source filename, checksum, dimensions and provenance.
+- `parts/` — lossless transparent PNG parts, with padding for pivot movement.
+- `rig.json` — named bones, parent-child hierarchy, pivot coordinates, z-order, angle limits and sprite attachment.
+- `preview/` — neutral pose and movement tests on a contrasting background.
+- `NOTES.md` — visible limitations, occlusions and quality checks.
+
+## Required rig checks
+- Head turn and nod without face drift.
+- Shoulder, elbow, wrist, hip, knee and ankle pivots where visible.
+- No gaps at joints in the intended motion range.
+- No unintended stretching of eyes, muzzle, stripes, whiskers, clothing patterns or silhouette.
+- Render at native source scale before considering any enlargement.
+
+## Reference roster
+- Soviet: Uncle Fyodor, Matroskin, Sharik, Pechkin.
+- Modern series: Pechkin, Uncle Fyodor, Matroskin, Sharik.
+- `Приключения Васи Куролесова`: Kurochkin.
+
+A rig is complete only after its cutout parts and motion preview have been inspected against the untouched source. A generic skeleton JSON alone does not count as a rig.
