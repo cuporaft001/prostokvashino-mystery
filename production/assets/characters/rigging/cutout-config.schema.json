@@ -69,8 +69,11 @@
           "name",
           "file",
           "bone",
-          "pivot_px",
-          "mask_polygon"
+          "pivot_px"
+        ],
+        "anyOf": [
+          {"required": ["mask_polygon"]},
+          {"required": ["alpha_region_px"]}
         ],
         "properties": {
           "name": {
