@@ -400,7 +400,8 @@
           105,
           245
         ]
-      ]
+      ],
+      "remove_from_torso": true
     },
     {
       "name": "forearm_L",
@@ -553,7 +554,8 @@
           250,
           210
         ]
-      ]
+      ],
+      "remove_from_torso": true
     },
     {
       "name": "forearm_R",
@@ -706,7 +708,8 @@
           125,
           360
         ]
-      ]
+      ],
+      "remove_from_torso": true
     },
     {
       "name": "shin_L",
@@ -739,25 +742,26 @@
         ],
         [
           190,
-          376
+          373
         ],
         [
           180,
-          386
+          382
         ],
         [
           158,
-          388
+          384
         ],
         [
           140,
-          382
+          378
         ],
         [
           125,
           372
         ]
-      ]
+      ],
+      "remove_from_torso": false
     },
     {
       "name": "foot_L",
@@ -840,26 +844,27 @@
           325
         ],
         [
-          290,
-          345
+          286,
+          344
         ],
         [
-          282,
-          360
+          278,
+          357
         ],
         [
           263,
-          368
+          364
         ],
         [
           238,
-          366
+          363
         ],
         [
-          215,
-          352
+          219,
+          351
         ]
-      ]
+      ],
+      "remove_from_torso": true
     },
     {
       "name": "shin_R",
@@ -892,25 +897,26 @@
         ],
         [
           290,
-          376
+          373
         ],
         [
           280,
-          386
+          382
         ],
         [
           258,
-          388
+          384
         ],
         [
           238,
-          382
+          378
         ],
         [
           222,
           372
         ]
-      ]
+      ],
+      "remove_from_torso": false
     },
     {
       "name": "foot_R",
@@ -1084,6 +1090,7 @@
     "show_bone_endpoints": true
   },
   "landmark_status": "draft_visual_estimates",
-  "landmark_note": "Second-pass seam/depth revision: shoulder polygons broadened, shin polygons stop above shoe uppers, right thigh and tail base tightened, and depth chains made consistent. Generated cutouts/contact sheet require visual review; inpaint remains disabled and Blender rig is not built.",
-  "mask_padding_px": 5
+  "landmark_note": "Second-pass mask cleanup: shin boundaries raised ~3-4 px and right thigh corner trimmed. Inpaint is restricted to overlaps between the four marked limb masks and the torso mask; preview and Blender pose renders remain subject to visual review.",
+  "mask_padding_px": 5,
+  "inpaint_radius_px": 4
 }
