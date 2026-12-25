@@ -179,9 +179,9 @@ def build(actor):
     scale = 2.0 / height
     arm = make_armature(actor, cfg, width, height, scale)
     sprites = [make_sprite(actor, p, arm, width, height, scale) for p in cfg["parts"]]
-    # Camera is at negative Y: lower depth values are CLOSER to the camera.
-    for obj, part in zip(sprites, cfg["parts"]):
-        obj.location.y = float(part.get("depth", 0.0))
+    # Depth is assigned in world space before bone parenting in make_sprite().
+    # Do not overwrite obj.location.y here: after BONE parenting this is bone-local Y,
+    # not world depth, and can translate sprites sideways/upwards along the bone basis.
     scene = bpy.context.scene
     scene.render.engine = "BLENDER_EEVEE_NEXT" if "BLENDER_EEVEE_NEXT" in {
         e.identifier for e in bpy.types.RenderSettings.bl_rna.properties["engine"].enum_items
@@ -229,7 +229,6 @@ def build(actor):
     for pose_bone in arm.pose.bones:
         pose_bone.rotation_euler = (0.0, 0.0, 0.0)
     bpy.context.view_layer.update()
-    bpy.ops.wm.save_as_mainfile(filepath=str(blend))
     bpy.ops.wm.save_as_mainfile(filepath=str(blend))
     report = {
         "actor": actor,
