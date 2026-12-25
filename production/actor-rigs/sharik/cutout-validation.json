@@ -1,6 +1,6 @@
 {
   "actor": "sharik",
-  "rig_type": "2D cut-out sprites with bone parenting",
+  "rig_type": "2D cut-out sprites with Armature Modifier + full-weight vertex groups",
   "source_config": "production/assets/characters/rigging/sharik/rig.json",
   "canvas_px": [
     418,
@@ -90,5 +90,5 @@
     }
   ],
   "blend_file": "production/actor-rigs/sharik/sharik_cutout_rig.blend",
-  "status": "built; requires visual motion review"
+  "status": "built; neutral canvas placement preserved; requires visual motion review"
 }
