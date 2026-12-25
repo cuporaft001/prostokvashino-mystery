@@ -25,6 +25,17 @@ def load_config(actor):
     if not path.is_file():
         fail(f"Missing {path}. Copy the actor template and fill its landmarks/parts.")
     cfg = json.loads(path.read_text(encoding="utf-8"))
+    # Generated crop geometry belongs in manifest.json, not rig.json.
+    manifest_path = RIG_ROOT / actor / "parts" / "manifest.json"
+    if manifest_path.is_file():
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        derived = {item["name"]: item for item in manifest.get("parts", [])}
+        for part in cfg.get("parts", []):
+            item = derived.get(part.get("name"))
+            if item:
+                part["pivot_px"] = item["pivot_px"]
+                part["canvas_pivot_px"] = item["canvas_pivot_px"]
+                part["depth"] = item.get("depth", part.get("depth", 0.0))
     if cfg.get("actor") != actor:
         fail(f"Config actor mismatch in {path}")
     canvas = cfg.get("canvas_px", {})
