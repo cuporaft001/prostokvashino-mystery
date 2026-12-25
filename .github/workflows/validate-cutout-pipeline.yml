@@ -73,7 +73,7 @@ jobs:
       - name: Generate coordinate and cutout diagnostic previews
         run: |
           python -m py_compile scripts/generate_preview_grid.py
-          python scripts/generate_preview_grid.py --actors sharik
+          python scripts/generate_preview_grid.py --actors sharik --cutouts --contact-sheet
       - name: Commit coordinate and cutout previews
         run: |
           git config user.name "github-actions[bot]"
