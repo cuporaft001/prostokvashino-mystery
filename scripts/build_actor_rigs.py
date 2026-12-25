@@ -20,6 +20,7 @@ PREPARED = ROOT / "production/assets/characters/prepared"
 OUT = ROOT / "production/actor-rigs"
 FPS = 24
 FRAME_END = 96
+PREVIEW_FRAMES = (1, 12, 24, 30, 42, 54, 72, 96)
 
 # Coordinates are normalized with origin at bottom-left. Face positions were calibrated
 # against the project's original Soviet artwork, not shared across character templates.
@@ -774,9 +775,9 @@ def build_actor(actor):
         "actor": actor, "rig_saved": True, "source": str(image_path.relative_to(ROOT))
     }, ensure_ascii=False, indent=2), encoding="utf-8")
     # Only 24 pose samples per character; FFmpeg creates a standard 24-fps preview.
-    for frame in range(1, FRAME_END + 1, 4):
+    for sample_index, frame in enumerate(PREVIEW_FRAMES, start=1):
         scene.frame_set(frame)
-        scene.render.filepath = str(out_dir / f"frame_{(frame + 3) // 4:04d}.png")
+        scene.render.filepath = str(out_dir / f"frame_{sample_index:04d}.png")
         bpy.ops.render.render(write_still=True)
 
     report = {
