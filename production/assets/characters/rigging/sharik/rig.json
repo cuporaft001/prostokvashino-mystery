@@ -5,7 +5,7 @@
     "height": 425
   },
   "coordinate_system": "Bone head/tail: normalized [0..1], origin top-left. Sprite pivots: pixels, origin top-left. mask_polygon: source-image pixels, origin top-left. alpha_region_px: [x0,y0,x1,y1] source-image pixels; depth: Blender Y offset (camera-facing order must be visually checked).",
-  "status": "pilot_masks_draft_pending_preview_review",
+  "status": "pilot_masks_revision_pending_preview_review",
   "bones": [
     {
       "name": "root",
@@ -362,31 +362,39 @@
         265
       ],
       "padding_px": 6,
-      "depth": 0.04,
+      "depth": -0.02,
       "mask_polygon": [
         [
-          105,
+          95,
           210
         ],
         [
-          145,
-          195
+          112,
+          198
         ],
         [
-          165,
-          195
+          140,
+          188
+        ],
+        [
+          162,
+          190
+        ],
+        [
+          178,
+          210
         ],
         [
           175,
-          220
+          232
         ],
         [
-          165,
-          245
+          160,
+          252
         ],
         [
           130,
-          250
+          255
         ],
         [
           105,
@@ -409,7 +417,7 @@
         285
       ],
       "padding_px": 7,
-      "depth": -0.02,
+      "depth": -0.03,
       "mask_polygon": [
         [
           45,
@@ -456,7 +464,7 @@
         275
       ],
       "padding_px": 5,
-      "depth": -0.05,
+      "depth": -0.04,
       "mask_polygon": [
         [
           0,
@@ -503,39 +511,47 @@
         265
       ],
       "padding_px": 6,
-      "depth": 0.04,
+      "depth": -0.02,
       "mask_polygon": [
         [
-          265,
+          252,
+          190
+        ],
+        [
+          275,
+          188
+        ],
+        [
+          300,
           195
         ],
         [
-          285,
-          195
-        ],
-        [
-          320,
+          326,
           205
         ],
         [
-          335,
+          340,
           220
         ],
         [
-          325,
-          245
+          330,
+          244
         ],
         [
-          295,
+          305,
+          255
+        ],
+        [
+          278,
           250
         ],
         [
-          265,
-          245
+          258,
+          232
         ],
         [
-          255,
-          220
+          250,
+          210
         ]
       ]
     },
@@ -554,7 +570,7 @@
         280
       ],
       "padding_px": 7,
-      "depth": -0.02,
+      "depth": -0.03,
       "mask_polygon": [
         [
           320,
@@ -605,7 +621,7 @@
         265
       ],
       "padding_px": 5,
-      "depth": -0.05,
+      "depth": -0.04,
       "mask_polygon": [
         [
           350,
@@ -656,7 +672,7 @@
         375
       ],
       "padding_px": 7,
-      "depth": 0.03,
+      "depth": 0.01,
       "mask_polygon": [
         [
           118,
@@ -707,7 +723,7 @@
         415
       ],
       "padding_px": 7,
-      "depth": 0.01,
+      "depth": 0,
       "mask_polygon": [
         [
           135,
@@ -722,24 +738,24 @@
           365
         ],
         [
-          195,
-          380
+          190,
+          376
         ],
         [
-          185,
-          397
+          180,
+          386
         ],
         [
-          160,
-          400
+          158,
+          388
         ],
         [
           140,
-          390
+          382
         ],
         [
           125,
-          375
+          372
         ]
       ]
     },
@@ -758,7 +774,7 @@
         425
       ],
       "padding_px": 5,
-      "depth": -0.04,
+      "depth": -0.01,
       "mask_polygon": [
         [
           105,
@@ -809,7 +825,7 @@
         375
       ],
       "padding_px": 7,
-      "depth": 0.03,
+      "depth": 0.01,
       "mask_polygon": [
         [
           225,
@@ -828,20 +844,20 @@
           345
         ],
         [
-          285,
-          365
+          282,
+          360
         ],
         [
-          265,
-          377
+          263,
+          368
         ],
         [
-          235,
-          375
+          238,
+          366
         ],
         [
           215,
-          360
+          352
         ]
       ]
     },
@@ -860,7 +876,7 @@
         415
       ],
       "padding_px": 7,
-      "depth": 0.01,
+      "depth": 0,
       "mask_polygon": [
         [
           235,
@@ -875,24 +891,24 @@
           365
         ],
         [
-          295,
-          380
+          290,
+          376
         ],
         [
           280,
-          397
+          386
         ],
         [
-          255,
-          400
+          258,
+          388
         ],
         [
-          235,
-          390
+          238,
+          382
         ],
         [
-          220,
-          375
+          222,
+          372
         ]
       ]
     },
@@ -911,7 +927,7 @@
         425
       ],
       "padding_px": 5,
-      "depth": -0.04,
+      "depth": -0.01,
       "mask_polygon": [
         [
           215,
@@ -962,39 +978,43 @@
         375
       ],
       "padding_px": 7,
-      "depth": 0.05,
+      "depth": 0.045,
       "mask_polygon": [
         [
           88,
           320
         ],
         [
-          112,
+          108,
           318
         ],
         [
-          135,
-          330
+          128,
+          326
         ],
         [
-          151,
-          340
+          145,
+          337
         ],
         [
-          150,
+          145,
+          350
+        ],
+        [
+          132,
           360
         ],
         [
-          135,
-          375
+          112,
+          360
         ],
         [
-          110,
-          380
+          95,
+          350
         ],
         [
-          92,
-          365
+          85,
+          337
         ]
       ]
     },
@@ -1013,10 +1033,10 @@
         395
       ],
       "padding_px": 6,
-      "depth": -0.01,
+      "depth": 0.05,
       "mask_polygon": [
         [
-          50,
+          48,
           320
         ],
         [
@@ -1028,28 +1048,32 @@
           320
         ],
         [
-          105,
-          335
+          103,
+          332
         ],
         [
           112,
-          350
-        ],
-        [
-          100,
-          365
-        ],
-        [
-          80,
-          375
-        ],
-        [
-          60,
-          365
-        ],
-        [
-          50,
           345
+        ],
+        [
+          105,
+          357
+        ],
+        [
+          88,
+          365
+        ],
+        [
+          68,
+          360
+        ],
+        [
+          52,
+          348
+        ],
+        [
+          45,
+          334
         ]
       ]
     }
@@ -1060,6 +1084,6 @@
     "show_bone_endpoints": true
   },
   "landmark_status": "draft_visual_estimates",
-  "landmark_note": "Second-pass draft seam polygons narrow the thigh/shin/foot bands and split tail_tip from tail_base to reduce duplicated opaque pixels. Still requires visual review; inpaint remains disabled and Blender rig is not built.",
+  "landmark_note": "Second-pass seam/depth revision: shoulder polygons broadened, shin polygons stop above shoe uppers, right thigh and tail base tightened, and depth chains made consistent. Generated cutouts/contact sheet require visual review; inpaint remains disabled and Blender rig is not built.",
   "mask_padding_px": 5
 }
