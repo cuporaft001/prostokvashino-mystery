@@ -165,18 +165,26 @@ def generate_cutouts(actor,cfg):
     manifest_parts=[]
     for part in parts:
         label=f'{actor}/{part.get("name")}'
-        if "alpha_region_px" in part:
+        if "mask_polygon" in part:
+            # A hand-authored seam polygon is authoritative: clip source alpha directly.
+            # Its own bounding box defines the crop; padding must not expand the seam.
+            points=validate_polygon(part["mask_polygon"],label,width,height)
+            pxs=[p[0] for p in points]
+            pys=[p[1] for p in points]
+            x0=max(0,min(pxs)); y0=max(0,min(pys))
+            x1=min(width,max(pxs)+1); y1=min(height,max(pys)+1)
+            if x0>=x1 or y0>=y1:
+                raise ValueError(f"{label}: polygon has an empty bounding box")
+            poly_mask=Image.new("L",(width,height),0)
+            ImageDraw.Draw(poly_mask).polygon(points,fill=255)
+            mask_np=cv2.bitwise_and(source_np[:,:,3],np.array(poly_mask))
+            mode="source_alpha_and_polygon_no_padding"
+        elif "alpha_region_px" in part:
             mask_np=alpha_contour_mask(source_np[:,:,3],part["alpha_region_px"],int(part.get("padding_px",default_padding)),label)
             mode="alpha_roi"
         else:
             mask_np=source_np[:,:,3].copy()
             mode="source_alpha"
-        if "mask_polygon" in part:
-            points=validate_polygon(part["mask_polygon"],label,width,height)
-            poly_mask=Image.new("L",(width,height),0)
-            ImageDraw.Draw(poly_mask).polygon(points,fill=255)
-            mask_np=cv2.bitwise_and(mask_np,np.array(poly_mask))
-            mode += "_clipped_by_polygon"
         if not np.any(mask_np):
             raise ValueError(f"{label}: alpha AND polygon produced an empty mask")
         bbox=Image.fromarray(mask_np).getbbox()
