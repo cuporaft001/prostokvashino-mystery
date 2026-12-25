@@ -1,0 +1,49 @@
+name: Generate character rig coordinate previews
+
+on:
+  push:
+    branches: [feature/rig-pipeline]
+    paths:
+      - "scripts/generate_preview_grid.py"
+      - "production/assets/characters/rigging/**/rig.json"
+      - ".github/workflows/generate-rig-previews.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  previews:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feature/rig-pipeline
+      - name: Install image tooling
+        run: python -m pip install --disable-pip-version-check Pillow opencv-python-headless
+      - name: Validate script and configs
+        run: |
+          python -m py_compile scripts/generate_preview_grid.py
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          root=Path("production/assets/characters/rigging")
+          for p in sorted(root.glob("*/rig.json")):
+              cfg=json.loads(p.read_text())
+              assert cfg.get("source_image"), f"missing source_image: {p}"
+              assert Path(cfg["source_image"]).is_file(), f"missing source: {cfg['source_image']}"
+          print("All eight actor source references exist.")
+          PY
+      - name: Generate coordinate previews
+        run: python scripts/generate_preview_grid.py
+      - name: Commit previews to feature branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add production/assets/characters/rigging/previews/
+          if git diff --cached --quiet; then
+            echo "No preview changes."
+          else
+            git commit -m "Generate coordinate-grid previews for eight characters"
+            git push origin HEAD:feature/rig-pipeline
+          fi
