@@ -42,6 +42,9 @@ def draw_preview(actor, cfg, out_dir):
     with Image.open(source) as opened:
         base=opened.convert("RGBA")
     width,height=base.size
+    canvas=cfg.get("canvas_px",{})
+    if canvas.get("width") != width or canvas.get("height") != height:
+        raise ValueError(f"{actor}: canvas_px {canvas} does not match source image {width}x{height}")
     overlay=Image.new("RGBA",base.size,(0,0,0,0))
     draw=ImageDraw.Draw(overlay)
     step=int(cfg.get("preview",{}).get("grid_step_px",50))
