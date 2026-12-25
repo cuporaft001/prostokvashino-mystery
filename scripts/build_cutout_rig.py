@@ -170,7 +170,7 @@ def build(actor):
     scale = 2.0 / height
     arm = make_armature(actor, cfg, width, height, scale)
     sprites = [make_sprite(actor, p, arm, width, height, scale) for p in cfg["parts"]]
-    # Stable draw order: lower depth values are farther from the camera.
+    # Camera is at negative Y: lower depth values are CLOSER to the camera.
     for obj, part in zip(sprites, cfg["parts"]):
         obj.location.y = float(part.get("depth", 0.0))
     scene = bpy.context.scene
