@@ -485,8 +485,8 @@ def setup_camera(width, height):
     scene.render.engine = "BLENDER_EEVEE_NEXT" if "BLENDER_EEVEE_NEXT" in {
         e.identifier for e in bpy.types.RenderSettings.bl_rna.properties["engine"].enum_items
     } else "BLENDER_EEVEE"
-    scene.render.resolution_x = 800
-    scene.render.resolution_y = 800
+    scene.render.resolution_x = 400
+    scene.render.resolution_y = 400
     scene.render.resolution_percentage = 100
     scene.render.image_settings.file_format = "PNG"
     scene.render.image_settings.color_mode = "RGBA"
@@ -547,11 +547,13 @@ def build_actor(actor):
     out_dir = OUT / actor
     out_dir.mkdir(parents=True, exist_ok=True)
     scene = bpy.context.scene
-    scene.frame_set(1)
-    scene.render.filepath = str(out_dir / "frame_")
-    bpy.ops.render.render(write_still=True)
-    scene.render.filepath = str(out_dir / "frame_")
-    bpy.ops.render.render(animation=True)
+    # Render every second frame at half the former linear resolution. This keeps
+    # the complete 4-second acting beat while cutting preview render work by ~8x.
+    # The workflow duplicates frames to 24 fps for a standard MP4 preview.
+    for frame in range(1, FRAME_END + 1, 2):
+        scene.frame_set(frame)
+        scene.render.filepath = str(out_dir / f"frame_{(frame + 1) // 2:04d}.png")
+        bpy.ops.render.render(write_still=True)
 
     rig_path = out_dir / (actor + "_actor_rig.blend")
     bpy.ops.wm.save_as_mainfile(filepath=str(rig_path))
