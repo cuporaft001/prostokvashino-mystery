@@ -121,15 +121,47 @@
           },
           "remove_from_torso": {
             "type": "boolean"
-          },
-          "inpaint_radius_px": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 30
           }
         },
         "additionalProperties": false
       }
+    },
+    "source_image": {
+      "type": "string"
+    },
+    "coordinate_system": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string"
+    },
+    "landmark_status": {
+      "enum": [
+        "not_measured",
+        "draft_visual_estimates",
+        "measured"
+      ]
+    },
+    "landmark_note": {
+      "type": "string"
+    },
+    "notes": {
+      "type": "string"
+    },
+    "preview": {
+      "type": "object",
+      "properties": {
+        "grid_step_px": {
+          "type": "integer",
+          "minimum": 10
+        }
+      },
+      "additionalProperties": false
+    },
+    "inpaint_radius_px": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 30
     }
   },
   "$defs": {
