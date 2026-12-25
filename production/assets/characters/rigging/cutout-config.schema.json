@@ -169,6 +169,9 @@
         "grid_step_px": {
           "type": "integer",
           "minimum": 10
+        },
+        "show_bone_endpoints": {
+          "type": "boolean"
         }
       },
       "additionalProperties": false
