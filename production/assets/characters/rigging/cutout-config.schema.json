@@ -72,8 +72,16 @@
           "pivot_px"
         ],
         "anyOf": [
-          {"required": ["mask_polygon"]},
-          {"required": ["alpha_region_px"]}
+          {
+            "required": [
+              "mask_polygon"
+            ]
+          },
+          {
+            "required": [
+              "alpha_region_px"
+            ]
+          }
         ],
         "properties": {
           "name": {
@@ -119,21 +127,37 @@
             "type": "array",
             "minItems": 3,
             "items": {
-              "$ref": "#/$defs/point"
+              "$ref": "#/$defs/maskPoint"
             }
           },
           "alpha_region_px": {
             "type": "array",
             "prefixItems": [
-              {"type": "integer", "minimum": 0},
-              {"type": "integer", "minimum": 0},
-              {"type": "integer", "minimum": 1},
-              {"type": "integer", "minimum": 1}
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "integer",
+                "minimum": 1
+              },
+              {
+                "type": "integer",
+                "minimum": 1
+              }
             ],
             "minItems": 4,
             "maxItems": 4
           },
-          "padding_px": {"type": "integer", "minimum": 0, "maximum": 32},
+          "padding_px": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 32
+          },
           "remove_from_torso": {
             "type": "boolean"
           }
@@ -214,6 +238,21 @@
           "type": "null"
         }
       ]
+    },
+    "maskPoint": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "type": "number",
+          "minimum": 0
+        },
+        {
+          "type": "number",
+          "minimum": 0
+        }
+      ],
+      "minItems": 2,
+      "maxItems": 2
     }
   },
   "additionalProperties": false
