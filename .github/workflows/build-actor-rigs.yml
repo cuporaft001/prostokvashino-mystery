@@ -1,0 +1,102 @@
+name: Build original character actor rigs and facial animation
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/build_actor_rigs.py"
+      - ".github/workflows/build-actor-rigs.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  actor-rigs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      LIBGL_ALWAYS_SOFTWARE: "1"
+      MESA_LOADER_DRIVER_OVERRIDE: llvmpipe
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Blender and FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender ffmpeg libegl1 libegl-mesa0 libgl1 libgl1-mesa-dri
+          blender --version
+          ffmpeg -version | head -n 2
+      - name: Validate source artwork and rig script
+        run: |
+          python3 -m py_compile scripts/build_actor_rigs.py
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          m=json.loads(Path("production/assets/characters/prepared/manifest.json").read_text())
+          required={"fyodor","matroskin","sharik","pechkin"}
+          found={Path(x["output"]).stem for x in m["characters"] if "/soviet/" in x["output"]}
+          missing=required-found
+          if missing: raise SystemExit("Missing Soviet source entries: "+", ".join(sorted(missing)))
+          for name in sorted(required):
+              p=Path("production/assets/characters/prepared/soviet")/(name+".png")
+              if not p.is_file() or p.stat().st_size < 1000:
+                  raise SystemExit("Missing or invalid prepared artwork: "+str(p))
+          print("Four original Soviet character sources found.")
+          PY
+      - name: Build four character-specific body and face rigs
+        run: blender --background --factory-startup --python scripts/build_actor_rigs.py
+      - name: Encode animation previews and validate every rig
+        run: |
+          set -euo pipefail
+          for actor in fyodor matroskin sharik pechkin; do
+            dir="production/actor-rigs/$actor"
+            test -s "$dir/${actor}_actor_rig.blend"
+            test -s "$dir/validation.json"
+            test -s "$dir/frame_0001.png"
+            ffmpeg -hide_banner -loglevel error -y -framerate 24 -start_number 1 -i "$dir/frame_%04d.png" -frames:v 96 -c:v libx264 -preset veryfast -crf 19 -pix_fmt yuv420p "$dir/acting-preview.mp4"
+            ffprobe -v error -select_streams v:0 -show_entries stream=codec_name,width,height,r_frame_rate -show_entries format=duration -of json "$dir/acting-preview.mp4" > "$dir/video-validation.json"
+            python3 - "$dir/video-validation.json" <<'PY'
+          import json,sys
+          x=json.load(open(sys.argv[1]))
+          s=x["streams"][0]
+          d=float(x["format"]["duration"])
+          assert s["codec_name"]=="h264" and s["width"]==800 and s["height"]==800, s
+          assert s["r_frame_rate"]=="24/1", s
+          assert 3.9 <= d <= 4.1, d
+          print("PASS",sys.argv[1],s,d)
+          PY
+            cp "$dir/frame_0001.png" "$dir/preview.png"
+            rm -f "$dir"/frame_*.png
+          done
+      - name: Verify all four rigs and action previews exist
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          root=Path("production/actor-rigs")
+          actors=("fyodor","matroskin","sharik","pechkin")
+          for actor in actors:
+              d=root/actor
+              report=json.loads((d/"validation.json").read_text())
+              video=json.loads((d/"video-validation.json").read_text())
+              assert len(report["body_bones"]) >= 15, (actor,report)
+              assert len(report["face_controls"]) == 6, (actor,report)
+              assert (d/"acting-preview.mp4").stat().st_size > 50000
+              assert (d/f"{actor}_actor_rig.blend").stat().st_size > 50000
+              print(actor, "bones", len(report["body_bones"]), "seconds", video["format"]["duration"])
+          PY
+      - name: Commit generated rigs and preview animations
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git pull --rebase origin main
+          git add production/actor-rigs
+          git commit -m "Build original character skeletal and facial actor rigs" || echo "No generated changes"
+          git push
+      - name: Upload rig projects and acting previews
+        uses: actions/upload-artifact@v4
+        with:
+          name: original-character-actor-rigs
+          path: production/actor-rigs/
+          if-no-files-found: error
+          retention-days: 90
