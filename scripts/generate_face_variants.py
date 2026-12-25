@@ -24,7 +24,7 @@ def main():
     alpha=np.array(src.getchannel("A"))
     head_alpha=np.array(Image.open(RIG/"parts/head.png").convert("RGBA").getchannel("A"))
     base=Image.fromarray(np.dstack((repaired,alpha)),"RGBA").crop((x0,y0,x1,y1))
-    base.putalpha(head_alpha)
+    base.putalpha(Image.fromarray(head_alpha))
     base.save(RIG/"parts/head_base.png",optimize=True)
     root=RIG/"parts/face_variants"
     (root/"eyes").mkdir(parents=True,exist_ok=True)
