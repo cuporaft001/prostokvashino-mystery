@@ -1,0 +1,61 @@
+# Move this file to .github/workflows/rig-pipeline.yml to enable it.
+name: Rig pipeline
+on:
+  push:
+    branches: [feature/rig-pipeline]
+    paths:
+      - 'scripts/**'
+      - 'production/layers/**'
+      - '.github/workflows/rig-pipeline.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: rig-pipeline-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  rig:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender python3-numpy python3-pil python3-scipy
+      - name: Run pipeline
+        run: |
+          mkdir -p production/reports
+          set -o pipefail
+          {
+            set -ex
+            blender --version
+            /usr/bin/python3 -m py_compile scripts/prepare_assets.py scripts/validate_assets.py scripts/make_test_dummy.py scripts/build_rig.py scripts/render_rig_tests.py
+            /usr/bin/python3 scripts/prepare_assets.py
+            /usr/bin/python3 scripts/validate_assets.py assets
+            /usr/bin/python3 scripts/make_test_dummy.py
+            blender -b --factory-startup --python-exit-code 1 --python scripts/build_rig.py
+            blender -b --factory-startup --python-exit-code 1 --python scripts/render_rig_tests.py
+            /usr/bin/python3 scripts/validate_assets.py rigs
+          } 2>&1 | grep -v '^Fra:' | tee production/reports/ci-log.txt
+      - name: Commit results (also on failure, for diagnosis)
+        if: always()
+        run: |
+          echo "{\"run\": \"${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}\", \"sha\": \"${{ github.sha }}\", \"status\": \"${{ job.status }}\"}" > production/reports/ci-status.json
+          rm -f production/rigs/*.blend1
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          for d in prepared-assets rigs rig-tests/pipeline previews reports layers/test-dummy; do
+            if [ -e "production/$d" ]; then git add -f "production/$d"; fi
+          done
+          git commit -m "rig-pipeline results (${{ job.status }}) [skip ci]" || exit 0
+          git pull --rebase origin "${{ github.ref_name }}"
+          git push origin "HEAD:${{ github.ref_name }}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rig-pipeline
+          path: |
+            production/rigs/
+            production/previews/
+            production/reports/

@@ -1,0 +1,35 @@
+{
+ "actor": "modern-matroskin",
+ "status": "DRAFT: layer polygons marked by eye on existing art, no repainting. Not yet verified by render. Artist review required.",
+ "coords": "old-cutout",
+ "source_id": "modern-matroskin",
+ "bones": [
+  ["root", [150, 376], [150, 340], null, 0, 0],
+  ["hips", [158, 265], [155, 235], "root", -10, 10],
+  ["spine", [155, 235], [150, 168], "hips", -8, 8],
+  ["head", [150, 165], [145, 60], "spine", -12, 12],
+  ["upper_arm.R", [112, 185], [73, 143], "spine", -25, 25],
+  ["forearm.R", [73, 143], [36, 100], "upper_arm.R", -35, 35],
+  ["hand.R", [36, 100], [18, 70], "forearm.R", -30, 30],
+  ["upper_arm.L", [195, 175], [228, 122], "spine", -25, 25],
+  ["forearm.L", [228, 122], [250, 68], "upper_arm.L", -35, 35],
+  ["hand.L", [250, 68], [262, 22], "forearm.L", -30, 30],
+  ["thigh.L", [188, 262], [180, 308], "hips", -15, 15],
+  ["shin.L", [180, 308], [163, 345], "thigh.L", -20, 20],
+  ["foot.L", [163, 345], [160, 374], "shin.L", -20, 20],
+  ["thigh.R", [142, 265], [105, 272], "hips", -12, 12],
+  ["shin.R", [105, 272], [118, 296], "thigh.R", -20, 20],
+  ["foot.R", [118, 296], [128, 312], "shin.R", -20, 20],
+  ["tail", [103, 297], [55, 325], "hips", -18, 18],
+  ["tail.tip", [55, 325], [14, 285], "tail", -25, 25]
+ ],
+ "layers": [
+  {"name": "tail", "z": 0, "chain": ["tail", "tail.tip"], "parent": "hips", "polygon": [[0, 250], [55, 250], [112, 278], [118, 312], [75, 350], [0, 350]]},
+  {"name": "leg.R", "z": 1, "chain": ["thigh.R", "shin.R", "foot.R"], "parent": "hips", "polygon": [[88, 245], [145, 245], [165, 275], [150, 320], [92, 322]]},
+  {"name": "leg.L", "z": 1, "chain": ["thigh.L", "shin.L", "foot.L"], "parent": "hips", "polygon": [[160, 245], [225, 235], [220, 295], [198, 335], [195, 378], [130, 378], [132, 335], [158, 305]]},
+  {"name": "torso", "z": 2, "chain": ["spine"], "parent": "hips", "polygon": [[100, 150], [208, 148], [222, 215], [220, 262], [195, 295], [145, 300], [105, 285], [92, 250], [98, 195]]},
+  {"name": "arm.R", "z": 3, "chain": ["upper_arm.R", "forearm.R", "hand.R"], "parent": "spine", "polygon": [[0, 40], [52, 45], [72, 110], [128, 165], [128, 198], [100, 208], [55, 165], [0, 112]]},
+  {"name": "arm.L", "z": 3, "chain": ["upper_arm.L", "forearm.L", "hand.L"], "parent": "spine", "polygon": [[228, 0], [287, 0], [287, 75], [258, 115], [218, 190], [185, 195], [180, 165], [218, 112], [230, 65]]},
+  {"name": "head", "z": 4, "chain": ["head"], "parent": "spine", "polygon": [[68, 45], [105, 30], [180, 22], [222, 50], [222, 110], [208, 148], [180, 170], [140, 176], [100, 155], [78, 115]]}
+ ]
+}
