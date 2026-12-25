@@ -38,19 +38,20 @@ jobs:
           from pathlib import Path
           m=json.loads(Path("production/assets/characters/prepared/manifest.json").read_text())
           required={"fyodor","matroskin","sharik","pechkin"}
-          found={Path(x["output"]).stem for x in m["characters"] if "/soviet/" in x["output"]}
-          missing=required-found
-          if missing: raise SystemExit("Missing Soviet source entries: "+", ".join(sorted(missing)))
-          for name in sorted(required):
-              p=Path("production/assets/characters/prepared/soviet")/(name+".png")
-              if not p.is_file() or p.stat().st_size < 1000:
-                  raise SystemExit("Missing or invalid prepared artwork: "+str(p))
-          print("Four original Soviet character sources found.")
+          for era in ("soviet","modern"):
+              found={Path(x["output"]).stem for x in m["characters"] if "/"+era+"/" in x["output"]}
+              missing=required-found
+              if missing: raise SystemExit("Missing "+era+" source entries: "+", ".join(sorted(missing)))
+              for name in sorted(required):
+                  p=Path("production/assets/characters/prepared")/era/(name+".png")
+                  if not p.is_file() or p.stat().st_size < 1000:
+                      raise SystemExit("Missing or invalid prepared artwork: "+str(p))
+          print("Eight original character sources found (four Soviet, four modern).")
           PY
       - name: Build and checkpoint each character separately
         run: |
           set -euo pipefail
-          for actor in fyodor matroskin sharik pechkin; do
+          for actor in fyodor matroskin sharik pechkin fyodor_modern matroskin_modern sharik_modern pechkin_modern; do
             echo "=== BUILDING $actor ==="
             blender --background --factory-startup --python scripts/build_actor_rigs.py -- "$actor"
             test -s "production/actor-rigs/$actor/${actor}_actor_rig.blend"
@@ -60,7 +61,7 @@ jobs:
       - name: Encode animation previews and validate every rig
         run: |
           set -euo pipefail
-          for actor in fyodor matroskin sharik pechkin; do
+          for actor in fyodor matroskin sharik pechkin fyodor_modern matroskin_modern sharik_modern pechkin_modern; do
             dir="production/actor-rigs/$actor"
             test -s "$dir/${actor}_actor_rig.blend"
             test -s "$dir/validation.json"
@@ -87,7 +88,7 @@ jobs:
           import json
           from pathlib import Path
           root=Path("production/actor-rigs")
-          actors=("fyodor","matroskin","sharik","pechkin")
+          actors=("fyodor","matroskin","sharik","pechkin","fyodor_modern","matroskin_modern","sharik_modern","pechkin_modern")
           for actor in actors:
               d=root/actor
               report=json.loads((d/"validation.json").read_text())
