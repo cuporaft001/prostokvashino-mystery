@@ -199,11 +199,16 @@ def add_face_variant_layers(actor, cfg, arm, width, height, scale):
         fail(f"{actor}: missing head crop metadata")
     bbox = meta["bbox_px"]
     created = []
+    variant_order = {"eyes": ("open", "blink", "laugh"), "mouth": ("closed", "open_a", "open_o", "smile")}
+    preset_index = {"eyes": {"neutral": 0, "joy": 2, "surprise": 0}, "mouth": {"neutral": 0, "joy": 3, "surprise": 2}}
     for group_name, prop_name in (("eyes", "eye_index"), ("mouth", "mouth_index")):
         folder = face_dir / group_name
-        files = sorted(folder.glob("*.png"))
+        files_by_name = {path.stem: path for path in folder.glob("*.png")}
+        files = [files_by_name[name] for name in variant_order[group_name] if name in files_by_name]
         if not files:
             fail(f"{actor}: no {group_name} variants found")
+        if len(files) != len(variant_order[group_name]):
+            fail(f"{actor}: incomplete {group_name} variants; expected {variant_order[group_name]}")
         for index, image_path in enumerate(files):
             part = {"name": f"face_{group_name}_{image_path.stem}",
                     "file": str(image_path.relative_to(RIG_ROOT / actor / "parts")),
@@ -217,7 +222,18 @@ def add_face_variant_layers(actor, cfg, arm, width, height, scale):
             variable.type = "SINGLE_PROP"
             variable.targets[0].id = arm
             variable.targets[0].data_path = f'pose.bones["head"]["{prop_name}"]'
-            driver.expression = f"{prop_name} != {index}"
+            preset_var = driver.variables.new()
+            preset_var.name = "emotion_preset"
+            preset_var.type = "SINGLE_PROP"
+            preset_var.targets[0].id = arm
+            preset_var.targets[0].data_path = 'pose.bones["head"]["emotion_preset"]'
+            ni = preset_index[group_name]["neutral"]
+            ji = preset_index[group_name]["joy"]
+            si = preset_index[group_name]["surprise"]
+            driver.expression = (f"((emotion_preset == 0 and {index} != {ni}) or "
+                                 f"(emotion_preset == 1 and {index} != {ji}) or "
+                                 f"(emotion_preset == 2 and {index} != {si}) or "
+                                 f"(emotion_preset < 0 and {prop_name} != {index}))")
             created.append(obj.name)
     return created
 
@@ -301,7 +317,7 @@ def build(actor):
         "bone_count": len(cfg["bones"]),
         "parts": [{"name": p["name"], "bone": p["bone"], "file": p["file"]} for p in cfg["parts"]],
         "face_variant_layers": face_layers,
-        "face_controls": ({"eye_index": 0, "mouth_index": 0, "emotion_preset": 0} if face_layers else None),
+        "face_controls": ({"emotion_preset": {"0": "neutral", "1": "joy", "2": "surprise", "-1": "manual"}, "eye_index": {"0": "open", "1": "blink", "2": "laugh"}, "mouth_index": {"0": "closed", "1": "open_a", "2": "open_o", "3": "smile"}, "default_emotion_preset": 0} if face_layers else None),
         "test_background_rgb": [0.5, 0.5, 0.5],
         "blend_file": str(blend.relative_to(ROOT)),
         "status": "built; neutral canvas placement preserved; requires visual motion review"
