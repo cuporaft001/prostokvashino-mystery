@@ -25,13 +25,22 @@ DEFAULT_VOICE_ID = "2270bb203a424d1881678ba5e4b82b54"
 VOICE = os.environ.get("FISH_REFERENCE_ID", "").strip() or DEFAULT_VOICE_ID
 
 raw = SCRIPT.read_text(encoding="utf-8")
-# Drop title and bracketed direction-only lines, retaining scene narration.
-lines = []
-for line in raw.splitlines()[1:]:
+# Remove only explicit metadata headings; never blindly discard the first narration line.
+lines = raw.splitlines()
+if lines and (lines[0].lstrip().startswith("#") or lines[0].strip().upper() in {
+    "ТАЙНА ПРОСТОКВАШИНО: ЦЕНА ЧУДА",
+    "ТАЙНА ПРОСТОКВАШИНО",
+}):
+    lines = lines[1:]
+# A descriptive subtitle directly under a known title is metadata, not narration.
+if lines and lines[0].strip().lower().startswith(("документальное расследование", "полнометражная версия")):
+    lines = lines[1:]
+clean = []
+for line in lines:
     line = line.strip()
     if not line or (line.startswith("[") and line.endswith("]")):
         continue
-    lines.append(line)
+    clean.append(line)
 text = re.sub(r"\s+", " ", " ".join(lines)).strip()
 if not text:
     raise SystemExit("Narration script is empty.")
