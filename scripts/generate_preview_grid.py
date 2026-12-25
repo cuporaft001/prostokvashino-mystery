@@ -2,7 +2,7 @@
 """Generate coordinate previews, alpha-clipped cutouts, and checkerboard contact sheets.
 
 All polygon coordinates use source-image pixels, origin at top-left.
-No landmarks or masks are guessed: absent coordinates are reported as pending.
+No landmarks are guessed: absent coordinates are reported as pending; seam polygons remain explicitly authored.
 """
 from __future__ import annotations
 import argparse, json
