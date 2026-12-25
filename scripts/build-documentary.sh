@@ -182,13 +182,13 @@ ffmpeg -hide_banner -loglevel error -y -i "$OUT/visuals-crossfade.mp4" -i "$AUDI
   "$OUT/prostokvashino-documentary-30min.mp4"
 
 ffprobe -v error -show_entries format=duration,size:stream=codec_name,width,height,r_frame_rate,sample_rate,channels -of json \
-  "$OUT/prostokvashino-documentary-complete.mp4" > "$OUT/film-metadata.json"
-ffmpeg -hide_banner -v error -i "$OUT/prostokvashino-documentary-complete.mp4" -f null -
-ffmpeg -hide_banner -i "$OUT/prostokvashino-documentary-complete.mp4" -af ebur128=framelog=quiet -f null - 2> "$OUT/audio-loudness.txt"
-ffmpeg -hide_banner -i "$OUT/prostokvashino-documentary-complete.mp4" -af volumedetect -f null - 2> "$OUT/audio-levels.txt"
+  "$OUT/prostokvashino-documentary-30min.mp4" > "$OUT/film-metadata.json"
+ffmpeg -hide_banner -v error -i "$OUT/prostokvashino-documentary-30min.mp4" -f null -
+ffmpeg -hide_banner -i "$OUT/prostokvashino-documentary-30min.mp4" -af ebur128=framelog=quiet -f null - 2> "$OUT/audio-loudness.txt"
+ffmpeg -hide_banner -i "$OUT/prostokvashino-documentary-30min.mp4" -af volumedetect -f null - 2> "$OUT/audio-levels.txt"
 for point in 00:00:30 00:07:00 00:14:00 00:21:00 00:27:00; do
   safe="$(printf '%s' "$point" | tr ':' '-')"
-  ffmpeg -hide_banner -loglevel error -y -ss "$point" -i "$OUT/prostokvashino-documentary-complete.mp4" -frames:v 1 "$OUT/check-$safe.jpg"
+  ffmpeg -hide_banner -loglevel error -y -ss "$point" -i "$OUT/prostokvashino-documentary-30min.mp4" -frames:v 1 "$OUT/check-$safe.jpg"
 done
 cat "$OUT/film-metadata.json"
 cat "$OUT/audio-loudness.txt"
