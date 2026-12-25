@@ -95,7 +95,7 @@ jobs:
           import json
           from pathlib import Path
           root=Path("production/actor-rigs")
-          actors=("fyodor","matroskin","sharik","pechkin","fyodor_modern","matroskin_modern","sharik_modern","pechkin_modern")
+          actors=("fyodor","matroskin","sharik","pechkin","fyodor_modern","matroskin_modern","sharik_modern","pechkin_modern","kurochkin","ded_moroz","snegurochka")
           for actor in actors:
               d=root/actor
               report=json.loads((d/"validation.json").read_text())
