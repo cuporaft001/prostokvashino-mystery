@@ -37,19 +37,19 @@
         152,
         175,
         261,
-        391
+        346
       ],
       "canvas_pivot_px": [
         205.0,
-        350.0
+        340.0
       ],
       "pivot_px": [
         53.0,
-        175.0
+        165.0
       ],
       "depth": 0.02,
       "mask_generation": "source_alpha_and_polygon_no_padding",
-      "opaque_pixels": 15484
+      "opaque_pixels": 12310
     },
     {
       "name": "upper_arm_L",
@@ -362,7 +362,7 @@
   ],
   "inpaint": {
     "enabled": true,
-    "masked_source_pixels": 2535,
+    "masked_source_pixels": 1313,
     "scope": "limb-mask AND torso-mask AND source-alpha",
     "output": "torso-inpainted.png"
   }
