@@ -69,12 +69,16 @@ def load_config(actor):
             fail(f"Part {p.get('name')} needs pivot_px [x,y] in its PNG")
     return cfg, w, h
 
+def px_to_blender(px_x, px_y, width, height, scale):
+    """Map source-image top-left pixel coordinates to Blender world XYZ."""
+    return ((px_x - width / 2) * scale, 0.0, (height / 2 - px_y) * scale)
+
 def world_xy(px, py, width, height, scale):
-    return ((px - width/2) * scale, (height/2 - py) * scale)
+    x, _, z = px_to_blender(px, py, width, height, scale)
+    return (x, z)
 
 def world_xyz(px, py, width, height, scale):
-    x, z = world_xy(px, py, width, height, scale)
-    return (x, 0.0, z)
+    return px_to_blender(px, py, width, height, scale)
 
 def make_armature(actor, cfg, width, height, scale):
     data = bpy.data.armatures.new(actor + "_CutoutArmature")
@@ -143,10 +147,10 @@ def make_sprite(actor, part, arm, width, height, scale):
         fail(f"Part {part['name']} crop size {iw}x{ih} does not match manifest bbox {bbox}")
     # Mesh vertices stay in original source-canvas coordinates.
     verts = [
-        ((x0-width/2)*scale, 0.0, (height/2-y0)*scale),
-        ((x1-width/2)*scale, 0.0, (height/2-y0)*scale),
-        ((x1-width/2)*scale, 0.0, (height/2-y1)*scale),
-        ((x0-width/2)*scale, 0.0, (height/2-y1)*scale),
+        px_to_blender(x0, y0, width, height, scale),
+        px_to_blender(x1, y0, width, height, scale),
+        px_to_blender(x1, y1, width, height, scale),
+        px_to_blender(x0, y1, width, height, scale),
     ]
     mesh = bpy.data.meshes.new(actor + "_" + part["name"] + "_Mesh")
     mesh.from_pydata(verts, [], [(0,1,2,3)])
@@ -155,7 +159,8 @@ def make_sprite(actor, part, arm, width, height, scale):
     for poly in mesh.polygons:
         for li in poly.loop_indices:
             vi = mesh.loops[li].vertex_index
-            uv.data[li].uv = [(0,0),(1,0),(1,1),(0,1)][vi]
+            # Blender image UV origin is bottom-left; source PNG origin is top-left.
+            uv.data[li].uv = [(0,1),(1,1),(1,0),(0,0)][vi]
     obj = bpy.data.objects.new(actor + "_" + part["name"], mesh)
     bpy.context.collection.objects.link(obj)
     obj.data.materials.append(sprite_material(obj.name + "_Material", image))
@@ -180,6 +185,14 @@ def build(actor):
     bpy.ops.object.delete(use_global=False)
     scale = 2.0 / height
     arm = make_armature(actor, cfg, width, height, scale)
+    for p in cfg["parts"]:
+        if p["name"] in ("head", "torso"):
+            x0, y0, x1, y1 = p["bbox_px"]
+            corners = [px_to_blender(x0,y0,width,height,scale),
+                       px_to_blender(x1,y0,width,height,scale),
+                       px_to_blender(x1,y1,width,height,scale),
+                       px_to_blender(x0,y1,width,height,scale)]
+            print("CUTOUT_CANVAS_COORDS", p["name"], "bbox_xyxy", p["bbox_px"], "world_corners", corners)
     sprites = [make_sprite(actor, p, arm, width, height, scale) for p in cfg["parts"]]
     # Sprites stay in source-canvas coordinates and deform through Armature Modifiers.
     scene = bpy.context.scene
