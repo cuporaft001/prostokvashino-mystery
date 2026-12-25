@@ -210,6 +210,30 @@
         0.79775,
         0.9901
       ]
+    },
+    {
+      "name": "tail.base",
+      "parent": "pelvis",
+      "head": [
+        0.50562,
+        0.64356
+      ],
+      "tail": [
+        0.30899,
+        0.68069
+      ]
+    },
+    {
+      "name": "tail.tip",
+      "parent": "tail.base",
+      "head": [
+        0.30899,
+        0.68069
+      ],
+      "tail": [
+        0.14045,
+        0.71782
+      ]
     }
   ],
   "parts": [],
@@ -219,5 +243,5 @@
     "show_bone_endpoints": true
   },
   "landmark_status": "draft_visual_estimates",
-  "landmark_note": "Approximate landmarks estimated from the coordinate-grid preview; inspect marker overlay and correct before cutout generation. These are not approved final pivots."
+  "landmark_note": "Approximate landmarks estimated from the coordinate-grid preview; inspect marker overlay and correct before cutout generation. These are not approved final pivots. Tail bones are also approximate and require visual review."
 }
