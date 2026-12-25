@@ -91,7 +91,28 @@ def draw_preview(actor, cfg, out_dir):
             x0,y0,x1,y1=region
             if not (0 <= x0 < x1 <= width and 0 <= y0 < y1 <= height):
                 raise ValueError(f"{actor}/{part.get('name')}: invalid alpha_region_px {region}")
-            draw.rectangle((x0,y0,x1,y1),outline=(255,120,0,230),width=2)
+            import cv2
+            import numpy as np
+            alpha=np.array(base.getchannel("A"))
+            roi=(alpha[y0:y1,x0:x1] > 0).astype("uint8") * 255
+            contours,_=cv2.findContours(roi,cv2.RETR_EXTERNAL,cv2.CHAIN_APPROX_SIMPLE)
+            if not contours:
+                raise ValueError(f"{actor}/{part.get('name')}: alpha ROI contains no opaque pixels")
+            mask=np.zeros_like(roi)
+            cv2.drawContours(mask,contours,-1,255,thickness=cv2.FILLED)
+            pad=int(part.get("padding_px",cfg.get("mask_padding_px",5)))
+            if pad:
+                kernel=cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(pad*2+1,pad*2+1))
+                mask=cv2.dilate(mask,kernel,iterations=1)
+            padded,_=cv2.findContours(mask,cv2.RETR_EXTERNAL,cv2.CHAIN_APPROX_SIMPLE)
+            draw.rectangle((x0,y0,x1,y1),outline=(255,120,0,95),width=1)
+            for contour in padded:
+                contour=contour.copy()
+                contour[:,:,0]+=x0
+                contour[:,:,1]+=y0
+                pts=[(int(q[0][0]),int(q[0][1])) for q in contour]
+                if len(pts)>1:
+                    draw.line(pts+[pts[0]],fill=(255,70,0,245),width=2)
     label=(f"LANDMARKS PENDING: {len(pending)} endpoints" if pending else "DRAFT LANDMARKS - REVIEW")
     box=draw.textbbox((0,0),label,font=font,stroke_width=1)
     label_w,label_h=box[2]-box[0],box[3]-box[1]
