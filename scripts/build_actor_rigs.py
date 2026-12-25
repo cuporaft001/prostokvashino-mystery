@@ -634,7 +634,7 @@ def install_face_control_drivers(arm, face_parts, face_cfg):
             "(emotion_preset < 0 and eye_index == 2)) else 0.001)"
         )
         # Add the manual eye index as a second driver variable.
-        drv = lid.animation_data.drivers[-1]
+        drv = lid.animation_data.drivers[-1].driver
         var = drv.variables.new()
         var.name = "eye_index"
         var.type = "SINGLE_PROP"
@@ -649,7 +649,7 @@ def install_face_control_drivers(arm, face_parts, face_cfg):
             "0.23*(emotion_preset == 2 or (emotion_preset < 0 and brow_index == 2)) - "
             "0.18*(emotion_preset == 3 or (emotion_preset < 0 and brow_index == 3)))"
         )
-        drv = brow.animation_data.drivers[-1]
+        drv = brow.animation_data.drivers[-1].driver
         var = drv.variables.new()
         var.name = "brow_index"
         var.type = "SINGLE_PROP"
@@ -664,7 +664,7 @@ def install_face_control_drivers(arm, face_parts, face_cfg):
         "(1.15 if emotion_preset == 2 else (0.16 if emotion_preset == 3 else "
         "(0.32 + 0.73*(mouth_index == 1) + 0.46*(mouth_index == 2) - 0.16*(mouth_index == 3)))))"
     )
-    drv = mouth.animation_data.drivers[-1]
+    drv = mouth.animation_data.drivers[-1].driver
     var = drv.variables.new()
     var.name = "mouth_index"
     var.type = "SINGLE_PROP"
@@ -681,7 +681,7 @@ def install_face_control_drivers(arm, face_parts, face_cfg):
             "(0.001 if emotion_preset == 3 or emotion_preset == 0 else "
             "(0.42 if mouth_index == 1 else 0.001))))"
         )
-        drv = obj.animation_data.drivers[-1]
+        drv = obj.animation_data.drivers[-1].driver
         var = drv.variables.new()
         var.name = "mouth_index"
         var.type = "SINGLE_PROP"
