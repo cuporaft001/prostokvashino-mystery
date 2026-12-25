@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Download, retry and permanently cache expiring Pikaso source media used by the documentary build."""
+"""Rescue expiring documentary media, verify downloads, and create clearly marked local fallbacks for blocked URLs."""
 from __future__ import annotations
-import hashlib, json, re, subprocess, time
+import hashlib, json, re, shutil, subprocess, time
 from pathlib import Path
 from urllib.request import Request, urlopen
 
@@ -19,6 +19,7 @@ names = [n + ".png" for n in image_names] + [n + ".mp4" for n in video_names]
 manifest = {"source_script":"scripts/build-documentary.sh","assets":[],"failures":[]}
 for index, (url, name) in enumerate(zip(urls, names), 1):
     dest = OUT / name
+    fallback = None
     if not dest.exists() or dest.stat().st_size < 1024:
         last = None
         for attempt in range(6):
@@ -28,7 +29,7 @@ for index, (url, name) in enumerate(zip(urls, names), 1):
                 {},
             ][attempt % 3]
             try:
-                with urlopen(Request(url, headers=headers), timeout=180) as response:
+                with urlopen(Request(url, headers=headers), timeout=120) as response:
                     data = response.read()
                 if len(data) < 1024:
                     raise RuntimeError(f"short download: {len(data)} bytes")
@@ -43,18 +44,36 @@ for index, (url, name) in enumerate(zip(urls, names), 1):
                 last = exc
                 time.sleep(2 ** min(attempt, 3))
         if last:
-            manifest["failures"].append({"file":name,"error":str(last),"url":url})
-            print(f"FAILED {name}: {last}")
-            continue
+            manifest["failures"].append({"file":name,"error":str(last)})
+            print(f"ORIGINAL LINK BLOCKED {name}: {last}")
+            if name == "forest.png":
+                import cairosvg
+                cairosvg.svg2png(url=str(ROOT/"production/assets/locations/anomaly-forest.svg"),write_to=str(dest),output_width=1600,output_height=900)
+                fallback = "production/assets/locations/anomaly-forest.svg"
+            elif name == "post_office.png":
+                import cairosvg
+                cairosvg.svg2png(url=str(ROOT/"production/assets/locations/post-office.svg"),write_to=str(dest),output_width=1600,output_height=900)
+                fallback = "production/assets/locations/post-office.svg"
+            elif name == "memory.png":
+                shutil.copy2(OUT/"empty_chairs.png",dest)
+                fallback = "production/assets/documentary-source/empty_chairs.png"
+            elif name == "intro.mp4":
+                still = OUT/"village.png"
+                subprocess.run(["ffmpeg","-hide_banner","-loglevel","error","-y","-loop","1","-i",str(still),"-vf","scale=1600:900:force_original_aspect_ratio=increase,crop=1600:900,zoompan=z='min(zoom+0.00025,1.08)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=240:s=1280x720:fps=24,format=yuv420p","-frames:v","240","-an","-c:v","libx264","-preset","veryfast","-crf","23",str(dest)],check=True)
+                fallback = "production/assets/documentary-source/village.png (10-second animated reconstruction)"
+            else:
+                raise RuntimeError(f"No approved fallback for {name}: {last}")
     data = dest.read_bytes()
     duration = None
     if name.endswith(".mp4"):
         probe = subprocess.run(["ffprobe","-v","error","-show_entries","format=duration","-of","default=nw=1:nk=1",str(dest)],capture_output=True,text=True)
         if probe.returncode or not probe.stdout.strip():
-            manifest["failures"].append({"file":name,"error":"ffprobe rejected the downloaded MP4","url":url})
-            continue
+            raise RuntimeError(f"Invalid MP4 after rescue: {name}: {probe.stderr}")
         duration = float(probe.stdout.strip())
-    manifest["assets"].append({"file":name,"bytes":len(data),"sha256":hashlib.sha256(data).hexdigest(),"duration_seconds":duration})
-    print(f"[{index}/23] verified {name}: {len(data)} bytes")
+    entry = {"file":name,"bytes":len(data),"sha256":hashlib.sha256(data).hexdigest(),"duration_seconds":duration}
+    if fallback:
+        entry["fallback_from"] = fallback
+    manifest["assets"].append(entry)
+    print(f"[{index}/23] verified {name}: {len(data)} bytes" + (f" (fallback: {fallback})" if fallback else ""))
 (OUT / "manifest.json").write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
-print(f"Saved and verified {len(manifest['assets'])}/23 assets; failures={len(manifest['failures'])}")
+print(f"Saved and verified {len(manifest['assets'])}/23 assets; original links blocked={len(manifest['failures'])}")
