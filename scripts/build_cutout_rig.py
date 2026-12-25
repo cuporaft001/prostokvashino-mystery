@@ -183,6 +183,31 @@ def make_sprite(actor, part, arm, width, height, scale):
     obj["binding"] = "armature_modifier_vertex_group"
     return obj
 
+def initialize_face_controls(actor, arm):
+    """Expose one consistent facial-control API on every character head bone."""
+    head = arm.pose.bones.get("head")
+    if head is None:
+        fail(f"{actor}: facial controls require a head bone")
+    # Manual indices are used when emotion_preset is -1.
+    controls = {
+        "eye_index": (0, 0, 2),
+        "brow_index": (0, 0, 3),
+        "mouth_index": (0, 0, 3),
+        "emotion_preset": (0, -1, 3),
+    }
+    for name, (default, minimum, maximum) in controls.items():
+        head[name] = default
+        try:
+            head.id_properties_ui(name).update(
+                default=default, min=minimum, max=maximum,
+                description=f"{actor} facial control: {name}"
+            )
+        except (AttributeError, TypeError):
+            pass
+    head["face_preset_map"] = "0=neutral, 1=joy, 2=surprise, 3=sad; -1=manual indices"
+    return head
+
+
 def add_face_variant_layers(actor, cfg, arm, width, height, scale):
     face_dir = RIG_ROOT / actor / "parts" / "face_variants"
     if not face_dir.is_dir():
@@ -190,9 +215,7 @@ def add_face_variant_layers(actor, cfg, arm, width, height, scale):
     head = arm.pose.bones.get("head")
     if head is None:
         fail(f"{actor}: face variants require a head bone")
-    head["eye_index"] = 0
-    head["mouth_index"] = 0
-    head["emotion_preset"] = 0
+    initialize_face_controls(actor, arm)
     manifest = json.loads((RIG_ROOT / actor / "parts" / "manifest.json").read_text(encoding="utf-8"))
     meta = next((p for p in manifest.get("parts", []) if p["name"] == "head"), None)
     if not meta:
@@ -252,6 +275,7 @@ def build(actor):
                        px_to_blender(x0,y1,width,height,scale)]
             print("CUTOUT_CANVAS_COORDS", p["name"], "bbox_xyxy", p["bbox_px"], "world_corners", corners)
     sprites = [make_sprite(actor, p, arm, width, height, scale) for p in cfg["parts"]]
+    initialize_face_controls(actor, arm)
     face_layers = add_face_variant_layers(actor, cfg, arm, width, height, scale)
     # Sprites stay in source-canvas coordinates and deform through Armature Modifiers.
     scene = bpy.context.scene
