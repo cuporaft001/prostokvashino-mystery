@@ -1,0 +1,94 @@
+{
+  "actor": "sharik",
+  "rig_type": "2D cut-out sprites with bone parenting",
+  "source_config": "production/assets/characters/rigging/sharik/rig.json",
+  "canvas_px": [
+    418,
+    425
+  ],
+  "bone_count": 19,
+  "parts": [
+    {
+      "name": "head",
+      "bone": "head",
+      "file": "head.png"
+    },
+    {
+      "name": "torso",
+      "bone": "spine",
+      "file": "torso.png"
+    },
+    {
+      "name": "upper_arm_L",
+      "bone": "upper_arm.L",
+      "file": "upper_arm_L.png"
+    },
+    {
+      "name": "forearm_L",
+      "bone": "forearm.L",
+      "file": "forearm_L.png"
+    },
+    {
+      "name": "hand_L",
+      "bone": "hand.L",
+      "file": "hand_L.png"
+    },
+    {
+      "name": "upper_arm_R",
+      "bone": "upper_arm.R",
+      "file": "upper_arm_R.png"
+    },
+    {
+      "name": "forearm_R",
+      "bone": "forearm.R",
+      "file": "forearm_R.png"
+    },
+    {
+      "name": "hand_R",
+      "bone": "hand.R",
+      "file": "hand_R.png"
+    },
+    {
+      "name": "thigh_L",
+      "bone": "thigh.L",
+      "file": "thigh_L.png"
+    },
+    {
+      "name": "shin_L",
+      "bone": "shin.L",
+      "file": "shin_L.png"
+    },
+    {
+      "name": "foot_L",
+      "bone": "foot.L",
+      "file": "foot_L.png"
+    },
+    {
+      "name": "thigh_R",
+      "bone": "thigh.R",
+      "file": "thigh_R.png"
+    },
+    {
+      "name": "shin_R",
+      "bone": "shin.R",
+      "file": "shin_R.png"
+    },
+    {
+      "name": "foot_R",
+      "bone": "foot.R",
+      "file": "foot_R.png"
+    },
+    {
+      "name": "tail_base",
+      "bone": "tail.base",
+      "file": "tail_base.png"
+    },
+    {
+      "name": "tail_tip",
+      "bone": "tail.tip",
+      "file": "tail_tip.png"
+    }
+  ],
+  "blend_file": "production/actor-rigs/sharik/sharik_cutout_rig.blend",
+  "status": "built; requires visual motion review"
+}
