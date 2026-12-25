@@ -74,6 +74,9 @@ jobs:
       - name: Generate coordinate and cutout diagnostic previews
         run: |
           python -m py_compile scripts/generate_preview_grid.py
+          # Produce source-coordinate maps for the first batch without inventing seam masks.
+          python scripts/generate_preview_grid.py --actors matroskin fyodor fyodor_modern
+          # Keep the Sharik pilot cutout diagnostics separate.
           python scripts/generate_preview_grid.py --actors sharik --cutouts --contact-sheet
       - name: Generate Sharik 2D face variants
         run: |
