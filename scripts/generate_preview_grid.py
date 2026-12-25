@@ -256,6 +256,55 @@ def make_contact_sheet(actor, cfg, out_dir):
     print(f"CONTACT_SHEET {actor}: {len(parts)} layers; {target.relative_to(ROOT)}")
 
 
+def make_joint_detail_sheet(actor, cfg, out_dir):
+    """Show every authored pivot in a magnified 10 px coordinate grid for manual seam tracing."""
+    source=ROOT/cfg["source_image"]
+    with Image.open(source) as opened:
+        base=opened.convert("RGBA")
+    width,height=base.size
+    parts=cfg.get("parts",[])
+    if not parts:
+        return
+    cell_w,cell_h=320,300
+    sheet=Image.new("RGB",(4*cell_w,4*cell_h),(235,235,235))
+    draw=ImageDraw.Draw(sheet)
+    font=load_font(15)
+    half=45
+    for index,part in enumerate(parts[:16]):
+        pivot=part.get("pivot_px")
+        if not isinstance(pivot,list) or len(pivot)!=2:
+            raise ValueError(f"{actor}/{part.get('name')}: pivot_px required for joint detail sheet")
+        cx,cy=map(int,map(round,pivot))
+        left=max(0,min(width-2*half,cx-half))
+        top=max(0,min(height-2*half,cy-half))
+        crop=base.crop((left,top,left+2*half,top+2*half)).convert("RGBA")
+        zoom=crop.resize((270,270),Image.Resampling.NEAREST)
+        overlay=Image.new("RGBA",zoom.size,(0,0,0,0))
+        od=ImageDraw.Draw(overlay)
+        # 10 source px = 30 display px at 3x nearest-neighbour zoom.
+        for q in range(0,271,30):
+            od.line((q,0,q,270),fill=(0,190,255,170),width=1)
+            od.line((0,q,270,q),fill=(0,190,255,170),width=1)
+        ox=(cx-left)*3
+        oy=(cy-top)*3
+        od.line((ox-12,oy,ox+12,oy),fill=(255,0,170,255),width=2)
+        od.line((ox,oy-12,ox,oy+12),fill=(255,0,170,255),width=2)
+        od.ellipse((ox-5,oy-5,ox+5,oy+5),fill=(255,0,170,255),outline=(255,255,255,255))
+        poly=part.get("mask_polygon")
+        if poly:
+            pts=[((int(round(x))-left)*3,(int(round(y))-top)*3) for x,y in validate_polygon(poly,f"{actor}/{part.get('name')}",width,height)]
+            od.line(pts+[pts[0]],fill=(255,190,0,255),width=3)
+        zoom=Image.alpha_composite(zoom,overlay).convert("RGB")
+        x0=(index%4)*cell_w
+        y0=(index//4)*cell_h
+        sheet.paste(zoom,(x0+25,y0+8))
+        draw.text((x0+10,y0+282),f'{part["name"]} pivot=({cx},{cy})  depth={float(part.get("depth",0)):+.3f}',fill=(10,10,10),font=font)
+        draw.text((x0+10,y0+264),f'window x={left}..{left+90}, y={top}..{top+90}; grid=10 px',fill=(30,30,30),font=load_font(11))
+    out_dir.mkdir(parents=True,exist_ok=True)
+    target=out_dir/f"{actor}-joint-detail-grid.jpg"
+    sheet.save(target,quality=94,optimize=True)
+    print(f"JOINT_GRID {actor}: {min(16,len(parts))} pivot windows; {target.relative_to(ROOT)}")
+
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument("--cutouts",action="store_true",help="also generate layers; requires authored masks and pivots")
@@ -268,6 +317,7 @@ def main():
         cfg=json.loads(cfg_path.read_text(encoding="utf-8"))
         if not cfg.get("source_image"): raise ValueError(f"{actor}: source_image is required")
         draw_preview(actor,cfg,RIG_ROOT/"previews")
+        make_joint_detail_sheet(actor,cfg,RIG_ROOT/"previews")
         if args.cutouts:
             generate_cutouts(actor,cfg)
             cfg=json.loads(cfg_path.read_text(encoding="utf-8"))
