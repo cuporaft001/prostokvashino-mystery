@@ -89,6 +89,25 @@
       "file": "tail_tip.png"
     }
   ],
+  "face_variant_layers": [
+    "sharik_face_eyes_blink",
+    "sharik_face_eyes_laugh",
+    "sharik_face_eyes_open",
+    "sharik_face_mouth_closed",
+    "sharik_face_mouth_open_a",
+    "sharik_face_mouth_open_o",
+    "sharik_face_mouth_smile"
+  ],
+  "face_controls": {
+    "eye_index": 0,
+    "mouth_index": 0,
+    "emotion_preset": 0
+  },
+  "test_background_rgb": [
+    0.5,
+    0.5,
+    0.5
+  ],
   "blend_file": "production/actor-rigs/sharik/sharik_cutout_rig.blend",
   "status": "built; neutral canvas placement preserved; requires visual motion review"
 }
