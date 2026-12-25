@@ -26,9 +26,6 @@ CHAR_MAP={
  "Печкин":("soviet/pechkin.png","modern/pechkin.png"),
  "Курочкин":("vasya-kurolesov/kurochkin.png",None),
 }
-DM_URL="https://photoshop-api.adobe.io/v2/short-url/urn:aaid:ps:US:127ee152-d943-45c6-bcf6-a4233e3dbfa5"
-SN_URL="https://photoshop-api.adobe.io/v2/short-url/urn:aaid:ps:US:ed1716f9-037a-4d9c-bba4-e9f8ab3f8d0d"
-
 def run(args):
     subprocess.run(args,check=True)
 
