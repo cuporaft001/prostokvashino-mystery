@@ -64,7 +64,7 @@ def draw_preview(actor, cfg, out_dir):
                 not all(isinstance(v,(int,float)) and 0<=v<=1 for v in point)):
                 raise ValueError(f"{actor}: invalid normalized {endpoint} for {bone.get('name')}")
             x=point[0]*width
-            y=(1-point[1])*height
+            y=point[1]*height
             radius=5
             draw.ellipse((x-radius,y-radius,x+radius,y+radius),fill=(255,30,170,235),outline=(255,255,255,255),width=2)
             draw.text((x+7,y-8),f'{bone["name"]}.{endpoint}',fill=(255,255,255,255),stroke_width=2,stroke_fill=(0,0,0,230),font=font)
@@ -77,8 +77,10 @@ def draw_preview(actor, cfg, out_dir):
                 draw.ellipse((x-3,y-3,x+3,y+3),fill=(255,190,0,255))
     if pending:
         label=f"LANDMARKS PENDING: {len(pending)} endpoints"
-        draw.rectangle((0,height-30,width,height),fill=(110,0,0,210))
-        draw.text((8,height-25),label,fill=(255,255,255,255),font=font)
+        box=draw.textbbox((0,0),label,font=font,stroke_width=1)
+        label_w,label_h=box[2]-box[0],box[3]-box[1]
+        draw.rectangle((4,4,label_w+16,label_h+14),fill=(110,0,0,220))
+        draw.text((8,8),label,fill=(255,255,255,255),font=font,stroke_width=1,stroke_fill=(0,0,0,255))
     result=Image.alpha_composite(base,overlay).convert("RGB")
     out_dir.mkdir(parents=True,exist_ok=True)
     target=out_dir/f"{actor}-coordinate-grid.jpg"
