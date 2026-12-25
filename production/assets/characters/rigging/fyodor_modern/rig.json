@@ -1,8 +1,8 @@
 {
   "actor": "fyodor_modern",
   "canvas_px": {
-    "width": 0,
-    "height": 0
+    "width": 154,
+    "height": 299
   },
   "coordinate_system": "Bone head/tail: normalized [0..1], origin bottom-left. Sprite pivots: pixels, origin top-left.",
   "status": "template_only_not_a_rig",
@@ -115,5 +115,6 @@
   "preview": {
     "grid_step_px": 50,
     "show_bone_endpoints": true
-  }
+  },
+  "landmark_status": "not_measured"
 }
