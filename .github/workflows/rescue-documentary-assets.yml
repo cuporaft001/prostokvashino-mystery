@@ -27,6 +27,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add production/assets/documentary-source
           git commit -m "Cache verified documentary source media before Pikaso links expire" || echo "Assets already cached"
+          git pull --rebase origin main
           git push
       - name: Upload independent rescue archive
         uses: actions/upload-artifact@v4
