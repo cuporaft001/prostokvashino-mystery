@@ -65,7 +65,7 @@ def location_for(text):
     return "village-summer.svg"
 
 def character_paths(text):
-    t=text.lower(); modern=("соврем" in t or "нов" in t)
+    t=text.lower(); modern=any(marker in t for marker in ("современная версия", "современный дизайн", "новая версия персонажей", "версия 2018", "перезапуск персонажей"))
     found=[]
     for name,pair in CHAR_MAP.items():
         if name.lower() in t:
