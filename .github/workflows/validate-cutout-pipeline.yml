@@ -25,7 +25,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Compile cut-out builder
         run: python3 -m py_compile scripts/build_cutout_rig.py
-      - name: Validate schema and all eight actor templates
+      - name: Validate schema and all nine actor templates
         run: |
           python3 - <<'PY'
           import json, math
@@ -35,7 +35,8 @@ jobs:
           schema = json.loads((root / "cutout-config.schema.json").read_text())
           assert schema["title"] == "2D cut-out character rig configuration"
           actors = ("fyodor", "matroskin", "sharik", "pechkin",
-                    "fyodor_modern", "matroskin_modern", "sharik_modern", "pechkin_modern")
+                    "fyodor_modern", "matroskin_modern", "sharik_modern", "pechkin_modern",
+                    "kurochkin")
           for actor in actors:
               path = root / actor / "rig.json"
               cfg = json.loads(path.read_text())
@@ -66,7 +67,7 @@ jobs:
               else:
                   assert cfg["parts"] == [], "Non-pilot actors remain untouched"
               print("PASS TEMPLATE", actor, "bones", len(names), "parts", len(cfg["parts"]))
-          print("PASS: schema parses, builder compiles, all eight templates are explicitly incomplete.")
+          print("PASS: schema parses, builder compiles, all non-pilot templates are explicitly incomplete.")
           PY
 
       - name: Install validation and preview dependencies
@@ -74,8 +75,8 @@ jobs:
       - name: Generate coordinate and cutout diagnostic previews
         run: |
           python -m py_compile scripts/generate_preview_grid.py
-          # Produce source-coordinate maps for the first batch without inventing seam masks.
-          python scripts/generate_preview_grid.py --actors matroskin fyodor fyodor_modern
+          # Produce source-coordinate maps for every unsegmented character; no seam masks are invented.
+          python scripts/generate_preview_grid.py --actors matroskin fyodor fyodor_modern pechkin pechkin_modern matroskin_modern sharik_modern kurochkin
           # Keep the Sharik pilot cutout diagnostics separate.
           python scripts/generate_preview_grid.py --actors sharik --cutouts --contact-sheet
       - name: Generate Sharik 2D face variants
