@@ -34,8 +34,15 @@ jobs:
         env:
           ORIGINALS_DOWNLOAD_URL: ${{ secrets.ORIGINALS_DOWNLOAD_URL }}
         run: |
-          test -n "$ORIGINALS_DOWNLOAD_URL" || { echo "Missing ORIGINALS_DOWNLOAD_URL repository secret"; exit 1; }
-          python3 scripts/prepare_characters.py
+          if [ -n "$ORIGINALS_DOWNLOAD_URL" ]; then
+            python3 scripts/prepare_characters.py
+          else
+            echo "Using original cutouts already committed to the project."
+            test -s production/assets/characters/prepared/soviet/fyodor.png
+            test -s production/assets/characters/prepared/soviet/matroskin.png
+            test -s production/assets/characters/prepared/soviet/sharik.png
+            test -s production/assets/characters/prepared/soviet/pechkin.png
+          fi
       - name: Retrieve approved Ded Moroz and Snegurochka cutouts
         run: |
           mkdir -p production/assets/characters/prepared/special
