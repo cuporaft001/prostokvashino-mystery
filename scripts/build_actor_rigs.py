@@ -645,11 +645,9 @@ def install_face_control_drivers(arm, face_parts, face_cfg):
     for i, brow in enumerate(face_parts["brows"]):
         _single_prop_driver(
             brow, "rotation_euler", 1, arm, "emotion_preset",
-            "(0.10 if emotion_preset == 1 else (0.23 if emotion_preset == 2 else "
-            "(-0.18 if emotion_preset == 3 else "
-            "(0.10 if emotion_preset < 0 and brow_index == 1 else "
-            "(0.23 if emotion_preset < 0 and brow_index == 2 else "
-            "(-0.18 if emotion_preset < 0 and brow_index == 3 else 0.0)))))"
+            "(0.10*(emotion_preset == 1 or (emotion_preset < 0 and brow_index == 1)) + "
+            "0.23*(emotion_preset == 2 or (emotion_preset < 0 and brow_index == 2)) - "
+            "0.18*(emotion_preset == 3 or (emotion_preset < 0 and brow_index == 3)))"
         )
         drv = brow.animation_data.drivers[-1]
         var = drv.variables.new()
@@ -664,8 +662,7 @@ def install_face_control_drivers(arm, face_parts, face_cfg):
         mouth, "scale", 2, arm, "emotion_preset",
         "(0.32 if emotion_preset == 0 else (0.78 if emotion_preset == 1 else "
         "(1.15 if emotion_preset == 2 else (0.16 if emotion_preset == 3 else "
-        "(0.32 if mouth_index == 0 else (1.05 if mouth_index == 1 else "
-        "(0.78 if mouth_index == 2 else 0.16))))))"
+        "(0.32 + 0.73*(mouth_index == 1) + 0.46*(mouth_index == 2) - 0.16*(mouth_index == 3)))))"
     )
     drv = mouth.animation_data.drivers[-1]
     var = drv.variables.new()
