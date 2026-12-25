@@ -110,5 +110,10 @@
       "tail": null
     }
   ],
-  "parts": []
+  "parts": [],
+  "source_image": "production/assets/characters/prepared/soviet/matroskin.png",
+  "preview": {
+    "grid_step_px": 50,
+    "show_bone_endpoints": true
+  }
 }
