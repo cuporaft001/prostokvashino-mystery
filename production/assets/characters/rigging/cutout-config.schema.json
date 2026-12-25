@@ -70,7 +70,7 @@
           "file",
           "bone",
           "pivot_px",
-          "canvas_pivot_px"
+          "mask_polygon"
         ],
         "properties": {
           "name": {
