@@ -10,7 +10,7 @@ BUILD = ROOT / "scripts" / "build-documentary.sh"
 OUT = ROOT / "production" / "assets" / "documentary-source"
 OUT.mkdir(parents=True, exist_ok=True)
 source = BUILD.read_text(encoding="utf-8")
-urls = re.findall(r'"(https://pikaso\\.cdnpk\\.net/private/production/[^"]+)"', source)
+urls = re.findall(r'"(https://pikaso\.cdnpk\.net/private/production/[^"]+)"', source)
 image_names = ["village","empty_room","staff","forest","post_office","empty_chairs","multiverse","snow_maiden","traveler","energy","blizzard","memory","footprints","mailbox","animal_friends","boy_from_behind","frozen_energy","bicycle","aurora","empty_bowls"]
 video_names = ["ai-anomaly","ai-fracture","intro"]
 if len(urls) != 23:
@@ -28,7 +28,7 @@ for index, (url, name) in enumerate(zip(urls, names), 1):
                     data = response.read()
                 if len(data) < 1024:
                     raise RuntimeError(f"short download: {len(data)} bytes")
-                if name.endswith(".png") and not data.startswith(b"\\x89PNG\\r\\n\\x1a\\n"):
+                if name.endswith(".png") and not data.startswith(b"\x89PNG\r\n\x1a\n"):
                     raise RuntimeError("download is not a PNG")
                 if name.endswith(".mp4") and b"ftyp" not in data[:64]:
                     raise RuntimeError("download is not an MP4")
@@ -41,15 +41,13 @@ for index, (url, name) in enumerate(zip(urls, names), 1):
         if last:
             raise RuntimeError(f"Failed to rescue {name}: {last}")
     data = dest.read_bytes()
+    duration = None
     if name.endswith(".mp4"):
         probe = subprocess.run(["ffprobe","-v","error","-show_entries","format=duration","-of","default=nw=1:nk=1",str(dest)],capture_output=True,text=True)
         if probe.returncode or not probe.stdout.strip():
             raise RuntimeError(f"Invalid MP4 after download: {name}: {probe.stderr}")
         duration = float(probe.stdout.strip())
-    else:
-        duration = None
-    item = {"file":name,"bytes":len(data),"sha256":hashlib.sha256(data).hexdigest(),"duration_seconds":duration}
-    manifest["assets"].append(item)
+    manifest["assets"].append({"file":name,"bytes":len(data),"sha256":hashlib.sha256(data).hexdigest(),"duration_seconds":duration})
     print(f"[{index}/23] verified {name}: {len(data)} bytes")
-(OUT / "manifest.json").write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+"\\n",encoding="utf-8")
+(OUT / "manifest.json").write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
 print(f"Saved and verified {len(manifest['assets'])} assets in {OUT}")
