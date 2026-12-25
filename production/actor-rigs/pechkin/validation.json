@@ -1,0 +1,49 @@
+{
+  "actor": "pechkin",
+  "display_name": "Печкин",
+  "source": "production/assets/characters/prepared/soviet/pechkin.png",
+  "source_dimensions": [
+    623,
+    492
+  ],
+  "mesh_vertices": 2881,
+  "mesh_faces": 2772,
+  "body_bones": [
+    "root",
+    "pelvis",
+    "spine",
+    "neck",
+    "head",
+    "upper_arm.L",
+    "forearm.L",
+    "hand.L",
+    "upper_arm.R",
+    "forearm.R",
+    "hand.R",
+    "thigh.L",
+    "shin.L",
+    "thigh.R",
+    "shin.R"
+  ],
+  "face_controls": [
+    "face_eye.L",
+    "face_eye.R",
+    "face_brow.L",
+    "face_brow.R",
+    "face_jaw",
+    "face_gaze"
+  ],
+  "face_parts": 16,
+  "animation": {
+    "fps": 24,
+    "frames": 96,
+    "seconds": 4.0,
+    "beats": [
+      "idle_blink",
+      "curious_gaze",
+      "surprise_reaction",
+      "warm_recovery"
+    ]
+  },
+  "validation": "source artwork retained; skeletal body mesh and face overlay controls generated; visual review required"
+}
