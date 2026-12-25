@@ -77,7 +77,7 @@ jobs:
       - name: Install Blender for Sharik pilot render
         run: |
           sudo apt-get update
-          sudo apt-get install -y blender
+          sudo apt-get install -y blender libegl1 libgl1
       - name: Build Sharik cutout rig and render two diagnostic poses
         run: |
           blender --background --factory-startup --python-exit-code 1 --python scripts/build_cutout_rig.py -- sharik
