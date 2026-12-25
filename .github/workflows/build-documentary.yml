@@ -25,23 +25,37 @@ jobs:
       - name: Install FFmpeg and unzip
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg unzip
+          sudo apt-get install -y ffmpeg unzip python3-pil
       - name: Validate build script
         run: bash -n scripts/build-documentary.sh
-      - name: Verify rescued source assets
+      - name: Verify rescued source assets and checksums
         run: |
           python3 - <<'PY'
-          import json
+          import hashlib, json, subprocess
           from pathlib import Path
-          p=Path("production/assets/documentary-source/manifest.json")
-          if p.exists():
-              m=json.loads(p.read_text())
-              if len(m.get("assets",[])) != 23: raise SystemExit("Expected 23 verified source assets, including explicitly marked local fallbacks")
-          for n in ["village","empty_room","staff","forest","post_office","empty_chairs","multiverse","snow_maiden","traveler","energy","blizzard","memory","footprints","mailbox","animal_friends","boy_from_behind","frozen_energy","bicycle","aurora","empty_bowls"]:
-              assert (Path("production/assets/documentary-source")/(n+".png")).is_file(), n
-          for n in ["ai-anomaly","ai-fracture","intro"]:
-              assert (Path("production/assets/documentary-source")/(n+".mp4")).is_file(), n
-          print("All 23 source media files are present.")
+          from PIL import Image
+          root=Path("production/assets/documentary-source")
+          manifest=json.loads((root/"manifest.json").read_text())
+          assets=manifest.get("assets",[])
+          assert len(assets)==23, f"Expected 23 assets, got {len(assets)}"
+          assert len(manifest.get("failures",[]))==4, "Expected four explicitly documented expired source links"
+          fallback={x["file"]:x["fallback_from"] for x in assets if x.get("fallback_from")}
+          assert set(fallback)=={"forest.png","post_office.png","memory.png","intro.mp4"}, fallback
+          for item in assets:
+              p=root/item["file"]
+              assert p.is_file() and p.stat().st_size==item["bytes"], item["file"]
+              digest=hashlib.sha256(p.read_bytes()).hexdigest()
+              assert digest==item["sha256"], f"Checksum mismatch: {item['file']}"
+              if p.suffix==".png":
+                  with Image.open(p) as im:
+                      im.verify()
+                  with Image.open(p) as im:
+                      assert im.width>=1280 and im.height>=720, (p.name,im.size)
+              else:
+                  probe=json.loads(subprocess.check_output(["ffprobe","-v","error","-show_entries","format=duration","-of","json",str(p)]))
+                  duration=float(probe["format"]["duration"])
+                  assert 4.0<=duration<=60.0, (p.name,duration)
+          print("PASS: 23 files decoded/probed, SHA-256 verified; 4 fallbacks disclosed.")
           PY
       - name: Build full documentary MP4
         run: bash scripts/build-documentary.sh
