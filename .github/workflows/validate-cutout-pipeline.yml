@@ -5,12 +5,13 @@ on:
     branches: [feature/rig-pipeline]
     paths:
       - "scripts/build_cutout_rig.py"
+      - "scripts/generate_preview_grid.py"
       - "production/assets/characters/rigging/**"
       - ".github/workflows/validate-cutout-pipeline.yml"
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   validate-cutout-configs:
@@ -44,3 +45,21 @@ jobs:
               print("PASS TEMPLATE", actor, "bones", len(names), "parts", len(cfg["parts"]))
           print("PASS: schema parses, builder compiles, all eight templates are explicitly incomplete.")
           PY
+
+      - name: Install preview dependency
+        run: python -m pip install --disable-pip-version-check Pillow
+      - name: Generate coordinate-grid previews
+        run: |
+          python -m py_compile scripts/generate_preview_grid.py
+          python scripts/generate_preview_grid.py
+      - name: Commit coordinate previews
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add production/assets/characters/rigging/previews/
+          if git diff --cached --quiet; then
+            echo "No preview changes."
+          else
+            git commit -m "Generate coordinate-grid previews for eight characters"
+            git push origin HEAD:feature/rig-pipeline
+          fi
