@@ -12,7 +12,8 @@ from PIL import Image, ImageDraw, ImageFont
 ROOT = Path(__file__).resolve().parents[1]
 RIG_ROOT = ROOT / "production/assets/characters/rigging"
 ACTORS = ("fyodor", "matroskin", "sharik", "pechkin",
-          "fyodor_modern", "matroskin_modern", "sharik_modern", "pechkin_modern")
+          "fyodor_modern", "matroskin_modern", "sharik_modern", "pechkin_modern",
+          "kurochkin")
 
 def load_font(size=12):
     for candidate in ("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
