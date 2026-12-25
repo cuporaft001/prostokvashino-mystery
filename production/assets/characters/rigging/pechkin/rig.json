@@ -108,6 +108,54 @@
       "parent": "shin.R",
       "head": null,
       "tail": null
+    },
+    {
+      "name": "bicycle.root",
+      "parent": null,
+      "head": null,
+      "tail": null
+    },
+    {
+      "name": "bicycle.frame",
+      "parent": "bicycle.root",
+      "head": null,
+      "tail": null
+    },
+    {
+      "name": "bicycle.front_wheel",
+      "parent": "bicycle.root",
+      "head": null,
+      "tail": null
+    },
+    {
+      "name": "bicycle.rear_wheel",
+      "parent": "bicycle.root",
+      "head": null,
+      "tail": null
+    },
+    {
+      "name": "bicycle.crank",
+      "parent": "bicycle.frame",
+      "head": null,
+      "tail": null
+    },
+    {
+      "name": "bicycle.handlebar",
+      "parent": "bicycle.frame",
+      "head": null,
+      "tail": null
+    },
+    {
+      "name": "bicycle.pedal.L",
+      "parent": "bicycle.crank",
+      "head": null,
+      "tail": null
+    },
+    {
+      "name": "bicycle.pedal.R",
+      "parent": "bicycle.crank",
+      "head": null,
+      "tail": null
     }
   ],
   "parts": [],
@@ -117,5 +165,5 @@
     "show_bone_endpoints": true
   },
   "landmark_status": "not_measured",
-  "notes": "IMG_1665 is a scene pose with bicycle, not a clean character model sheet. Do not auto-cut this as a standard standing character rig."
+  "notes": "The source is a full scene with the bicycle. Keep the bicycle as a separate prop hierarchy (frame, independently rotatable wheels, crank, handlebar and pedals); do not remove it from the courier. All bicycle and character landmarks remain unmeasured pending visual measurement. This is a rig design scaffold, not a buildable rig."
 }
