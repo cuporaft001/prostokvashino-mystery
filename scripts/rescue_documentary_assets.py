@@ -20,11 +20,15 @@ manifest = {"source_script":"scripts/build-documentary.sh","assets":[],"failures
 for index, (url, name) in enumerate(zip(urls, names), 1):
     dest = OUT / name
     if not dest.exists() or dest.stat().st_size < 1024:
-        req = Request(url, headers={"User-Agent":"prostokvashino-mystery-asset-rescue/1.0"})
         last = None
-        for attempt in range(4):
+        for attempt in range(6):
+            headers = [
+                {"User-Agent":"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/131.0 Safari/537.36"},
+                {"User-Agent":"curl/8.5.0"},
+                {},
+            ][attempt % 3]
             try:
-                with urlopen(req, timeout=180) as response:
+                with urlopen(Request(url, headers=headers), timeout=180) as response:
                     data = response.read()
                 if len(data) < 1024:
                     raise RuntimeError(f"short download: {len(data)} bytes")
@@ -37,17 +41,20 @@ for index, (url, name) in enumerate(zip(urls, names), 1):
                 break
             except Exception as exc:
                 last = exc
-                time.sleep(2 ** attempt)
+                time.sleep(2 ** min(attempt, 3))
         if last:
-            raise RuntimeError(f"Failed to rescue {name}: {last}")
+            manifest["failures"].append({"file":name,"error":str(last),"url":url})
+            print(f"FAILED {name}: {last}")
+            continue
     data = dest.read_bytes()
     duration = None
     if name.endswith(".mp4"):
         probe = subprocess.run(["ffprobe","-v","error","-show_entries","format=duration","-of","default=nw=1:nk=1",str(dest)],capture_output=True,text=True)
         if probe.returncode or not probe.stdout.strip():
-            raise RuntimeError(f"Invalid MP4 after download: {name}: {probe.stderr}")
+            manifest["failures"].append({"file":name,"error":"ffprobe rejected the downloaded MP4","url":url})
+            continue
         duration = float(probe.stdout.strip())
     manifest["assets"].append({"file":name,"bytes":len(data),"sha256":hashlib.sha256(data).hexdigest(),"duration_seconds":duration})
     print(f"[{index}/23] verified {name}: {len(data)} bytes")
 (OUT / "manifest.json").write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
-print(f"Saved and verified {len(manifest['assets'])} assets in {OUT}")
+print(f"Saved and verified {len(manifest['assets'])}/23 assets; failures={len(manifest['failures'])}")
