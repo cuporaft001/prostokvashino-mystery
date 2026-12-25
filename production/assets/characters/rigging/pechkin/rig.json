@@ -4,7 +4,7 @@
     "width": 623,
     "height": 492
   },
-  "coordinate_system": "Bone head/tail: normalized [0..1], origin bottom-left. Sprite pivots: pixels, origin top-left.",
+  "coordinate_system": "Bone head/tail: normalized [0..1], origin top-left. Sprite pivots: pixels, origin top-left. mask_polygon: source-image pixels, origin top-left.",
   "status": "blocked_pose_reference_contains_bicycle",
   "bones": [
     {
