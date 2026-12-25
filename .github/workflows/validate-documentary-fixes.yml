@@ -25,21 +25,24 @@ jobs:
       - name: Validate shell and Python syntax
         run: |
           bash -n scripts/build-documentary.sh
-          python3 -m py_compile scripts/fish_tts.py scripts/build_story_film.py scripts/rescue_documentary_assets.py
+          python3 -m py_compile scripts/fish_tts.py scripts/build_story_film.py
       - name: Validate asset inventory and build output contract
         run: |
           python3 - <<'PY'
           import re
           from pathlib import Path
           sh=Path("scripts/build-documentary.sh").read_text()
-          rescue=Path("scripts/rescue_documentary_assets.py").read_text()
           workflow=Path(".github/workflows/build-documentary.yml").read_text()
-          assert sh.count("https://pikaso.cdnpk.net/private/production/") == 23
+          import json
+          manifest=json.loads(Path("production/assets/documentary-source/manifest.json").read_text())
+          assert len(manifest["assets"]) == 23
+          assert "https://pikaso.cdnpk.net" not in sh
+          assert "photoshop-api.adobe.io" not in Path(".github/workflows/build-story-film.yml").read_text()
           assert "prostokvashino-documentary-30min.mp4" in sh
           assert "prostokvashino-documentary-30min.mp4" in workflow
           assert "prostokvashino-documentary-complete.mp4" not in sh
-          assert "len(urls) != 23" in rescue
-          print("23 source URLs and one consistent MP4 artifact name: PASS")
+          assert len(manifest.get("failures",[])) == 4
+          print("23 locally cached media files and one consistent MP4 artifact name: PASS")
           PY
       - name: Validate narration first-line preservation
         run: |
