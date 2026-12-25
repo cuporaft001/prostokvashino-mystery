@@ -4,8 +4,8 @@
 Run:
   blender --background --factory-startup --python scripts/build_cutout_rig.py -- fyodor
 Each actor needs production/assets/characters/rigging/<actor>/rig.json and parts/*.png.
-Coordinates in rig.json are normalized [0..1], origin bottom-left, except sprite
-pivot_px, which uses PNG pixel coordinates, origin top-left.
+Bone head/tail coordinates are normalized [0..1], origin top-left. Sprite
+pivot_px uses PNG pixel coordinates, also origin top-left.
 """
 import bpy
 import json
