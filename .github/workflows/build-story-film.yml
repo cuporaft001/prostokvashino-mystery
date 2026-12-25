@@ -1,0 +1,77 @@
+name: Build screenplay-driven Prostokvashino film
+on:
+  workflow_dispatch:
+    inputs:
+      model:
+        description: Fish Audio model
+        required: true
+        default: s3-pro-free
+        type: choice
+        options:
+          - s3-pro-free
+          - s3-pro
+  push:
+    paths:
+      - 'scripts/build_story_film.py'
+      - '.github/workflows/build-story-film.yml'
+      - 'docs/full-documentary-script.md'
+      - 'production/assets/locations/**'
+permissions:
+  contents: read
+jobs:
+  film:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install rendering and image dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-dejavu-core
+          python3 -m pip install --upgrade pip
+          python3 -m pip install pillow cairosvg rembg[cpu]
+      - name: Prepare original character cutouts
+        env:
+          ORIGINALS_DOWNLOAD_URL: ${{ secrets.ORIGINALS_DOWNLOAD_URL }}
+        run: |
+          test -n "$ORIGINALS_DOWNLOAD_URL" || { echo "Missing ORIGINALS_DOWNLOAD_URL repository secret"; exit 1; }
+          python3 scripts/prepare_characters.py
+      - name: Retrieve approved Ded Moroz and Snegurochka cutouts
+        run: |
+          mkdir -p production/assets/characters/prepared/special
+          curl -fL --retry 3 "https://photoshop-api.adobe.io/v2/short-url/urn:aaid:ps:US:127ee152-d943-45c6-bcf6-a4233e3dbfa5" -o production/assets/characters/prepared/special/ded-moroz.png
+          curl -fL --retry 3 "https://photoshop-api.adobe.io/v2/short-url/urn:aaid:ps:US:ed1716f9-037a-4d9c-bba4-e9f8ab3f8d0d" -o production/assets/characters/prepared/special/snegurochka.png
+          python3 - <<'PY'
+          from PIL import Image
+          for p in ["production/assets/characters/prepared/special/ded-moroz.png","production/assets/characters/prepared/special/snegurochka.png"]:
+              im=Image.open(p)
+              if im.width < 100 or im.height < 100: raise SystemExit(f"Invalid character image: {p} {im.size}")
+              print(p, im.size, im.mode)
+          PY
+      - name: Read screenplay and build scene-specific locations and staging
+        run: python3 scripts/build_story_film.py --prepare
+      - name: Generate the narration only after visual scene preparation
+        env:
+          FISH_API_KEY: ${{ secrets.FISH_API_KEY }}
+          FISH_REFERENCE_ID: ${{ secrets.FISH_REFERENCE_ID }}
+          FISH_MODEL: ${{ inputs.model || 's3-pro-free' }}
+        run: |
+          test -n "$FISH_API_KEY" || { echo "Missing FISH_API_KEY repository secret"; exit 1; }
+          python3 scripts/fish_tts.py
+          cd build/audio
+          ffmpeg -y -f concat -safe 0 -i concat.txt -c:a libmp3lame -b:a 192k narration-ru.mp3
+          ffprobe -v error -show_entries format=duration,size -of json narration-ru.mp3 > narration-metadata.json
+      - name: Assemble complete screenplay-timed film and validate streams
+        run: python3 scripts/build_story_film.py --assemble
+      - name: Upload scene manifest, rendered scenes, narration and film
+        uses: actions/upload-artifact@v4
+        with:
+          name: prostokvashino-screenplay-driven-film
+          path: |
+            build/story-film/
+            build/film/prostokvashino-story-film.mp4
+            build/film/film-metadata.json
+            build/audio/narration-ru.mp3
+            production/narration-ru.txt
+          if-no-files-found: error
+          retention-days: 90
