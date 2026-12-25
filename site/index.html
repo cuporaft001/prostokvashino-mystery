@@ -37,7 +37,7 @@ function advance(){if(index<9){index++;resetSceneClock();render();if(playing)beg
 function beginScene(){const s=scenes[index];if(!sceneStartedAt)sceneStartedAt=Date.now();if(spokenIndex!==index){speak(s.p);spokenIndex=index;}else if(voice&&'speechSynthesis'in window){speechSynthesis.resume();}const tick=()=>{if(!playing)return;const left=Math.max(0,s.d*1000-sceneElapsedMs-(Date.now()-sceneStartedAt));$('time').textContent=s.t+' · '+Math.ceil(left/1000)+' сек';if(left<=0){resetSceneClock();advance();}else timer=setTimeout(tick,250);};tick();}
 $('play').onclick=()=>{if(playing){stop();return;}if(index===9&&sceneElapsedMs===0){index=0;resetSceneClock();render();}playing=true;$('play').textContent='Ⅱ Пауза';beginScene();};
 $('next').onclick=()=>{stop();resetSceneClock();advance();};$('prev').onclick=()=>{stop();resetSceneClock();index=Math.max(0,index-1);render();};
-$('voice').onclick=()=>{voice=!voice;$('voice').textContent='Озвучка: '+(voice?'включена':'выключена');if(!voice&&'speechSynthesis'in window)speechSynthesis.cancel();else if(playing)beginScene();};
+$('voice').onclick=()=>{voice=!voice;$('voice').textContent='Озвучка: '+(voice?'включена':'выключена');if(!voice&&'speechSynthesis'in window)speechSynthesis.cancel();else if(playing){spokenIndex=-1;beginScene();}};
 document.addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();$('play').click();}if(e.code==='ArrowRight')$('next').click();if(e.code==='ArrowLeft')$('prev').click();});
 render();
 </script></body></html>
