@@ -1,0 +1,141 @@
+{
+  "source_script": "scripts/build-documentary.sh",
+  "assets": [
+    {
+      "file": "village.png",
+      "bytes": 1719726,
+      "sha256": "62365308bd5d39cb7686a31653cf7c18448c8b09ffec8840b3020d0c9a50b6fc",
+      "duration_seconds": null
+    },
+    {
+      "file": "empty_room.png",
+      "bytes": 1423374,
+      "sha256": "e94b0802a66adfbe1a59bacaf06e140aca362bac462214b36d0d4c8e16bfe137",
+      "duration_seconds": null
+    },
+    {
+      "file": "staff.png",
+      "bytes": 1482362,
+      "sha256": "c51a85b047cd5a6e35a3bd4025ce8f182f95a87f535a3ac0017c027fe14547f2",
+      "duration_seconds": null
+    },
+    {
+      "file": "empty_chairs.png",
+      "bytes": 1608451,
+      "sha256": "5358509f52c7b1f5f2e74faf54c6667de422772fc7ad527145e8c55d4c472498",
+      "duration_seconds": null
+    },
+    {
+      "file": "multiverse.png",
+      "bytes": 1488271,
+      "sha256": "808ad55e16187b281fb1e801379eacb6f91ca69859f025101f5c017ae9fce892",
+      "duration_seconds": null
+    },
+    {
+      "file": "snow_maiden.png",
+      "bytes": 1817871,
+      "sha256": "bf6818d621c1325f49520194ad1ca4043d64a06dd8aa8cb7a871a854f3a7e98d",
+      "duration_seconds": null
+    },
+    {
+      "file": "traveler.png",
+      "bytes": 1661629,
+      "sha256": "5830b8b88ab01ccb376cfb4313eb10943a4adb6173cb25027de74371829ac84f",
+      "duration_seconds": null
+    },
+    {
+      "file": "energy.png",
+      "bytes": 1872115,
+      "sha256": "125d6b1ea0a8328db9cd0f7e0b2fb4ad3774c106054da89878d77cbb520b6ac6",
+      "duration_seconds": null
+    },
+    {
+      "file": "blizzard.png",
+      "bytes": 1721481,
+      "sha256": "cbc3933f5598250c61f165a94222b861b5d13cae195b526459ce44fe38a3d873",
+      "duration_seconds": null
+    },
+    {
+      "file": "footprints.png",
+      "bytes": 1772617,
+      "sha256": "eddae0327f73bbd04aacc3b1f92c9be0b46b65c204a1be0f93f4fea1182d88e7",
+      "duration_seconds": null
+    },
+    {
+      "file": "mailbox.png",
+      "bytes": 1557634,
+      "sha256": "38a29d02844d44a3cb5c4f5d48dc0f177b337ed4f1876c499e88c6620d2244fa",
+      "duration_seconds": null
+    },
+    {
+      "file": "animal_friends.png",
+      "bytes": 1660753,
+      "sha256": "00ab106d1811d88dabbb472a79e4fb43bc1679902db79899f82b90f67d792bf2",
+      "duration_seconds": null
+    },
+    {
+      "file": "boy_from_behind.png",
+      "bytes": 1637675,
+      "sha256": "fa209c9eacde6f85b053ed602586a361bc0e015f35be8794e724f29e4fe40b1c",
+      "duration_seconds": null
+    },
+    {
+      "file": "frozen_energy.png",
+      "bytes": 1695102,
+      "sha256": "88d666b9eb45cc6995955a1a97a3e53166b109bcb6334d5180d2564ac9445ee4",
+      "duration_seconds": null
+    },
+    {
+      "file": "bicycle.png",
+      "bytes": 1733969,
+      "sha256": "cd61ada4f02aad00c3cafbedb29d71a1ac6ac95fb4d3389fd55f9ff35722ee7f",
+      "duration_seconds": null
+    },
+    {
+      "file": "aurora.png",
+      "bytes": 1566988,
+      "sha256": "85d02f7f064374d7f3257c9d982dc43bffdc8ffa317d10b859e18c8f02ef1835",
+      "duration_seconds": null
+    },
+    {
+      "file": "empty_bowls.png",
+      "bytes": 1496564,
+      "sha256": "5d996be5854fe1b4e7642571e4ba73424c75500ff9121b275be5c41d7b5af49f",
+      "duration_seconds": null
+    },
+    {
+      "file": "ai-anomaly.mp4",
+      "bytes": 5799276,
+      "sha256": "65e2b630680774d7d0e84bbd2d1f0eb0648e4b61015f423533ea021f8c6b2d26",
+      "duration_seconds": 5.041667
+    },
+    {
+      "file": "ai-fracture.mp4",
+      "bytes": 4781569,
+      "sha256": "a780e1a821a23ef6efb115a6bb3a4e3789fad5d105dfefedf14fe9432d50d060",
+      "duration_seconds": 5.041667
+    }
+  ],
+  "failures": [
+    {
+      "file": "forest.png",
+      "error": "HTTP Error 403: Forbidden",
+      "url": "https://pikaso.cdnpk.net/private/production/6461524523/render.png?token=exp=1798329600~hmac=2eecafed6169ad47fe9c342b71cd6c5c0decafefec6c7221fb24ba8786947daf"
+    },
+    {
+      "file": "post_office.png",
+      "error": "HTTP Error 403: Forbidden",
+      "url": "https://pikaso.cdnpk.net/private/production/6461524626/render.png?token=exp=1798329600~hmac=2db02a53a9d8447ca96fa8c25d8fca49c4d7baae140733cc9a37517f26e254"
+    },
+    {
+      "file": "memory.png",
+      "error": "HTTP Error 403: Forbidden",
+      "url": "https://pikaso.cdnpk.net/private/production/6461525583/render.png?token=exp=1798329600~hmac=d22e37125e46cbe4cddeafe1d34e651227b2e365e9845d471019cb183107827b"
+    },
+    {
+      "file": "intro.mp4",
+      "error": "HTTP Error 403: Forbidden",
+      "url": "https://pikaso.cdnpk.net/private/production/6461474356/a3868d1c-d544-47b7-a997-7caa70d6fd18-0.mp4?token=exp=1798329600~hmac=efac61fb86ae5ae0bf2a29867a1d99ce33b6abd1b0d37a0ea2ebbde3950866089"
+    }
+  ]
+}
