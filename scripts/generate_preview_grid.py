@@ -81,11 +81,17 @@ def draw_preview(actor, cfg, out_dir):
             draw.line((hx,hy,tx,ty),fill=(255,220,0,185),width=2)
     for part in cfg.get("parts",[]):
         poly=part.get("mask_polygon")
+        region=part.get("alpha_region_px")
         if poly:
             points=validate_polygon(poly,f'{actor}/{part.get("name")}',width,height)
             draw.line(points+[points[0]],fill=(255,190,0,255),width=3)
             for x,y in points:
                 draw.ellipse((x-3,y-3,x+3,y+3),fill=(255,190,0,255))
+        elif region:
+            x0,y0,x1,y1=region
+            if not (0 <= x0 < x1 <= width and 0 <= y0 < y1 <= height):
+                raise ValueError(f"{actor}/{part.get('name')}: invalid alpha_region_px {region}")
+            draw.rectangle((x0,y0,x1,y1),outline=(255,120,0,230),width=2)
     label=(f"LANDMARKS PENDING: {len(pending)} endpoints" if pending else "DRAFT LANDMARKS - REVIEW")
     box=draw.textbbox((0,0),label,font=font,stroke_width=1)
     label_w,label_h=box[2]-box[0],box[3]-box[1]
@@ -98,53 +104,82 @@ def draw_preview(actor, cfg, out_dir):
     result.save(target,quality=92,optimize=True)
     print(f"PREVIEW {actor}: {width}x{height}; missing_endpoints={len(pending)}; {target.relative_to(ROOT)}")
 
-def generate_cutouts(actor,cfg):
-    """Create RGBA parts from authored polygons; optionally inpaint explicit torso holes."""
+def alpha_contour_mask(source_alpha, region, padding_px, label):
+    """Trace non-transparent pixels inside an authored ROI and dilate the mask."""
     import cv2
     import numpy as np
-    source_path=ROOT/cfg["source_image"]
-    rgba=Image.open(source_path).convert("RGBA")
+    x0,y0,x1,y1=map(int,region)
+    height,width=source_alpha.shape
+    if not (0 <= x0 < x1 <= width and 0 <= y0 < y1 <= height):
+        raise ValueError(f"{label}: alpha_region_px must be [x0,y0,x1,y1] inside source canvas")
+    roi=(source_alpha[y0:y1,x0:x1] > 0).astype("uint8") * 255
+    contours,_=cv2.findContours(roi,cv2.RETR_EXTERNAL,cv2.CHAIN_APPROX_SIMPLE)
+    if not contours:
+        raise ValueError(f"{label}: no non-transparent pixels found in alpha_region_px")
+    mask=np.zeros_like(roi)
+    cv2.drawContours(mask,contours,-1,255,thickness=cv2.FILLED)
+    if padding_px:
+        kernel=cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(padding_px*2+1,padding_px*2+1))
+        mask=cv2.dilate(mask,kernel,iterations=1)
+    full=np.zeros((height,width),dtype="uint8")
+    full[y0:y1,x0:x1]=mask
+    return full
+
+def generate_cutouts(actor,cfg):
+    """Create RGBA parts from alpha ROIs or authored seam polygons; optionally inpaint torso holes."""
+    import cv2
+    import numpy as np
+    rgba=Image.open(ROOT/cfg["source_image"]).convert("RGBA")
     width,height=rgba.size
     parts=cfg.get("parts",[])
     if not parts:
         raise ValueError(f"{actor}: no parts configured; refusing to invent segmentation")
-    actor_dir=RIG_ROOT/actor
-    parts_dir=actor_dir/"parts"
+    parts_dir=RIG_ROOT/actor/"parts"
     parts_dir.mkdir(parents=True,exist_ok=True)
     source_np=np.array(rgba)
     inpaint_mask=np.zeros((height,width),dtype=np.uint8)
+    default_padding=int(cfg.get("mask_padding_px",5))
+    if not 0 <= default_padding <= 32:
+        raise ValueError(f"{actor}: mask_padding_px must be between 0 and 32")
     for part in parts:
-        if "mask_polygon" not in part:
-            raise ValueError(f"{actor}/{part.get('name')}: missing mask_polygon")
-        points=validate_polygon(part["mask_polygon"],part.get("name","part"),width,height)
-        mask=Image.new("L",(width,height),0)
-        ImageDraw.Draw(mask).polygon(points,fill=255)
+        label=f'{actor}/{part.get("name")}'
+        if "mask_polygon" in part:
+            points=validate_polygon(part["mask_polygon"],label,width,height)
+            poly_mask=Image.new("L",(width,height),0)
+            ImageDraw.Draw(poly_mask).polygon(points,fill=255)
+            mask_np=np.array(poly_mask)
+            mode="manual_polygon"
+        elif "alpha_region_px" in part:
+            mask_np=alpha_contour_mask(source_np[:,:,3],part["alpha_region_px"],int(part.get("padding_px",default_padding)),label)
+            mode="alpha_contour"
+        else:
+            raise ValueError(f"{label}: provide alpha_region_px or manual mask_polygon")
         layer=rgba.copy()
-        layer.putalpha(Image.composite(layer.getchannel("A"),Image.new("L",(width,height),0),mask))
-        bbox=mask.getbbox()
-        if not bbox: raise ValueError(f"{actor}/{part['name']}: empty polygon mask")
-        cropped=layer.crop(bbox)
+        layer.putalpha(Image.composite(layer.getchannel("A"),Image.new("L",(width,height),0),Image.fromarray(mask_np)))
+        bbox=Image.fromarray(mask_np).getbbox()
+        if not bbox:
+            raise ValueError(f"{label}: empty mask")
         filename=part.get("file",f'{part["name"]}.png')
-        cropped.save(parts_dir/filename,optimize=True)
+        layer.crop(bbox).save(parts_dir/filename,optimize=True)
         if "pivot_px" not in part or not isinstance(part["pivot_px"],list) or len(part["pivot_px"])!=2:
-            raise ValueError(f"{actor}/{part.get('name')}: pivot_px [x,y] must be explicitly authored")
+            raise ValueError(f"{label}: pivot_px [x,y] must be explicitly authored in source-image pixels")
         px,py=part["pivot_px"]
         part["pivot_px"]=[float(px-bbox[0]),float(py-bbox[1])]
         part["canvas_pivot_px"]=[float(px),float(py)]
+        part["mask_generation"]=mode
+        part["mask_bbox_px"]=list(bbox)
         if part.get("remove_from_torso",False):
-            cv2.fillPoly(inpaint_mask,[np.asarray(points,dtype=np.int32)],255)
+            inpaint_mask=cv2.bitwise_or(inpaint_mask,mask_np)
     if inpaint_mask.any():
-        # Never turn the transparent background opaque: inpaint RGB only and preserve source alpha.
         inpaint_mask=cv2.bitwise_and(inpaint_mask,source_np[:,:,3])
         if inpaint_mask.any():
             bgr=cv2.cvtColor(source_np[:,:,:3],cv2.COLOR_RGB2BGR)
             repaired=cv2.inpaint(bgr,inpaint_mask,int(cfg.get("inpaint_radius_px",5)),cv2.INPAINT_TELEA)
             repaired_rgb=cv2.cvtColor(repaired,cv2.COLOR_BGR2RGB)
-            repaired_rgba=np.dstack((repaired_rgb,source_np[:,:,3]))
-            Image.fromarray(repaired_rgba,mode="RGBA").save(parts_dir/"torso-inpainted.png",optimize=True)
+            Image.fromarray(np.dstack((repaired_rgb,source_np[:,:,3])),mode="RGBA").save(parts_dir/"torso-inpainted.png",optimize=True)
     cfg["status"]="cutout_layers_generated_pending_visual_review"
-    (actor_dir/"rig.json").write_text(json.dumps(cfg,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
-    print(f"CUTOUTS {actor}: {len(parts)} polygon layers; inpaint={'yes' if inpaint_mask.any() else 'not configured'}")
+    (RIG_ROOT/actor/"rig.json").write_text(json.dumps(cfg,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+    print(f"CUTOUTS {actor}: {len(parts)} layers; auto_alpha={sum(1 for p in parts if p.get('mask_generation')=='alpha_contour')}; inpaint={'yes' if inpaint_mask.any() else 'not configured'}")
 
 def main():
     parser=argparse.ArgumentParser()
