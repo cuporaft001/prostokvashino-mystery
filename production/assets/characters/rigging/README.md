@@ -45,3 +45,8 @@ The runtime can only load exported Spine skeleton data and atlases. It does not 
 ## Turnaround policy
 
 The supplied references are single-view illustrations, not model sheets. Front/three-quarter/side/back views must be treated as separate artwork deliverables. Side and rear details that are not visible in the source must be marked as design decisions requiring approval; they must not be presented as recovered originals. Preserve the untouched supplied reference and keep any newly constructed view clearly labelled as an interpretation.
+
+
+## Cut-out pipeline
+
+The new `scripts/build_cutout_rig.py` imports transparent PNG sprite layers and attaches each plane to its configured bone using Blender bone parenting. The eight `rig.json` files are measurement templates, not completed rigs. Fill canvas dimensions, bone landmarks, part file paths and pivots from each untouched source image before building. The builder rejects empty or incomplete templates. See `cutout-config.schema.json` and the per-character `rig.json` templates.
