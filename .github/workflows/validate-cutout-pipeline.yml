@@ -54,17 +54,26 @@ jobs:
                       assert bone["head"] is None and bone["tail"] is None, "Unmeasured templates must not pretend to contain landmarks"
               assert cfg["canvas_px"]["width"] > 0 and cfg["canvas_px"]["height"] > 0
               assert cfg["landmark_status"] in ("not_measured", "draft_visual_estimates")
-              assert cfg["parts"] == [], "No cut-out PNGs exist yet; do not mark template complete"
+              if actor == "sharik":
+                  assert len(cfg["parts"]) >= 10, "Pilot Sharik must have a draft cutout map"
+                  for part in cfg["parts"]:
+                      assert part["bone"] in names, (path, part)
+                      x0,y0,x1,y1 = part["alpha_region_px"]
+                      assert 0 <= x0 < x1 <= cfg["canvas_px"]["width"]
+                      assert 0 <= y0 < y1 <= cfg["canvas_px"]["height"]
+                      assert len(part["pivot_px"]) == 2
+              else:
+                  assert cfg["parts"] == [], "Non-pilot actors remain untouched"
               print("PASS TEMPLATE", actor, "bones", len(names), "parts", len(cfg["parts"]))
           print("PASS: schema parses, builder compiles, all eight templates are explicitly incomplete.")
           PY
 
       - name: Install validation and preview dependencies
-        run: python -m pip install --disable-pip-version-check Pillow jsonschema
+        run: python -m pip install --disable-pip-version-check Pillow jsonschema opencv-python-headless
       - name: Generate coordinate-grid previews
         run: |
           python -m py_compile scripts/generate_preview_grid.py
-          python scripts/generate_preview_grid.py
+          python scripts/generate_preview_grid.py --actors sharik
       - name: Commit coordinate previews
         run: |
           git config user.name "github-actions[bot]"
