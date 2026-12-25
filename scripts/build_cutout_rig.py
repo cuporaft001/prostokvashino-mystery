@@ -60,7 +60,7 @@ def load_config(actor):
     for p in parts:
         if p.get("bone") not in names:
             fail(f"Part {p.get('name')} references unknown bone {p.get('bone')}")
-        image = RIG_ROOT / actor / p.get("file", "")
+        image = RIG_ROOT / actor / "parts" / p.get("file", "")
         if not image.is_file() or image.suffix.lower() != ".png":
             fail(f"Missing transparent PNG layer: {image}")
         pivot = p.get("pivot_px")
@@ -125,7 +125,7 @@ def sprite_material(name, image):
     return mat
 
 def make_sprite(actor, part, arm, width, height, scale):
-    path = RIG_ROOT / actor / part["file"]
+    path = RIG_ROOT / actor / "parts" / part["file"]
     if part["name"] == "torso":
         repaired = RIG_ROOT / actor / "parts" / "torso-inpainted.png"
         if repaired.is_file():
