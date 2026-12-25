@@ -247,7 +247,7 @@ def make_contact_sheet(actor, cfg, out_dir):
     draw=ImageDraw.Draw(sheet)
     font=load_font(16)
     for index,part in enumerate(parts):
-        path=parts_dir/part.get("file",f'{part["name"]}.png')
+        path = (parts_dir / "torso-inpainted.png") if part["name"] == "torso" and (parts_dir / "torso-inpainted.png").is_file() else (parts_dir / (part.get("file") or (part["name"] + ".png")))
         with Image.open(path) as opened:
             layer=opened.convert("RGBA")
         x0=(index%cols)*cell_w
