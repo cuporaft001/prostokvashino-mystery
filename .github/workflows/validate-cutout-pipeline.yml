@@ -100,8 +100,40 @@ jobs:
           git add production/actor-rigs/sharik/ production/assets/characters/rigging/previews/sharik-neutral.png production/assets/characters/rigging/previews/sharik-control-pose.png
           if git diff --cached --quiet; then
             echo "No preview changes."
-          else
-            git commit -m "Generate coordinate-grid previews for eight characters"
-            git pull --rebase origin feature/rig-pipeline
-            git push origin HEAD:feature/rig-pipeline
+            exit 0
           fi
+          # Preserve generated binary outputs while refreshing the branch.
+          # Rebase cannot merge .blend/.png files and used to fail on concurrent preview commits.
+          mkdir -p /tmp/cutout-generated
+          git diff --cached --name-only -z | tar --null -T - -cf /tmp/cutout-generated.tar
+          git fetch origin feature/rig-pipeline
+          git reset --hard origin/feature/rig-pipeline
+          tar -xf /tmp/cutout-generated.tar
+          git add production/assets/characters/rigging/previews/
+          git add production/assets/characters/rigging/sharik/rig.json
+          git add production/assets/characters/rigging/sharik/parts/
+          git add production/actor-rigs/sharik/
+          if git diff --cached --quiet; then
+            echo "Generated outputs already match branch."
+            exit 0
+          fi
+          git commit -m "Publish cutout rig previews and Sharik build"
+          for attempt in 1 2 3; do
+            if git push origin HEAD:feature/rig-pipeline; then
+              exit 0
+            fi
+            git fetch origin feature/rig-pipeline
+            git reset --hard origin/feature/rig-pipeline
+            tar -xf /tmp/cutout-generated.tar
+            git add production/assets/characters/rigging/previews/
+            git add production/assets/characters/rigging/sharik/rig.json
+            git add production/assets/characters/rigging/sharik/parts/
+            git add production/actor-rigs/sharik/
+            if git diff --cached --quiet; then
+              echo "Generated outputs already match branch."
+              exit 0
+            fi
+            git commit -m "Publish cutout rig previews and Sharik build"
+          done
+          echo "Could not publish generated outputs after 3 attempts."
+          exit 1
