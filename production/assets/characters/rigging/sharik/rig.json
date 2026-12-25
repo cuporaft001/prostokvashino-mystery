@@ -11,11 +11,11 @@
       "name": "root",
       "parent": null,
       "head": [
-        0.50239,
-        0.78824
+        0.49043,
+        0.82353
       ],
       "tail": [
-        0.50239,
+        0.49043,
         0.99529
       ]
     },
@@ -23,36 +23,36 @@
       "name": "pelvis",
       "parent": "root",
       "head": [
-        0.50239,
-        0.78824
+        0.49043,
+        0.82353
       ],
       "tail": [
-        0.50239,
-        0.6
+        0.49043,
+        0.71765
       ]
     },
     {
       "name": "spine",
       "parent": "pelvis",
       "head": [
-        0.50239,
-        0.78824
+        0.49043,
+        0.82353
       ],
       "tail": [
-        0.50239,
-        0.55294
+        0.51435,
+        0.49412
       ]
     },
     {
       "name": "neck",
       "parent": "spine",
       "head": [
-        0.50239,
-        0.55294
+        0.51435,
+        0.49412
       ],
       "tail": [
         0.50239,
-        0.34118
+        0.41176
       ]
     },
     {
@@ -60,59 +60,59 @@
       "parent": "neck",
       "head": [
         0.50239,
-        0.34118
+        0.41176
       ],
       "tail": [
-        0.50239,
-        0.2
+        0.47847,
+        0.12941
       ]
     },
     {
       "name": "upper_arm.L",
       "parent": "spine",
       "head": [
-        0.43062,
-        0.42353
+        0.39474,
+        0.49412
       ],
       "tail": [
-        0.28708,
-        0.57647
+        0.2512,
+        0.54118
       ]
     },
     {
       "name": "forearm.L",
       "parent": "upper_arm.L",
       "head": [
-        0.28708,
-        0.57647
+        0.2512,
+        0.54118
       ],
       "tail": [
-        0.16746,
-        0.58824
+        0.10766,
+        0.50588
       ]
     },
     {
       "name": "hand.L",
       "parent": "forearm.L",
       "head": [
-        0.16746,
-        0.58824
+        0.10766,
+        0.50588
       ],
       "tail": [
-        0.04785,
-        0.55294
+        0.01196,
+        0.48235
       ]
     },
     {
       "name": "upper_arm.R",
       "parent": "spine",
       "head": [
-        0.58612,
-        0.42353
+        0.63397,
+        0.49412
       ],
       "tail": [
         0.76555,
-        0.55294
+        0.54118
       ]
     },
     {
@@ -120,34 +120,34 @@
       "parent": "upper_arm.R",
       "head": [
         0.76555,
-        0.55294
+        0.54118
       ],
       "tail": [
-        0.89713,
-        0.51765
+        0.88517,
+        0.48235
       ]
     },
     {
       "name": "hand.R",
       "parent": "forearm.R",
       "head": [
-        0.89713,
-        0.51765
+        0.88517,
+        0.48235
       ],
       "tail": [
-        0.98086,
-        0.48235
+        0.98565,
+        0.44706
       ]
     },
     {
       "name": "thigh.L",
       "parent": "pelvis",
       "head": [
-        0.50239,
-        0.78824
+        0.39474,
+        0.82353
       ],
       "tail": [
-        0.43062,
+        0.37081,
         0.88235
       ]
     },
@@ -155,35 +155,35 @@
       "name": "shin.L",
       "parent": "thigh.L",
       "head": [
-        0.43062,
+        0.37081,
         0.88235
       ],
       "tail": [
-        0.39474,
-        0.97647
+        0.41866,
+        0.92941
       ]
     },
     {
       "name": "foot.L",
       "parent": "shin.L",
       "head": [
-        0.39474,
-        0.97647
+        0.41866,
+        0.92941
       ],
       "tail": [
-        0.35885,
-        0.99529
+        0.32297,
+        0.96471
       ]
     },
     {
       "name": "thigh.R",
       "parent": "pelvis",
       "head": [
-        0.50239,
-        0.78824
+        0.59809,
+        0.82353
       ],
       "tail": [
-        0.59809,
+        0.62201,
         0.88235
       ]
     },
@@ -191,48 +191,48 @@
       "name": "shin.R",
       "parent": "thigh.R",
       "head": [
-        0.59809,
+        0.62201,
         0.88235
       ],
       "tail": [
-        0.64593,
-        0.97647
+        0.61005,
+        0.92941
       ]
     },
     {
       "name": "foot.R",
       "parent": "shin.R",
       "head": [
-        0.64593,
-        0.97647
+        0.61005,
+        0.92941
       ],
       "tail": [
-        0.68182,
-        0.99529
+        0.74163,
+        0.96471
       ]
     },
     {
       "name": "tail.base",
       "parent": "pelvis",
       "head": [
-        0.50239,
-        0.78824
+        0.28708,
+        0.82353
       ],
       "tail": [
-        0.27512,
-        0.8
+        0.20335,
+        0.82353
       ]
     },
     {
       "name": "tail.tip",
       "parent": "tail.base",
       "head": [
-        0.27512,
-        0.8
+        0.20335,
+        0.82353
       ],
       "tail": [
         0.13158,
-        0.84706
+        0.8
       ]
     }
   ],
@@ -243,7 +243,7 @@
       "bone": "head",
       "pivot_px": [
         210,
-        145
+        175
       ],
       "alpha_region_px": [
         105,
@@ -259,8 +259,8 @@
       "file": "torso.png",
       "bone": "spine",
       "pivot_px": [
-        210,
-        335
+        205,
+        350
       ],
       "alpha_region_px": [
         155,
@@ -276,8 +276,8 @@
       "file": "upper_arm_L.png",
       "bone": "upper_arm.L",
       "pivot_px": [
-        180,
-        180
+        165,
+        210
       ],
       "alpha_region_px": [
         105,
@@ -293,8 +293,8 @@
       "file": "forearm_L.png",
       "bone": "forearm.L",
       "pivot_px": [
-        120,
-        245
+        105,
+        230
       ],
       "alpha_region_px": [
         35,
@@ -310,8 +310,8 @@
       "file": "hand_L.png",
       "bone": "hand.L",
       "pivot_px": [
-        70,
-        250
+        45,
+        215
       ],
       "alpha_region_px": [
         0,
@@ -327,8 +327,8 @@
       "file": "upper_arm_R.png",
       "bone": "upper_arm.R",
       "pivot_px": [
-        245,
-        180
+        265,
+        210
       ],
       "alpha_region_px": [
         215,
@@ -345,7 +345,7 @@
       "bone": "forearm.R",
       "pivot_px": [
         320,
-        235
+        230
       ],
       "alpha_region_px": [
         285,
@@ -361,8 +361,8 @@
       "file": "hand_R.png",
       "bone": "hand.R",
       "pivot_px": [
-        375,
-        220
+        370,
+        205
       ],
       "alpha_region_px": [
         350,
@@ -378,8 +378,8 @@
       "file": "thigh_L.png",
       "bone": "thigh.L",
       "pivot_px": [
-        210,
-        335
+        165,
+        350
       ],
       "alpha_region_px": [
         145,
@@ -395,7 +395,7 @@
       "file": "shin_L.png",
       "bone": "shin.L",
       "pivot_px": [
-        180,
+        155,
         375
       ],
       "alpha_region_px": [
@@ -412,8 +412,8 @@
       "file": "foot_L.png",
       "bone": "foot.L",
       "pivot_px": [
-        165,
-        410
+        175,
+        395
       ],
       "alpha_region_px": [
         105,
@@ -429,8 +429,8 @@
       "file": "thigh_R.png",
       "bone": "thigh.R",
       "pivot_px": [
-        210,
-        335
+        250,
+        350
       ],
       "alpha_region_px": [
         195,
@@ -446,7 +446,7 @@
       "file": "shin_R.png",
       "bone": "shin.R",
       "pivot_px": [
-        250,
+        260,
         375
       ],
       "alpha_region_px": [
@@ -463,8 +463,8 @@
       "file": "foot_R.png",
       "bone": "foot.R",
       "pivot_px": [
-        285,
-        410
+        255,
+        395
       ],
       "alpha_region_px": [
         255,
@@ -480,8 +480,8 @@
       "file": "tail_base.png",
       "bone": "tail.base",
       "pivot_px": [
-        210,
-        335
+        120,
+        350
       ],
       "alpha_region_px": [
         45,
@@ -497,8 +497,8 @@
       "file": "tail_tip.png",
       "bone": "tail.tip",
       "pivot_px": [
-        115,
-        340
+        85,
+        350
       ],
       "alpha_region_px": [
         0,
@@ -515,7 +515,7 @@
     "grid_step_px": 50,
     "show_bone_endpoints": true
   },
-  "landmark_status": "draft_visual_estimates",
-  "landmark_note": "Source pivots restored to source-image coordinates. Existing alpha ROIs still overlap adjacent body regions in the current contact sheet; do not treat these masks as approved. Add and visually validate seam-clipping polygons before enabling torso inpaint or Blender rig generation.",
+  "landmark_status": "anatomical_pivot_draft_visual_review",
+  "landmark_note": "Pivot and bone endpoints were revised from the 418x425 source image and the 10px joint atlas. These are visual draft landmarks, not pixel-verified ground truth; review the atlas before mask_polygon authoring. No mask_polygon, inpaint, cutout PNG, or Blender output was changed/generated.",
   "mask_padding_px": 5
 }
