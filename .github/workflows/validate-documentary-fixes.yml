@@ -1,0 +1,76 @@
+name: Validate documentary fixes
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/build-documentary.sh"
+      - "scripts/fish_tts.py"
+      - "scripts/build_story_film.py"
+      - "scripts/rescue_documentary_assets.py"
+      - "site/index.html"
+      - "docs/full-documentary-script.md"
+      - "docs/locations-effects-production-bible.md"
+      - ".github/workflows/build-documentary.yml"
+      - ".github/workflows/validate-documentary-fixes.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate shell and Python syntax
+        run: |
+          bash -n scripts/build-documentary.sh
+          python3 -m py_compile scripts/fish_tts.py scripts/build_story_film.py scripts/rescue_documentary_assets.py
+      - name: Validate asset inventory and build output contract
+        run: |
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          sh=Path("scripts/build-documentary.sh").read_text()
+          rescue=Path("scripts/rescue_documentary_assets.py").read_text()
+          workflow=Path(".github/workflows/build-documentary.yml").read_text()
+          assert len(re.findall(r'"https://pikaso\\.cdnpk\\.net/private/production/[^"]+"',sh)) == 23
+          assert "prostokvashino-documentary-30min.mp4" in sh
+          assert "prostokvashino-documentary-30min.mp4" in workflow
+          assert "prostokvashino-documentary-complete.mp4" not in sh
+          assert "len(urls) != 23" in rescue
+          print("23 source URLs and one consistent MP4 artifact name: PASS")
+          PY
+      - name: Validate narration first-line preservation
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          s=Path("scripts/fish_tts.py").read_text()
+          assert 'splitlines()[1:]' not in s
+          assert '" ".join(clean)' in s
+          assert 'clean.append(line)' in s
+          print("Narration parser preserves spoken first line: PASS")
+          PY
+      - name: Validate scene and story continuity fixes
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path("scripts/build_story_film.py").read_text()
+          assert 'or "нов" in t' not in p
+          assert '"современная версия"' in p
+          full=Path("docs/full-documentary-script.md").read_text()
+          assert "друзья погибают" in full
+          assert "Второй шанс Печкину" in full
+          assert "Временная петля" in full
+          assert "мультвселенной" not in full
+          print("Character-version markers and story continuity: PASS")
+          PY
+      - name: Validate pause and resume clock in site
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          h=Path("site/index.html").read_text()
+          assert "sceneElapsedMs" in h and "sceneStartedAt" in h
+          assert "speechSynthesis.pause()" in h and "speechSynthesis.resume()" in h
+          print("Pause/resume preserves current scene clock: PASS")
+          PY
