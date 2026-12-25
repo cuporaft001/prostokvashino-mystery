@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate coordinate-grid previews and optional polygon cut-out layers.
+"""Generate coordinate previews, alpha-clipped cutouts, and checkerboard contact sheets.
 
 All polygon coordinates use source-image pixels, origin at top-left.
 No landmarks or masks are guessed: absent coordinates are reported as pending.
