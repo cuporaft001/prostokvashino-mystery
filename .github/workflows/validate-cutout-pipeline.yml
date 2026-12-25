@@ -40,7 +40,8 @@ jobs:
               for bone in cfg["bones"]:
                   assert bone["parent"] is None or bone["parent"] in names, (path, bone)
                   assert bone["head"] is None and bone["tail"] is None, "Templates must not pretend to contain measured landmarks"
-              assert cfg["canvas_px"] == {"width": 0, "height": 0}
+              assert cfg["canvas_px"]["width"] > 0 and cfg["canvas_px"]["height"] > 0
+              assert cfg["landmark_status"] == "not_measured"
               assert cfg["parts"] == [], "No cut-out PNGs exist yet; do not mark template complete"
               print("PASS TEMPLATE", actor, "bones", len(names), "parts", len(cfg["parts"]))
           print("PASS: schema parses, builder compiles, all eight templates are explicitly incomplete.")
