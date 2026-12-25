@@ -1,0 +1,121 @@
+{
+  "actor": "kurochkin",
+  "canvas_px": {
+    "width": 457,
+    "height": 428
+  },
+  "coordinate_system": "Bone head/tail: normalized [0..1], origin top-left. Sprite pivots and mask polygons: source-image pixels, origin top-left.",
+  "status": "template_only_not_a_rig",
+  "bones": [
+    {
+      "name": "root",
+      "parent": null,
+      "head": null,
+      "tail": null
+    },
+    {
+      "name": "pelvis",
+      "parent": "root",
+      "head": null,
+      "tail": null
+    },
+    {
+      "name": "spine",
+      "parent": "pelvis",
+      "head": null,
+      "tail": null
+    },
+    {
+      "name": "neck",
+      "parent": "spine",
+      "head": null,
+      "tail": null
+    },
+    {
+      "name": "head",
+      "parent": "neck",
+      "head": null,
+      "tail": null
+    },
+    {
+      "name": "upper_arm.L",
+      "parent": "spine",
+      "head": null,
+      "tail": null
+    },
+    {
+      "name": "forearm.L",
+      "parent": "upper_arm.L",
+      "head": null,
+      "tail": null
+    },
+    {
+      "name": "hand.L",
+      "parent": "forearm.L",
+      "head": null,
+      "tail": null
+    },
+    {
+      "name": "upper_arm.R",
+      "parent": "spine",
+      "head": null,
+      "tail": null
+    },
+    {
+      "name": "forearm.R",
+      "parent": "upper_arm.R",
+      "head": null,
+      "tail": null
+    },
+    {
+      "name": "hand.R",
+      "parent": "forearm.R",
+      "head": null,
+      "tail": null
+    },
+    {
+      "name": "thigh.L",
+      "parent": "pelvis",
+      "head": null,
+      "tail": null
+    },
+    {
+      "name": "shin.L",
+      "parent": "thigh.L",
+      "head": null,
+      "tail": null
+    },
+    {
+      "name": "foot.L",
+      "parent": "shin.L",
+      "head": null,
+      "tail": null
+    },
+    {
+      "name": "thigh.R",
+      "parent": "pelvis",
+      "head": null,
+      "tail": null
+    },
+    {
+      "name": "shin.R",
+      "parent": "thigh.R",
+      "head": null,
+      "tail": null
+    },
+    {
+      "name": "foot.R",
+      "parent": "shin.R",
+      "head": null,
+      "tail": null
+    }
+  ],
+  "parts": [],
+  "source_image": "production/assets/characters/prepared/vasya-kurolesov/kurochkin.png",
+  "preview": {
+    "grid_step_px": 50,
+    "show_bone_endpoints": true
+  },
+  "landmark_status": "not_measured",
+  "landmark_note": "Unmeasured Kurochkin template. All bone endpoints intentionally null until reviewed against source-coordinate preview. No cutout masks or pivots have been invented."
+}
