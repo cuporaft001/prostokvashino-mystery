@@ -366,4 +366,4 @@
     "scope": "limb-mask AND torso-mask AND source-alpha",
     "output": "torso-inpainted.png"
   }
-}\n
+}
