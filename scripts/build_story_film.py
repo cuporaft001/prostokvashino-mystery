@@ -110,7 +110,8 @@ def compose(scene):
         for _ in range(320):
             x=rng.randrange(W); y=rng.randrange(H); r=rng.choice((1,2,3))
             draw.ellipse((x-r,y-r,x+r,y+r),fill=(255,255,255,rng.randint(80,210)))
-    # Place the actual prepared character cutouts mentioned in this scene.
+    # Keep characters on a separate transparent layer so they can move independently of the camera.
+    cast_layer=Image.new("RGBA",(W,H),(0,0,0,0))
     cast=character_paths(text)
     for j,(name,path) in enumerate(cast):
         im=Image.open(path).convert("RGBA")
@@ -119,19 +120,24 @@ def compose(scene):
         im=im.resize((int(im.width*scale),int(im.height*scale)),Image.Resampling.LANCZOS)
         x=int(W*(.17+j*(.66/max(1,len(cast)-1))))-im.width//2 if len(cast)>1 else W//2-im.width//2
         y=H-im.height-38
-        # Ground shadow and subtle separation, preserving original drawing pixels.
         shadow=Image.new("RGBA",im.size,(0,0,0,0))
         alpha=im.getchannel("A").filter(ImageFilter.GaussianBlur(16))
         shadow.putalpha(alpha.point(lambda a:int(a*.30)))
-        bg.alpha_composite(shadow,(x+18,y+18)); bg.alpha_composite(im,(x,y))
+        cast_layer.alpha_composite(shadow,(x+18,y+18)); cast_layer.alpha_composite(im,(x,y))
     # Restrained film texture and a dark lower safe area for readable documentary composition.
     overlay=Image.new("RGBA",(W,H),(0,0,0,0)); od=ImageDraw.Draw(overlay)
     od.rectangle((0,H-8,W,H),fill=(14,24,29,100))
     bg=Image.alpha_composite(bg,overlay)
     STILLS.mkdir(parents=True,exist_ok=True)
-    target=STILLS/f"{scene['index']:03d}.png"
-    bg.convert("RGB").save(target,quality=95)
-    return str(target.relative_to(ROOT))
+    base=STILLS/f"{scene['index']:03d}-background.png"
+    layer=STILLS/f"{scene['index']:03d}-characters.png"
+    preview=STILLS/f"{scene['index']:03d}.png"
+    bg.convert("RGB").save(base,quality=95)
+    cast_layer.save(layer)
+    Image.alpha_composite(bg,cast_layer).convert("RGB").save(preview,quality=95)
+    return {"still":str(preview.relative_to(ROOT)),
+            "background":str(base.relative_to(ROOT)),
+            "cast":str(layer.relative_to(ROOT))}
 
 def prepare():
     scenes=get_scenes()
@@ -141,7 +147,7 @@ def prepare():
     for s in scenes:
         s["location"]=location_for(s["description"])
         s["characters"]=[n for n,_ in character_paths(s["description"])]
-        s["still"]=compose(s)
+        s.update(compose(s))
         s["narration_words"]=len(s["narration"].split())
     WORK.mkdir(parents=True,exist_ok=True)
     (WORK/"scene-manifest.json").write_text(json.dumps({"source":str(SCRIPT.relative_to(ROOT)),"scene_count":len(scenes),"scenes":scenes},ensure_ascii=False,indent=2),encoding="utf-8")
@@ -159,12 +165,15 @@ def assemble():
     concat=WORK/"concat.txt"; rows=[]
     for i,s in enumerate(scenes):
         dur=total*weights[i]/denom
-        src=ROOT/s["still"]; dst=CLIPS/f"{i:03d}.mp4"
-        # Very slow camera drift; every shot remains tied to its exact screenplay scene.
+        bg=ROOT/s["background"]; cast=ROOT/s["cast"]; dst=CLIPS/f"{i:03d}.mp4"
+        # Character layers receive small scene-aware blocking moves, while the background has its own camera drift.
+        moving=any(v in s["description"].lower() for v in ("идёт","едет","подходит","проходит","движется","бежит","уходит","появляется","собираются"))
+        actor_x="(W-w)/2+sin(t*1.45)*54" if moving else "(W-w)/2+sin(t*0.72)*12"
+        actor_y="H-h+sin(t*3.8)*5"
         zoom="min(zoom+0.00012,1.055)" if i%2==0 else "1.045"
-        x="iw/2-(iw/zoom/2)" if i%2==0 else "(iw-iw/zoom)*on/999999"
-        vf=f"scale=2000:1125:force_original_aspect_ratio=increase,crop=2000:1125,zoompan=z='{zoom}':x='{x}':y='ih/2-(ih/zoom/2)':d=1:s=1920x1080:fps=24,format=yuv420p"
-        run(["ffmpeg","-hide_banner","-loglevel","error","-y","-loop","1","-i",str(src),"-t",f"{dur:.4f}","-vf",vf,"-r","24","-an","-c:v","libx264","-preset","veryfast","-crf","20",str(dst)])
+        cam_x="iw/2-(iw/zoom/2)" if i%2==0 else "(iw-iw/zoom)*on/999999"
+        vf=f"[0:v]scale=2000:1125:force_original_aspect_ratio=increase,crop=2000:1125[bg];[1:v]format=rgba[fg];[bg][fg]overlay=x='{actor_x}':y='{actor_y}':shortest=1,zoompan=z='{zoom}':x='{cam_x}':y='ih/2-(ih/zoom/2)':d=1:s=1920x1080:fps=24,format=yuv420p[v]"
+        run(["ffmpeg","-hide_banner","-loglevel","error","-y","-loop","1","-i",str(bg),"-loop","1","-i",str(cast),"-t",f"{dur:.4f}","-filter_complex",vf,"-map","[v]","-r","24","-an","-c:v","libx264","-preset","veryfast","-crf","20",str(dst)])
         rows.append(f"file '{dst.resolve()}'")
     concat.write_text("\n".join(rows)+"\n",encoding="utf-8")
     silent=WORK/"visual-master.mp4"
