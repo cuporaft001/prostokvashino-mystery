@@ -362,7 +362,8 @@
   ],
   "inpaint": {
     "enabled": true,
-    "masked_source_pixels": 9184,
+    "masked_source_pixels": 2535,
+    "scope": "limb-mask AND torso-mask AND source-alpha",
     "output": "torso-inpainted.png"
   }
 }\n
