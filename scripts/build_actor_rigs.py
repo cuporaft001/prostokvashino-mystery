@@ -16,7 +16,7 @@ from pathlib import Path
 from mathutils import Vector
 
 ROOT = Path(__file__).resolve().parents[1]
-ASSET = ROOT / "production/assets/characters/prepared/soviet"
+PREPARED = ROOT / "production/assets/characters/prepared"
 OUT = ROOT / "production/actor-rigs"
 FPS = 24
 FRAME_END = 96
@@ -153,6 +153,18 @@ ACTORS = {
         "acting": {"wave": "upper_arm.L", "head_tilt": 4}
     }
 }
+
+# Modern designs reuse the same per-character anatomical rig layout as a starting
+# point, but load their own original prepared artwork and save to separate projects.
+# Facial landmarks remain provisional and must be visually calibrated per source.
+for _name in ("fyodor", "matroskin", "sharik", "pechkin"):
+    _modern = dict(ACTORS[_name])
+    _modern["file"] = _name + ".png"
+    _modern["era"] = "modern"
+    _modern["display"] = _modern["display"] + " (современный)"
+    ACTORS[_name + "_modern"] = _modern
+    ACTORS[_name]["era"] = "soviet"
+    ACTORS[_name]["display"] = ACTORS[_name]["display"] + " (советский)"
 
 def reset_scene():
     bpy.ops.object.select_all(action="SELECT")
@@ -513,7 +525,7 @@ def setup_camera(width, height):
 def build_actor(actor):
     reset_scene()
     cfg = ACTORS[actor]
-    image_path = ASSET / cfg["file"]
+    image_path = PREPARED / cfg["era"] / cfg["file"]
     if not image_path.is_file():
         raise FileNotFoundError("Missing original prepared character art: " + str(image_path))
     img = bpy.data.images.load(str(image_path), check_existing=False)
@@ -581,7 +593,7 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     reports = []
     requested = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-    actors = requested or ["fyodor","matroskin","sharik","pechkin"]
+    actors = requested or ["fyodor","matroskin","sharik","pechkin","fyodor_modern","matroskin_modern","sharik_modern","pechkin_modern"]
     unknown = set(actors) - set(ACTORS)
     if unknown:
         raise SystemExit("Unknown actor(s): " + ", ".join(sorted(unknown)))
