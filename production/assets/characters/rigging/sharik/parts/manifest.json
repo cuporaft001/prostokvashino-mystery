@@ -213,7 +213,7 @@
         125,
         355,
         191,
-        389
+        385
       ],
       "canvas_pivot_px": [
         155.0,
@@ -225,7 +225,7 @@
       ],
       "depth": 0.0,
       "mask_generation": "source_alpha_and_polygon_no_padding",
-      "opaque_pixels": 1483
+      "opaque_pixels": 1266
     },
     {
       "name": "foot_L",
@@ -254,22 +254,22 @@
       "file": "thigh_R.png",
       "bone": "thigh.R",
       "bbox_px": [
-        215,
+        219,
         315,
         283,
-        369
+        365
       ],
       "canvas_pivot_px": [
         250.0,
         350.0
       ],
       "pivot_px": [
-        35.0,
+        31.0,
         35.0
       ],
       "depth": 0.01,
       "mask_generation": "source_alpha_and_polygon_no_padding",
-      "opaque_pixels": 2332
+      "opaque_pixels": 2056
     },
     {
       "name": "shin_R",
@@ -279,7 +279,7 @@
         222,
         355,
         276,
-        388
+        385
       ],
       "canvas_pivot_px": [
         260.0,
@@ -291,7 +291,7 @@
       ],
       "depth": 0.0,
       "mask_generation": "source_alpha_and_polygon_no_padding",
-      "opaque_pixels": 1016
+      "opaque_pixels": 899
     },
     {
       "name": "foot_R",
@@ -361,7 +361,8 @@
     }
   ],
   "inpaint": {
-    "enabled": false,
-    "masked_source_pixels": 0
+    "enabled": true,
+    "masked_source_pixels": 9184,
+    "output": "torso-inpainted.png"
   }
 }\n
