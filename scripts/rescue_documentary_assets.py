@@ -16,7 +16,7 @@ video_names = ["ai-anomaly","ai-fracture","intro"]
 if len(urls) != 23:
     raise SystemExit(f"Expected 23 Pikaso URLs, found {len(urls)}")
 names = [n + ".png" for n in image_names] + [n + ".mp4" for n in video_names]
-manifest = {"source_script":"scripts/build-documentary.sh","assets":[]}
+manifest = {"source_script":"scripts/build-documentary.sh","assets":[],"failures":[]}
 for index, (url, name) in enumerate(zip(urls, names), 1):
     dest = OUT / name
     if not dest.exists() or dest.stat().st_size < 1024:
