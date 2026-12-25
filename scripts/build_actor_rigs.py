@@ -11,6 +11,7 @@ import bpy
 import json
 import math
 import os
+import sys
 from pathlib import Path
 from mathutils import Vector
 
@@ -547,16 +548,19 @@ def build_actor(actor):
     out_dir = OUT / actor
     out_dir.mkdir(parents=True, exist_ok=True)
     scene = bpy.context.scene
-    # Render every second frame at half the former linear resolution. This keeps
-    # the complete 4-second acting beat while cutting preview render work by ~8x.
-    # The workflow duplicates frames to 24 fps for a standard MP4 preview.
-    for frame in range(1, FRAME_END + 1, 2):
-        scene.frame_set(frame)
-        scene.render.filepath = str(out_dir / f"frame_{(frame + 1) // 2:04d}.png")
-        bpy.ops.render.render(write_still=True)
-
+    # Checkpoint the editable rig BEFORE rendering any preview frames. If rendering
+    # is interrupted, the character project is still preserved on disk.
     rig_path = out_dir / (actor + "_actor_rig.blend")
     bpy.ops.wm.save_as_mainfile(filepath=str(rig_path))
+    (out_dir / "rig-checkpoint.json").write_text(json.dumps({
+        "actor": actor, "rig_saved": True, "source": str(image_path.relative_to(ROOT))
+    }, ensure_ascii=False, indent=2), encoding="utf-8")
+    # Only 24 pose samples per character; FFmpeg creates a standard 24-fps preview.
+    for frame in range(1, FRAME_END + 1, 4):
+        scene.frame_set(frame)
+        scene.render.filepath = str(out_dir / f"frame_{(frame + 3) // 4:04d}.png")
+        bpy.ops.render.render(write_still=True)
+
     report = {
         "actor": actor, "display_name": cfg["display"],
         "source": str(image_path.relative_to(ROOT)),
@@ -576,7 +580,12 @@ def build_actor(actor):
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     reports = []
-    for actor in ("fyodor","matroskin","sharik","pechkin"):
+    requested = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    actors = requested or ["fyodor","matroskin","sharik","pechkin"]
+    unknown = set(actors) - set(ACTORS)
+    if unknown:
+        raise SystemExit("Unknown actor(s): " + ", ".join(sorted(unknown)))
+    for actor in actors:
         reports.append(build_actor(actor))
     summary = {"actors": reports, "status": "generated"}
     (OUT / "actor-rig-manifest.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
