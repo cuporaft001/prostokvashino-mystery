@@ -147,7 +147,7 @@ def alpha_contour_mask(source_alpha, region, padding_px, label):
     return full
 
 def generate_cutouts(actor,cfg):
-    """Create RGBA parts from alpha ROIs or authored seam polygons; optionally inpaint torso holes."""
+    """Create RGBA parts without mutating rig.json; derived geometry goes to manifest.json."""
     import cv2
     import numpy as np
     rgba=Image.open(ROOT/cfg["source_image"]).convert("RGBA")
@@ -162,11 +162,9 @@ def generate_cutouts(actor,cfg):
     default_padding=int(cfg.get("mask_padding_px",5))
     if not 0 <= default_padding <= 32:
         raise ValueError(f"{actor}: mask_padding_px must be between 0 and 32")
+    manifest_parts=[]
     for part in parts:
         label=f'{actor}/{part.get("name")}'
-        # Build the silhouette from source alpha/ROI first. A polygon, when
-        # present alongside alpha_region_px, is a seam clip, never a replacement
-        # for the character's antialiased outer contour.
         if "alpha_region_px" in part:
             mask_np=alpha_contour_mask(source_np[:,:,3],part["alpha_region_px"],int(part.get("padding_px",default_padding)),label)
             mode="alpha_roi"
@@ -181,23 +179,29 @@ def generate_cutouts(actor,cfg):
             mode += "_clipped_by_polygon"
         if not np.any(mask_np):
             raise ValueError(f"{label}: alpha AND polygon produced an empty mask")
-        layer=rgba.copy()
-        layer.putalpha(Image.composite(layer.getchannel("A"),Image.new("L",(width,height),0),Image.fromarray(mask_np)))
         bbox=Image.fromarray(mask_np).getbbox()
         if not bbox:
             raise ValueError(f"{label}: empty mask")
-        filename=part.get("file",f'{part["name"]}.png')
-        layer.crop(bbox).save(parts_dir/filename,optimize=True)
-        source_pivot=part.get("canvas_pivot_px",part.get("pivot_px"))
+        source_pivot=part.get("source_pivot_px",part.get("pivot_px"))
         if not isinstance(source_pivot,list) or len(source_pivot)!=2 or not all(isinstance(v,(int,float)) for v in source_pivot):
-            raise ValueError(f"{label}: pivot_px [x,y] must be explicitly authored in source-image pixels")
+            raise ValueError(f"{label}: source pivot_px [x,y] must be explicitly authored in source-image pixels")
         px,py=source_pivot
-        part["canvas_pivot_px"]=[float(px),float(py)]
-        part["pivot_px"]=[float(px-bbox[0]),float(py-bbox[1])]
-        part["mask_generation"]=mode
-        part["mask_bbox_px"]=list(bbox)
+        if not (bbox[0] <= px <= bbox[2] and bbox[1] <= py <= bbox[3]):
+            raise ValueError(f"{label}: source pivot {source_pivot} falls outside cutout bbox {bbox}")
+        filename=part.get("file",f'{part["name"]}.png')
+        layer=rgba.copy()
+        layer.putalpha(Image.composite(layer.getchannel("A"),Image.new("L",(width,height),0),Image.fromarray(mask_np)))
+        layer.crop(bbox).save(parts_dir/filename,optimize=True)
         if part.get("remove_from_torso",False):
             inpaint_mask=cv2.bitwise_or(inpaint_mask,mask_np)
+        manifest_parts.append({
+            "name":part["name"],"file":filename,"bone":part["bone"],
+            "bbox_px":list(bbox),"canvas_pivot_px":[float(px),float(py)],
+            "pivot_px":[float(px-bbox[0]),float(py-bbox[1])],
+            "depth":float(part.get("depth",0.0)),"mask_generation":mode,
+            "opaque_pixels":int(np.count_nonzero(mask_np))
+        })
+    inpaint_info={"enabled":bool(inpaint_mask.any()),"masked_source_pixels":int(np.count_nonzero(inpaint_mask))}
     if inpaint_mask.any():
         inpaint_mask=cv2.bitwise_and(inpaint_mask,source_np[:,:,3])
         if inpaint_mask.any():
@@ -205,9 +209,12 @@ def generate_cutouts(actor,cfg):
             repaired=cv2.inpaint(bgr,inpaint_mask,int(cfg.get("inpaint_radius_px",5)),cv2.INPAINT_TELEA)
             repaired_rgb=cv2.cvtColor(repaired,cv2.COLOR_BGR2RGB)
             Image.fromarray(np.dstack((repaired_rgb,source_np[:,:,3])),mode="RGBA").save(parts_dir/"torso-inpainted.png",optimize=True)
-    cfg["status"]="cutout_layers_generated_pending_visual_review"
-    (RIG_ROOT/actor/"rig.json").write_text(json.dumps(cfg,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
-    print(f"CUTOUTS {actor}: {len(parts)} layers; auto_alpha={sum(1 for p in parts if p.get('mask_generation')=='alpha_contour')}; inpaint={'yes' if inpaint_mask.any() else 'not configured'}")
+            inpaint_info["output"]="torso-inpainted.png"
+    manifest={"actor":actor,"source_image":cfg["source_image"],"canvas_px":[width,height],
+              "coordinate_source":"rig.json (read-only; all derived crop/pivot values live here)",
+              "parts":manifest_parts,"inpaint":inpaint_info}
+    (parts_dir/"manifest.json").write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+"\\n",encoding="utf-8")
+    print(f"CUTOUTS {actor}: {len(parts)} layers; manifest written; inpaint={'yes' if inpaint_info['enabled'] else 'not configured'}")
 
 def make_contact_sheet(actor, cfg, out_dir):
     """Render generated RGBA layers separately on checkerboard, with depth labels."""
