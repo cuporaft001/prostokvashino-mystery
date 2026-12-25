@@ -515,7 +515,7 @@
     "grid_step_px": 50,
     "show_bone_endpoints": true
   },
-  "landmark_status": "anatomical_pivot_draft_visual_review",
+  "landmark_status": "draft_visual_estimates",
   "landmark_note": "Pivot and bone endpoints were revised from the 418x425 source image and the 10px joint atlas. These are visual draft landmarks, not pixel-verified ground truth; review the atlas before mask_polygon authoring. No mask_polygon, inpaint, cutout PNG, or Blender output was changed/generated.",
   "mask_padding_px": 5
 }
