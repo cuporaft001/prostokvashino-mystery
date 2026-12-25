@@ -188,11 +188,12 @@ def generate_cutouts(actor,cfg):
             raise ValueError(f"{label}: empty mask")
         filename=part.get("file",f'{part["name"]}.png')
         layer.crop(bbox).save(parts_dir/filename,optimize=True)
-        if "pivot_px" not in part or not isinstance(part["pivot_px"],list) or len(part["pivot_px"])!=2:
+        source_pivot=part.get("canvas_pivot_px",part.get("pivot_px"))
+        if not isinstance(source_pivot,list) or len(source_pivot)!=2 or not all(isinstance(v,(int,float)) for v in source_pivot):
             raise ValueError(f"{label}: pivot_px [x,y] must be explicitly authored in source-image pixels")
-        px,py=part["pivot_px"]
-        part["pivot_px"]=[float(px-bbox[0]),float(py-bbox[1])]
+        px,py=source_pivot
         part["canvas_pivot_px"]=[float(px),float(py)]
+        part["pivot_px"]=[float(px-bbox[0]),float(py-bbox[1])]
         part["mask_generation"]=mode
         part["mask_bbox_px"]=list(bbox)
         if part.get("remove_from_torso",False):
