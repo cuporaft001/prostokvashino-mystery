@@ -57,7 +57,8 @@ jobs:
             test -s "$dir/${actor}_actor_rig.blend"
             test -s "$dir/validation.json"
             test -s "$dir/frame_0001.png"
-            ffmpeg -hide_banner -loglevel error -y -framerate 12 -start_number 1 -i "$dir/frame_%04d.png" -frames:v 48 -vf fps=24 -c:v libx264 -preset veryfast -crf 20 -pix_fmt yuv420p "$dir/acting-preview.mp4"
+            test -s "$dir/rig-checkpoint.json"
+            ffmpeg -hide_banner -loglevel error -y -framerate 6 -start_number 1 -i "$dir/frame_%04d.png" -frames:v 24 -vf fps=24 -c:v libx264 -preset veryfast -crf 20 -pix_fmt yuv420p "$dir/acting-preview.mp4"
             ffprobe -v error -select_streams v:0 -show_entries stream=codec_name,width,height,r_frame_rate -show_entries format=duration -of json "$dir/acting-preview.mp4" > "$dir/video-validation.json"
             python3 - "$dir/video-validation.json" <<'PY'
           import json,sys
