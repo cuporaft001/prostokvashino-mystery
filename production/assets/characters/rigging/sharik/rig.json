@@ -252,7 +252,41 @@
         195
       ],
       "padding_px": 5,
-      "depth": -0.06
+      "depth": -0.06,
+      "mask_polygon": [
+        [
+          100,
+          0
+        ],
+        [
+          310,
+          0
+        ],
+        [
+          310,
+          165
+        ],
+        [
+          270,
+          185
+        ],
+        [
+          230,
+          195
+        ],
+        [
+          185,
+          195
+        ],
+        [
+          140,
+          185
+        ],
+        [
+          105,
+          165
+        ]
+      ]
     },
     {
       "name": "torso",
@@ -269,7 +303,49 @@
         355
       ],
       "padding_px": 7,
-      "depth": 0.02
+      "depth": 0.02,
+      "mask_polygon": [
+        [
+          165,
+          175
+        ],
+        [
+          235,
+          175
+        ],
+        [
+          255,
+          205
+        ],
+        [
+          260,
+          270
+        ],
+        [
+          240,
+          330
+        ],
+        [
+          225,
+          390
+        ],
+        [
+          170,
+          390
+        ],
+        [
+          155,
+          345
+        ],
+        [
+          150,
+          285
+        ],
+        [
+          155,
+          220
+        ]
+      ]
     },
     {
       "name": "upper_arm_L",
@@ -286,7 +362,37 @@
         265
       ],
       "padding_px": 6,
-      "depth": 0.04
+      "depth": 0.04,
+      "mask_polygon": [
+        [
+          105,
+          210
+        ],
+        [
+          145,
+          195
+        ],
+        [
+          165,
+          195
+        ],
+        [
+          175,
+          220
+        ],
+        [
+          165,
+          245
+        ],
+        [
+          130,
+          250
+        ],
+        [
+          105,
+          245
+        ]
+      ]
     },
     {
       "name": "forearm_L",
@@ -303,7 +409,37 @@
         285
       ],
       "padding_px": 7,
-      "depth": -0.02
+      "depth": -0.02,
+      "mask_polygon": [
+        [
+          45,
+          205
+        ],
+        [
+          75,
+          205
+        ],
+        [
+          105,
+          212
+        ],
+        [
+          112,
+          232
+        ],
+        [
+          105,
+          250
+        ],
+        [
+          75,
+          250
+        ],
+        [
+          45,
+          240
+        ]
+      ]
     },
     {
       "name": "hand_L",
@@ -320,7 +456,37 @@
         275
       ],
       "padding_px": 5,
-      "depth": -0.05
+      "depth": -0.05,
+      "mask_polygon": [
+        [
+          0,
+          185
+        ],
+        [
+          35,
+          185
+        ],
+        [
+          52,
+          198
+        ],
+        [
+          58,
+          220
+        ],
+        [
+          50,
+          245
+        ],
+        [
+          25,
+          255
+        ],
+        [
+          0,
+          250
+        ]
+      ]
     },
     {
       "name": "upper_arm_R",
@@ -337,7 +503,41 @@
         265
       ],
       "padding_px": 6,
-      "depth": 0.04
+      "depth": 0.04,
+      "mask_polygon": [
+        [
+          265,
+          195
+        ],
+        [
+          285,
+          195
+        ],
+        [
+          320,
+          205
+        ],
+        [
+          335,
+          220
+        ],
+        [
+          325,
+          245
+        ],
+        [
+          295,
+          250
+        ],
+        [
+          265,
+          245
+        ],
+        [
+          255,
+          220
+        ]
+      ]
     },
     {
       "name": "forearm_R",
@@ -354,7 +554,41 @@
         280
       ],
       "padding_px": 7,
-      "depth": -0.02
+      "depth": -0.02,
+      "mask_polygon": [
+        [
+          320,
+          205
+        ],
+        [
+          350,
+          195
+        ],
+        [
+          375,
+          200
+        ],
+        [
+          380,
+          225
+        ],
+        [
+          370,
+          245
+        ],
+        [
+          345,
+          250
+        ],
+        [
+          320,
+          245
+        ],
+        [
+          312,
+          225
+        ]
+      ]
     },
     {
       "name": "hand_R",
@@ -371,7 +605,41 @@
         265
       ],
       "padding_px": 5,
-      "depth": -0.05
+      "depth": -0.05,
+      "mask_polygon": [
+        [
+          350,
+          170
+        ],
+        [
+          385,
+          175
+        ],
+        [
+          410,
+          195
+        ],
+        [
+          418,
+          220
+        ],
+        [
+          405,
+          245
+        ],
+        [
+          380,
+          250
+        ],
+        [
+          365,
+          235
+        ],
+        [
+          360,
+          210
+        ]
+      ]
     },
     {
       "name": "thigh_L",
@@ -388,7 +656,41 @@
         375
       ],
       "padding_px": 7,
-      "depth": 0.03
+      "depth": 0.03,
+      "mask_polygon": [
+        [
+          115,
+          320
+        ],
+        [
+          145,
+          315
+        ],
+        [
+          170,
+          325
+        ],
+        [
+          190,
+          345
+        ],
+        [
+          195,
+          370
+        ],
+        [
+          180,
+          390
+        ],
+        [
+          145,
+          385
+        ],
+        [
+          120,
+          365
+        ]
+      ]
     },
     {
       "name": "shin_L",
@@ -405,7 +707,41 @@
         415
       ],
       "padding_px": 7,
-      "depth": 0.01
+      "depth": 0.01,
+      "mask_polygon": [
+        [
+          135,
+          350
+        ],
+        [
+          160,
+          345
+        ],
+        [
+          185,
+          355
+        ],
+        [
+          195,
+          380
+        ],
+        [
+          185,
+          400
+        ],
+        [
+          160,
+          405
+        ],
+        [
+          140,
+          390
+        ],
+        [
+          125,
+          370
+        ]
+      ]
     },
     {
       "name": "foot_L",
@@ -422,7 +758,41 @@
         425
       ],
       "padding_px": 5,
-      "depth": -0.04
+      "depth": -0.04,
+      "mask_polygon": [
+        [
+          105,
+          375
+        ],
+        [
+          140,
+          375
+        ],
+        [
+          175,
+          382
+        ],
+        [
+          195,
+          395
+        ],
+        [
+          205,
+          415
+        ],
+        [
+          180,
+          424
+        ],
+        [
+          125,
+          420
+        ],
+        [
+          105,
+          405
+        ]
+      ]
     },
     {
       "name": "thigh_R",
@@ -439,7 +809,41 @@
         375
       ],
       "padding_px": 7,
-      "depth": 0.03
+      "depth": 0.03,
+      "mask_polygon": [
+        [
+          225,
+          320
+        ],
+        [
+          250,
+          315
+        ],
+        [
+          275,
+          325
+        ],
+        [
+          290,
+          345
+        ],
+        [
+          285,
+          370
+        ],
+        [
+          265,
+          390
+        ],
+        [
+          235,
+          385
+        ],
+        [
+          215,
+          365
+        ]
+      ]
     },
     {
       "name": "shin_R",
@@ -456,7 +860,41 @@
         415
       ],
       "padding_px": 7,
-      "depth": 0.01
+      "depth": 0.01,
+      "mask_polygon": [
+        [
+          235,
+          350
+        ],
+        [
+          260,
+          345
+        ],
+        [
+          285,
+          355
+        ],
+        [
+          295,
+          380
+        ],
+        [
+          280,
+          400
+        ],
+        [
+          255,
+          405
+        ],
+        [
+          235,
+          390
+        ],
+        [
+          220,
+          370
+        ]
+      ]
     },
     {
       "name": "foot_R",
@@ -473,7 +911,41 @@
         425
       ],
       "padding_px": 5,
-      "depth": -0.04
+      "depth": -0.04,
+      "mask_polygon": [
+        [
+          215,
+          375
+        ],
+        [
+          250,
+          375
+        ],
+        [
+          285,
+          382
+        ],
+        [
+          305,
+          395
+        ],
+        [
+          315,
+          415
+        ],
+        [
+          290,
+          424
+        ],
+        [
+          235,
+          420
+        ],
+        [
+          215,
+          405
+        ]
+      ]
     },
     {
       "name": "tail_base",
@@ -490,7 +962,41 @@
         375
       ],
       "padding_px": 7,
-      "depth": 0.05
+      "depth": 0.05,
+      "mask_polygon": [
+        [
+          50,
+          320
+        ],
+        [
+          85,
+          315
+        ],
+        [
+          120,
+          325
+        ],
+        [
+          145,
+          340
+        ],
+        [
+          150,
+          360
+        ],
+        [
+          125,
+          375
+        ],
+        [
+          90,
+          380
+        ],
+        [
+          60,
+          365
+        ]
+      ]
     },
     {
       "name": "tail_tip",
@@ -507,7 +1013,41 @@
         395
       ],
       "padding_px": 6,
-      "depth": -0.01
+      "depth": -0.01,
+      "mask_polygon": [
+        [
+          45,
+          295
+        ],
+        [
+          75,
+          300
+        ],
+        [
+          105,
+          315
+        ],
+        [
+          125,
+          335
+        ],
+        [
+          115,
+          355
+        ],
+        [
+          90,
+          360
+        ],
+        [
+          65,
+          350
+        ],
+        [
+          50,
+          330
+        ]
+      ]
     }
   ],
   "source_image": "production/assets/characters/prepared/soviet/sharik.png",
@@ -516,6 +1056,6 @@
     "show_bone_endpoints": true
   },
   "landmark_status": "draft_visual_estimates",
-  "landmark_note": "Draft visual landmarks updated after joint-atlas review: both shoulder pivots moved down 10 source px to y=220. All pivots remain provisional pending visual approval. Seam polygons are not yet authored; do not generate cutouts, inpaint, or Blender rig until polygons are reviewed.",
+  "landmark_note": "Draft seam polygons authored for first visual cutout review only. Polygon masks intersect source alpha directly and do not use ROI dilation. Review contact sheet for overlap, missing pixels, and seam placement; do not enable inpaint or build Blender rig yet.",
   "mask_padding_px": 5
 }
