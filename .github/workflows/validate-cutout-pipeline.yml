@@ -1,0 +1,46 @@
+name: Validate cut-out rig pipeline
+
+on:
+  push:
+    branches: [feature/rig-pipeline]
+    paths:
+      - "scripts/build_cutout_rig.py"
+      - "production/assets/characters/rigging/**"
+      - ".github/workflows/validate-cutout-pipeline.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-cutout-configs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile cut-out builder
+        run: python3 -m py_compile scripts/build_cutout_rig.py
+      - name: Validate schema and all eight actor templates
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          root = Path("production/assets/characters/rigging")
+          schema = json.loads((root / "cutout-config.schema.json").read_text())
+          assert schema["title"] == "2D cut-out character rig configuration"
+          actors = ("fyodor", "matroskin", "sharik", "pechkin",
+                    "fyodor_modern", "matroskin_modern", "sharik_modern", "pechkin_modern")
+          for actor in actors:
+              path = root / actor / "rig.json"
+              cfg = json.loads(path.read_text())
+              assert cfg["actor"] == actor, path
+              assert cfg["status"] == "template_only_not_a_rig", path
+              names = {b["name"] for b in cfg["bones"]}
+              assert len(names) == len(cfg["bones"]), path
+              for bone in cfg["bones"]:
+                  assert bone["parent"] is None or bone["parent"] in names, (path, bone)
+                  assert bone["head"] is None and bone["tail"] is None, "Templates must not pretend to contain measured landmarks"
+              assert cfg["canvas_px"] == {"width": 0, "height": 0}
+              assert cfg["parts"] == [], "No cut-out PNGs exist yet; do not mark template complete"
+              print("PASS TEMPLATE", actor, "bones", len(names), "parts", len(cfg["parts"]))
+          print("PASS: schema parses, builder compiles, all eight templates are explicitly incomplete.")
+          PY
