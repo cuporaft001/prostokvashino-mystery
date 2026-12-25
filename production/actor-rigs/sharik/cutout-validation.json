@@ -90,18 +90,33 @@
     }
   ],
   "face_variant_layers": [
+    "sharik_face_eyes_open",
     "sharik_face_eyes_blink",
     "sharik_face_eyes_laugh",
-    "sharik_face_eyes_open",
     "sharik_face_mouth_closed",
     "sharik_face_mouth_open_a",
     "sharik_face_mouth_open_o",
     "sharik_face_mouth_smile"
   ],
   "face_controls": {
-    "eye_index": 0,
-    "mouth_index": 0,
-    "emotion_preset": 0
+    "emotion_preset": {
+      "0": "neutral",
+      "1": "joy",
+      "2": "surprise",
+      "-1": "manual"
+    },
+    "eye_index": {
+      "0": "open",
+      "1": "blink",
+      "2": "laugh"
+    },
+    "mouth_index": {
+      "0": "closed",
+      "1": "open_a",
+      "2": "open_o",
+      "3": "smile"
+    },
+    "default_emotion_preset": 0
   },
   "test_background_rgb": [
     0.5,
