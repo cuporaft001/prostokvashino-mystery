@@ -2,6 +2,12 @@ name: Build 30-minute documentary film
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/build-documentary.sh"
+      - ".github/workflows/build-documentary.yml"
+      - "production/assets/documentary-source/**"
 
 permissions:
   contents: read
