@@ -59,7 +59,7 @@ jobs:
           assert 'or "нов" in t' not in p
           assert '"современная версия"' in p
           full=Path("docs/full-documentary-script.md").read_text()
-          assert "друзья погибают" in full
+          assert "друзья Фёдора погибают" in full
           assert "Второй шанс Печкину" in full
           assert "Временная петля" in full
           assert "мультвселенной" not in full
