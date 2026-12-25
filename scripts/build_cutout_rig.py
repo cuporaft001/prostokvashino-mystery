@@ -101,18 +101,23 @@ def make_armature(actor, cfg, width, height, scale):
     return arm
 
 def sprite_material(name, image):
+    """Unlit emission sprite with alpha preserved for pixel-faithful 2D renders."""
     mat = bpy.data.materials.new(name)
     mat.use_nodes = True
     nodes = mat.node_tree.nodes
     nodes.clear()
     out = nodes.new("ShaderNodeOutputMaterial")
-    bsdf = nodes.new("ShaderNodeBsdfPrincipled")
+    emission = nodes.new("ShaderNodeEmission")
     tex = nodes.new("ShaderNodeTexImage")
+    transparent = nodes.new("ShaderNodeBsdfTransparent")
+    mix = nodes.new("ShaderNodeMixShader")
     tex.image = image
-    tex.interpolation = "Linear"
-    mat.node_tree.links.new(tex.outputs["Color"], bsdf.inputs["Base Color"])
-    mat.node_tree.links.new(tex.outputs["Alpha"], bsdf.inputs["Alpha"])
-    mat.node_tree.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
+    tex.interpolation = "Closest"
+    mat.node_tree.links.new(tex.outputs["Color"], emission.inputs["Color"])
+    mat.node_tree.links.new(tex.outputs["Alpha"], mix.inputs[0])
+    mat.node_tree.links.new(transparent.outputs["BSDF"], mix.inputs[1])
+    mat.node_tree.links.new(emission.outputs["Emission"], mix.inputs[2])
+    mat.node_tree.links.new(mix.outputs["Shader"], out.inputs["Surface"])
     if hasattr(mat, "surface_render_method"):
         mat.surface_render_method = "DITHERED"
     elif hasattr(mat, "blend_method"):
@@ -121,6 +126,10 @@ def sprite_material(name, image):
 
 def make_sprite(actor, part, arm, width, height, scale):
     path = RIG_ROOT / actor / part["file"]
+    if part["name"] == "torso":
+        repaired = RIG_ROOT / actor / "parts" / "torso-inpainted.png"
+        if repaired.is_file():
+            path = repaired
     image = bpy.data.images.load(str(path), check_existing=False)
     image.alpha_mode = "STRAIGHT"
     image.pack()
@@ -191,6 +200,36 @@ def build(actor):
     out = OUT_ROOT / actor
     out.mkdir(parents=True, exist_ok=True)
     blend = out / (actor + "_cutout_rig.blend")
+    # Deterministic unlit render setup and two diagnostic poses.
+    scene.view_settings.view_transform = "Standard"
+    scene.view_settings.look = "None"
+    scene.view_settings.exposure = 0.0
+    scene.view_settings.gamma = 1.0
+    scene.render.image_settings.color_mode = "RGBA"
+    scene.camera.data.lens = 50
+    scene.render.filepath = str((RIG_ROOT / "previews" / f"{actor}-neutral.png"))
+    bpy.context.view_layer.update()
+    bpy.ops.render.render(write_still=True)
+
+    pose_angles = {
+        "upper_arm.L": -0.45, "forearm.L": -0.65,
+        "upper_arm.R": 0.45, "forearm.R": 0.65,
+        "head": -0.12, "tail.base": -0.35, "tail.tip": -0.55,
+        "thigh.L": -0.10, "shin.L": 0.15,
+        "thigh.R": 0.10, "shin.R": -0.15
+    }
+    for bone_name, angle in pose_angles.items():
+        if bone_name in arm.pose.bones:
+            arm.pose.bones[bone_name].rotation_mode = "XYZ"
+            arm.pose.bones[bone_name].rotation_euler[1] = angle
+    bpy.context.view_layer.update()
+    scene.render.filepath = str((RIG_ROOT / "previews" / f"{actor}-control-pose.png"))
+    bpy.ops.render.render(write_still=True)
+    # Save the rig in its neutral pose, not the diagnostic pose.
+    for pose_bone in arm.pose.bones:
+        pose_bone.rotation_euler = (0.0, 0.0, 0.0)
+    bpy.context.view_layer.update()
+    bpy.ops.wm.save_as_mainfile(filepath=str(blend))
     bpy.ops.wm.save_as_mainfile(filepath=str(blend))
     report = {
         "actor": actor,
