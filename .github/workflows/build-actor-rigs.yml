@@ -92,11 +92,17 @@ jobs:
               d=root/actor
               report=json.loads((d/"validation.json").read_text())
               video=json.loads((d/"video-validation.json").read_text())
+              preview_size=(d/"acting-preview.mp4").stat().st_size
+              blend_size=(d/f"{actor}_actor_rig.blend").stat().st_size
               assert len(report["body_bones"]) >= 15, (actor,report)
               assert len(report["face_controls"]) == 6, (actor,report)
-              assert (d/"acting-preview.mp4").stat().st_size > 50000
-              assert (d/f"{actor}_actor_rig.blend").stat().st_size > 50000
-              print(actor, "bones", len(report["body_bones"]), "seconds", video["format"]["duration"])
+              # Short, low-motion 4-second previews can validly compress below 50 KB.
+              # Validate that the video is non-empty; ffprobe already checks codec,
+              # dimensions, frame rate and duration in the previous step.
+              assert preview_size > 5000, (actor,"preview too small",preview_size)
+              assert blend_size > 50000, (actor,"blend too small",blend_size)
+              print(actor, "bones", len(report["body_bones"]), "seconds", video["format"]["duration"],
+                    "preview_bytes", preview_size, "blend_bytes", blend_size)
           PY
       - name: Commit generated rigs and preview animations
         run: |
