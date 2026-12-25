@@ -37,7 +37,7 @@
         152,
         175,
         261,
-        346
+        366
       ],
       "canvas_pivot_px": [
         205.0,
@@ -49,7 +49,7 @@
       ],
       "depth": 0.02,
       "mask_generation": "source_alpha_and_polygon_no_padding",
-      "opaque_pixels": 12310
+      "opaque_pixels": 13903
     },
     {
       "name": "upper_arm_L",
@@ -213,7 +213,7 @@
         125,
         355,
         191,
-        385
+        391
       ],
       "canvas_pivot_px": [
         155.0,
@@ -225,7 +225,7 @@
       ],
       "depth": 0.0,
       "mask_generation": "source_alpha_and_polygon_no_padding",
-      "opaque_pixels": 1266
+      "opaque_pixels": 1528
     },
     {
       "name": "foot_L",
@@ -233,7 +233,7 @@
       "bone": "foot.L",
       "bbox_px": [
         110,
-        385,
+        380,
         206,
         423
       ],
@@ -243,11 +243,11 @@
       ],
       "pivot_px": [
         65.0,
-        10.0
+        15.0
       ],
       "depth": -0.01,
       "mask_generation": "source_alpha_and_polygon_no_padding",
-      "opaque_pixels": 2606
+      "opaque_pixels": 2701
     },
     {
       "name": "thigh_R",
@@ -279,7 +279,7 @@
         222,
         355,
         276,
-        385
+        389
       ],
       "canvas_pivot_px": [
         260.0,
@@ -291,7 +291,7 @@
       ],
       "depth": 0.0,
       "mask_generation": "source_alpha_and_polygon_no_padding",
-      "opaque_pixels": 899
+      "opaque_pixels": 961
     },
     {
       "name": "foot_R",
@@ -299,7 +299,7 @@
       "bone": "foot.R",
       "bbox_px": [
         215,
-        385,
+        380,
         291,
         424
       ],
@@ -309,11 +309,11 @@
       ],
       "pivot_px": [
         40.0,
-        10.0
+        15.0
       ],
       "depth": -0.01,
       "mask_generation": "source_alpha_and_polygon_no_padding",
-      "opaque_pixels": 2093
+      "opaque_pixels": 2225
     },
     {
       "name": "tail_base",
@@ -362,7 +362,7 @@
   ],
   "inpaint": {
     "enabled": true,
-    "masked_source_pixels": 1313,
+    "masked_source_pixels": 628,
     "scope": "limb-mask AND torso-mask AND source-alpha",
     "output": "torso-inpainted.png"
   }
