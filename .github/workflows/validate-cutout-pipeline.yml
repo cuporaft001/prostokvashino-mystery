@@ -5,6 +5,7 @@ on:
     branches: [feature/rig-pipeline]
     paths:
       - "scripts/build_cutout_rig.py"
+      - "scripts/build_rig_batch.py"
       - "scripts/generate_preview_grid.py"
       - "scripts/generate_face_variants.py"
       - "production/assets/characters/rigging/**"
@@ -87,9 +88,9 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y blender libegl1 libgl1
-      - name: Build Sharik cutout rig and render two diagnostic poses
+      - name: Build all eligible character rigs and facial layers in one Blender run
         run: |
-          blender --background --factory-startup --python-exit-code 1 --python scripts/build_cutout_rig.py -- sharik
+          blender --background --factory-startup --python-exit-code 1 --python scripts/build_rig_batch.py
       - name: Commit coordinate and cutout previews
         run: |
           git config user.name "github-actions[bot]"
@@ -97,7 +98,7 @@ jobs:
           git add production/assets/characters/rigging/previews/
           git add production/assets/characters/rigging/sharik/rig.json
           git add production/assets/characters/rigging/sharik/parts/
-          git add production/actor-rigs/sharik/ production/assets/characters/rigging/previews/sharik-neutral.png production/assets/characters/rigging/previews/sharik-control-pose.png
+          git add production/actor-rigs/ production/assets/characters/rigging/previews/
           if git diff --cached --quiet; then
             echo "No preview changes."
             exit 0
@@ -112,7 +113,7 @@ jobs:
           git add production/assets/characters/rigging/previews/
           git add production/assets/characters/rigging/sharik/rig.json
           git add production/assets/characters/rigging/sharik/parts/
-          git add production/actor-rigs/sharik/
+          git add production/actor-rigs/
           if git diff --cached --quiet; then
             echo "Generated outputs already match branch."
             exit 0
