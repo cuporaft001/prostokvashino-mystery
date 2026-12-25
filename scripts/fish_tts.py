@@ -41,7 +41,7 @@ for line in lines:
     if not line or (line.startswith("[") and line.endswith("]")):
         continue
     clean.append(line)
-text = re.sub(r"\s+", " ", " ".join(lines)).strip()
+text = re.sub(r"\s+", " ", " ".join(clean)).strip()
 if not text:
     raise SystemExit("Narration script is empty.")
 
