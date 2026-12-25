@@ -72,7 +72,7 @@
       "parent": "spine",
       "head": [
         0.39474,
-        0.49412
+        0.51765
       ],
       "tail": [
         0.2512,
@@ -108,7 +108,7 @@
       "parent": "spine",
       "head": [
         0.63397,
-        0.49412
+        0.51765
       ],
       "tail": [
         0.76555,
@@ -277,7 +277,7 @@
       "bone": "upper_arm.L",
       "pivot_px": [
         165,
-        210
+        220
       ],
       "alpha_region_px": [
         105,
@@ -328,7 +328,7 @@
       "bone": "upper_arm.R",
       "pivot_px": [
         265,
-        210
+        220
       ],
       "alpha_region_px": [
         215,
@@ -516,6 +516,6 @@
     "show_bone_endpoints": true
   },
   "landmark_status": "draft_visual_estimates",
-  "landmark_note": "Pivot and bone endpoints were revised from the 418x425 source image and the 10px joint atlas. These are visual draft landmarks, not pixel-verified ground truth; review the atlas before mask_polygon authoring. No mask_polygon, inpaint, cutout PNG, or Blender output was changed/generated.",
+  "landmark_note": "Draft visual landmarks updated after joint-atlas review: both shoulder pivots moved down 10 source px to y=220. All pivots remain provisional pending visual approval. Seam polygons are not yet authored; do not generate cutouts, inpaint, or Blender rig until polygons are reviewed.",
   "mask_padding_px": 5
 }
