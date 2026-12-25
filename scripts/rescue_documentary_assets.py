@@ -4,6 +4,7 @@ from __future__ import annotations
 import hashlib, json, re, shutil, subprocess, time
 from pathlib import Path
 from urllib.request import Request, urlopen
+from urllib.error import HTTPError
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / "scripts" / "build-documentary.sh"
@@ -42,6 +43,8 @@ for index, (url, name) in enumerate(zip(urls, names), 1):
                 break
             except Exception as exc:
                 last = exc
+                if isinstance(exc, HTTPError) and exc.code in (403, 404):
+                    break
                 time.sleep(2 ** min(attempt, 3))
         if last:
             manifest["failures"].append({"file":name,"error":str(last)})
