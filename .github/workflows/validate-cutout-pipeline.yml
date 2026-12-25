@@ -34,14 +34,19 @@ jobs:
               path = root / actor / "rig.json"
               cfg = json.loads(path.read_text())
               assert cfg["actor"] == actor, path
-              assert cfg["status"] == "template_only_not_a_rig", path
+              assert cfg["status"] in ("template_only_not_a_rig", "landmarks_draft_pending_visual_review", "blocked_pose_reference_contains_bicycle"), path
               names = {b["name"] for b in cfg["bones"]}
               assert len(names) == len(cfg["bones"]), path
               for bone in cfg["bones"]:
                   assert bone["parent"] is None or bone["parent"] in names, (path, bone)
-                  assert bone["head"] is None and bone["tail"] is None, "Templates must not pretend to contain measured landmarks"
+                  if cfg["landmark_status"] == "draft_visual_estimates":
+                      for key in ("head", "tail"):
+                          point = bone[key]
+                          assert isinstance(point, list) and len(point) == 2 and all(isinstance(v, (int, float)) and 0 <= v <= 1 for v in point), (path, bone, key)
+                  else:
+                      assert bone["head"] is None and bone["tail"] is None, "Unmeasured templates must not pretend to contain landmarks"
               assert cfg["canvas_px"]["width"] > 0 and cfg["canvas_px"]["height"] > 0
-              assert cfg["landmark_status"] == "not_measured"
+              assert cfg["landmark_status"] in ("not_measured", "draft_visual_estimates")
               assert cfg["parts"] == [], "No cut-out PNGs exist yet; do not mark template complete"
               print("PASS TEMPLATE", actor, "bones", len(names), "parts", len(cfg["parts"]))
           print("PASS: schema parses, builder compiles, all eight templates are explicitly incomplete.")
