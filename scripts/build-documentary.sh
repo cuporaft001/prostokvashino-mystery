@@ -4,6 +4,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 OUT="build/film"
+SOURCE_ASSETS="production/assets/documentary-source"
 ASSETS="$OUT/stills"
 CARDS="$OUT/cards"
 CLIPS="$OUT/clips"
@@ -47,7 +48,12 @@ urls=(
 names=(village empty_room staff forest post_office empty_chairs multiverse snow_maiden traveler energy blizzard memory footprints mailbox animal_friends boy_from_behind frozen_energy bicycle aurora empty_bowls)
 for i in "${!urls[@]}"; do
   file="$ASSETS/${names[$i]}.png"
-  [[ -s "$file" ]] || curl -fsSL --retry 3 "${urls[$i]}" -o "$file"
+  cached="$SOURCE_ASSETS/${names[$i]}.png"
+  if [[ -s "$cached" ]]; then
+    cp "$cached" "$file"
+  elif [[ ! -s "$file" ]]; then
+    curl -fsSL --retry 3 "${urls[$i]}" -o "$file"
+  fi
   test -s "$file"
 done
 
@@ -55,9 +61,12 @@ done
 AI1_URL="https://pikaso.cdnpk.net/private/production/6477111528/a03579d5-dca2-4102-ac60-4f8ee557854b-0.mp4?token=exp=1798329600~hmac=c0407010fd56f4f3602956140cd0c06120dad7e33be1762b8bbe4d03b6ba6ca6"
 AI2_URL="https://pikaso.cdnpk.net/private/production/6477135176/cf2d1955-c083-4345-80a6-de0ecb754ab7-0.mp4?token=exp=1798329600~hmac=6cfac1c9a95e5609cee3286b0dbce948b5f5a6d7933944214dcf13544ee2dacf"
 INTRO_URL="https://pikaso.cdnpk.net/private/production/6461474356/a3868d1c-d544-47b7-a997-7caa70d6fd18-0.mp4?token=exp=1798329600~hmac=efac61fb86ae5ae0bf2a29867a1d99ce33b6abd1b0d37a0ea2ebbde3950866089"
-curl -fsSL --retry 3 "$AI1_URL" -o "$OUT/ai-anomaly.mp4"
-curl -fsSL --retry 3 "$AI2_URL" -o "$OUT/ai-fracture.mp4"
-curl -fsSL --retry 3 "$INTRO_URL" -o "$OUT/intro.mp4"
+for spec in "ai-anomaly:$AI1_URL" "ai-fracture:$AI2_URL" "intro:$INTRO_URL"; do
+  name="${spec%%:*}"; url="${spec#*:}"
+  cached="$SOURCE_ASSETS/$name.mp4"
+  if [[ -s "$cached" ]]; then cp "$cached" "$OUT/$name.mp4"; else curl -fsSL --retry 3 "$url" -o "$OUT/$name.mp4"; fi
+  test -s "$OUT/$name.mp4"
+done
 
 # Ten designed dossier cards: graphic inserts, not fabricated archival material.
 make_card() {
@@ -99,9 +108,15 @@ for i in $(seq 0 127); do
   clip_no=$((i + 3))
   file="$CLIPS/$(printf '%03d' "$clip_no").mp4"
   chapter=$((i / 26))
-  caption_index=$((i % ${#captions[@]}))
   caption_file="$OUT/caption-$i.txt"
   chapter_file="$OUT/chapter-$i.txt"
+  case "$chapter" in
+    0) caption_index=$((i % 4)) ;;
+    1) caption_index=$((4 + (i - 26) % 4)) ;;
+    2) caption_index=$((8 + (i - 52) % 4)) ;;
+    3) caption_index=$((12 + (i - 78) % 4)) ;;
+    *) caption_index=$((16 + (i - 104) % 8)) ;;
+  esac
   printf '%s' "${captions[$caption_index]}" > "$caption_file"
   printf '%s' "ГЛАВА $((chapter + 1)) / ${chapter_titles[$chapter]}" > "$chapter_file"
 
@@ -164,7 +179,7 @@ ffmpeg -hide_banner -loglevel error -y "${input_args[@]}" -filter_complex "$filt
 ffmpeg -hide_banner -loglevel error -y -i "$OUT/visuals-crossfade.mp4" -i "$AUDIO" \
   -map 0:v:0 -map 1:a:0 -filter:a "highpass=f=65,lowpass=f=15000,loudnorm=I=-16:TP=-1.5:LRA=11,alimiter=limit=0.90" \
   -t "$audio_seconds" -c:v copy -c:a aac -b:a 192k -ar 48000 -ac 2 -movflags +faststart \
-  "$OUT/prostokvashino-documentary-complete.mp4"
+  "$OUT/prostokvashino-documentary-30min.mp4"
 
 ffprobe -v error -show_entries format=duration,size:stream=codec_name,width,height,r_frame_rate,sample_rate,channels -of json \
   "$OUT/prostokvashino-documentary-complete.mp4" > "$OUT/film-metadata.json"
