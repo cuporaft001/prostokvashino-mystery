@@ -5,7 +5,7 @@
     "height": 425
   },
   "coordinate_system": "Bone head/tail: normalized [0..1], origin top-left. Sprite pivots: pixels, origin top-left. mask_polygon: source-image pixels, origin top-left. alpha_region_px: [x0,y0,x1,y1] source-image pixels; depth: Blender Y offset (camera-facing order must be visually checked).",
-  "status": "pilot_masks_revision_pending_preview_review",
+  "status": "pilot_masks_draft_pending_preview_review",
   "bones": [
     {
       "name": "root",
