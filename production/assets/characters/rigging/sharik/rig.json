@@ -297,10 +297,10 @@
         340
       ],
       "alpha_region_px": [
-        155,
+        150,
         165,
         270,
-        355
+        375
       ],
       "padding_px": 7,
       "depth": 0.02,
@@ -327,15 +327,15 @@
         ],
         [
           225,
-          345
+          365
         ],
         [
           170,
-          345
+          365
         ],
         [
           155,
-          345
+          365
         ],
         [
           150,
@@ -709,7 +709,7 @@
           360
         ]
       ],
-      "remove_from_torso": true
+      "remove_from_torso": false
     },
     {
       "name": "shin_L",
@@ -746,11 +746,11 @@
         ],
         [
           180,
-          382
+          390
         ],
         [
           158,
-          384
+          390
         ],
         [
           140,
@@ -786,7 +786,7 @@
         ],
         [
           140,
-          385
+          380
         ],
         [
           175,
@@ -864,7 +864,7 @@
           351
         ]
       ],
-      "remove_from_torso": true
+      "remove_from_torso": false
     },
     {
       "name": "shin_R",
@@ -901,11 +901,11 @@
         ],
         [
           280,
-          382
+          390
         ],
         [
           258,
-          384
+          390
         ],
         [
           238,
@@ -941,7 +941,7 @@
         ],
         [
           250,
-          385
+          380
         ],
         [
           285,
@@ -1090,7 +1090,7 @@
     "show_bone_endpoints": true
   },
   "landmark_status": "draft_visual_estimates",
-  "landmark_note": "Torso lower mask edge raised to y=345 and pivot moved to [205,340] so it remains inside the crop; validate thigh overlap and source silhouette in Blender renders. Sprite UV orientation corrected in builder.",
+  "landmark_note": "Torso mask extended to y=365 to retain the lower pelvis/trouser pixels. Thigh masks no longer subtract their silhouettes from torso; torso remains as an underlap to prevent transparent holes. Shin masks extend to y=390 and shoe masks begin at y=380 for a small overlap. Validate against neutral and control renders; seated source pose limits anatomical separation.",
   "mask_padding_px": 5,
   "inpaint_radius_px": 4
 }
