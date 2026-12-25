@@ -5,7 +5,7 @@
     "height": 425
   },
   "coordinate_system": "Bone head/tail: normalized [0..1], origin top-left. Sprite pivots: pixels, origin top-left. mask_polygon: source-image pixels, origin top-left. alpha_region_px: [x0,y0,x1,y1] source-image pixels; depth: Blender Y offset (camera-facing order must be visually checked).",
-  "status": "cutout_layers_generated_pending_visual_review",
+  "status": "pilot_masks_draft_pending_preview_review",
   "bones": [
     {
       "name": "root",
@@ -242,8 +242,8 @@
       "file": "head.png",
       "bone": "head",
       "pivot_px": [
-        98.0,
-        130.0
+        210,
+        145
       ],
       "alpha_region_px": [
         105,
@@ -252,26 +252,15 @@
         195
       ],
       "padding_px": 5,
-      "depth": -0.06,
-      "canvas_pivot_px": [
-        210.0,
-        145.0
-      ],
-      "mask_generation": "alpha_roi",
-      "mask_bbox_px": [
-        112,
-        15,
-        282,
-        195
-      ]
+      "depth": -0.06
     },
     {
       "name": "torso",
       "file": "torso.png",
       "bone": "spine",
       "pivot_px": [
-        55.0,
-        170.0
+        210,
+        335
       ],
       "alpha_region_px": [
         155,
@@ -280,26 +269,15 @@
         355
       ],
       "padding_px": 7,
-      "depth": 0.02,
-      "canvas_pivot_px": [
-        210.0,
-        335.0
-      ],
-      "mask_generation": "alpha_roi",
-      "mask_bbox_px": [
-        155,
-        165,
-        270,
-        355
-      ]
+      "depth": 0.02
     },
     {
       "name": "upper_arm_L",
       "file": "upper_arm_L.png",
       "bone": "upper_arm.L",
       "pivot_px": [
-        75.0,
-        20.0
+        180,
+        180
       ],
       "alpha_region_px": [
         105,
@@ -308,26 +286,15 @@
         265
       ],
       "padding_px": 6,
-      "depth": 0.04,
-      "canvas_pivot_px": [
-        180.0,
-        180.0
-      ],
-      "mask_generation": "alpha_roi",
-      "mask_bbox_px": [
-        105,
-        160,
-        210,
-        265
-      ]
+      "depth": 0.04
     },
     {
       "name": "forearm_L",
       "file": "forearm_L.png",
       "bone": "forearm.L",
       "pivot_px": [
-        85.0,
-        40.0
+        120,
+        245
       ],
       "alpha_region_px": [
         35,
@@ -336,26 +303,15 @@
         285
       ],
       "padding_px": 7,
-      "depth": -0.02,
-      "canvas_pivot_px": [
-        120.0,
-        245.0
-      ],
-      "mask_generation": "alpha_roi",
-      "mask_bbox_px": [
-        35,
-        205,
-        170,
-        271
-      ]
+      "depth": -0.02
     },
     {
       "name": "hand_L",
       "file": "hand_L.png",
       "bone": "hand.L",
       "pivot_px": [
-        70.0,
-        55.0
+        70,
+        250
       ],
       "alpha_region_px": [
         0,
@@ -364,26 +320,15 @@
         275
       ],
       "padding_px": 5,
-      "depth": -0.05,
-      "canvas_pivot_px": [
-        70.0,
-        250.0
-      ],
-      "mask_generation": "alpha_roi",
-      "mask_bbox_px": [
-        0,
-        195,
-        95,
-        258
-      ]
+      "depth": -0.05
     },
     {
       "name": "upper_arm_R",
       "file": "upper_arm_R.png",
       "bone": "upper_arm.R",
       "pivot_px": [
-        30.0,
-        25.0
+        245,
+        180
       ],
       "alpha_region_px": [
         215,
@@ -392,26 +337,15 @@
         265
       ],
       "padding_px": 6,
-      "depth": 0.04,
-      "canvas_pivot_px": [
-        245.0,
-        180.0
-      ],
-      "mask_generation": "alpha_roi",
-      "mask_bbox_px": [
-        215,
-        155,
-        335,
-        265
-      ]
+      "depth": 0.04
     },
     {
       "name": "forearm_R",
       "file": "forearm_R.png",
       "bone": "forearm.R",
       "pivot_px": [
-        35.0,
-        50.0
+        320,
+        235
       ],
       "alpha_region_px": [
         285,
@@ -420,26 +354,15 @@
         280
       ],
       "padding_px": 7,
-      "depth": -0.02,
-      "canvas_pivot_px": [
-        320.0,
-        235.0
-      ],
-      "mask_generation": "alpha_roi",
-      "mask_bbox_px": [
-        285,
-        185,
-        405,
-        260
-      ]
+      "depth": -0.02
     },
     {
       "name": "hand_R",
       "file": "hand_R.png",
       "bone": "hand.R",
       "pivot_px": [
-        25.0,
-        50.0
+        375,
+        220
       ],
       "alpha_region_px": [
         350,
@@ -448,26 +371,15 @@
         265
       ],
       "padding_px": 5,
-      "depth": -0.05,
-      "canvas_pivot_px": [
-        375.0,
-        220.0
-      ],
-      "mask_generation": "alpha_roi",
-      "mask_bbox_px": [
-        350,
-        170,
-        418,
-        240
-      ]
+      "depth": -0.05
     },
     {
       "name": "thigh_L",
       "file": "thigh_L.png",
       "bone": "thigh.L",
       "pivot_px": [
-        65.0,
-        35.0
+        210,
+        335
       ],
       "alpha_region_px": [
         145,
@@ -476,26 +388,15 @@
         375
       ],
       "padding_px": 7,
-      "depth": 0.03,
-      "canvas_pivot_px": [
-        210.0,
-        335.0
-      ],
-      "mask_generation": "alpha_roi",
-      "mask_bbox_px": [
-        145,
-        300,
-        245,
-        375
-      ]
+      "depth": 0.03
     },
     {
       "name": "shin_L",
       "file": "shin_L.png",
       "bone": "shin.L",
       "pivot_px": [
-        55.0,
-        25.0
+        180,
+        375
       ],
       "alpha_region_px": [
         125,
@@ -504,26 +405,15 @@
         415
       ],
       "padding_px": 7,
-      "depth": 0.01,
-      "canvas_pivot_px": [
-        180.0,
-        375.0
-      ],
-      "mask_generation": "alpha_roi",
-      "mask_bbox_px": [
-        125,
-        350,
-        225,
-        415
-      ]
+      "depth": 0.01
     },
     {
       "name": "foot_L",
       "file": "foot_L.png",
       "bone": "foot.L",
       "pivot_px": [
-        60.0,
-        25.0
+        165,
+        410
       ],
       "alpha_region_px": [
         105,
@@ -532,26 +422,15 @@
         425
       ],
       "padding_px": 5,
-      "depth": -0.04,
-      "canvas_pivot_px": [
-        165.0,
-        410.0
-      ],
-      "mask_generation": "alpha_roi",
-      "mask_bbox_px": [
-        105,
-        385,
-        220,
-        425
-      ]
+      "depth": -0.04
     },
     {
       "name": "thigh_R",
       "file": "thigh_R.png",
       "bone": "thigh.R",
       "pivot_px": [
-        15.0,
-        35.0
+        210,
+        335
       ],
       "alpha_region_px": [
         195,
@@ -560,26 +439,15 @@
         375
       ],
       "padding_px": 7,
-      "depth": 0.03,
-      "canvas_pivot_px": [
-        210.0,
-        335.0
-      ],
-      "mask_generation": "alpha_roi",
-      "mask_bbox_px": [
-        195,
-        300,
-        290,
-        375
-      ]
+      "depth": 0.03
     },
     {
       "name": "shin_R",
       "file": "shin_R.png",
       "bone": "shin.R",
       "pivot_px": [
-        15.0,
-        25.0
+        250,
+        375
       ],
       "alpha_region_px": [
         235,
@@ -588,26 +456,15 @@
         415
       ],
       "padding_px": 7,
-      "depth": 0.01,
-      "canvas_pivot_px": [
-        250.0,
-        375.0
-      ],
-      "mask_generation": "alpha_roi",
-      "mask_bbox_px": [
-        235,
-        350,
-        298,
-        415
-      ]
+      "depth": 0.01
     },
     {
       "name": "foot_R",
       "file": "foot_R.png",
       "bone": "foot.R",
       "pivot_px": [
-        30.0,
-        25.0
+        285,
+        410
       ],
       "alpha_region_px": [
         255,
@@ -616,26 +473,15 @@
         425
       ],
       "padding_px": 5,
-      "depth": -0.04,
-      "canvas_pivot_px": [
-        285.0,
-        410.0
-      ],
-      "mask_generation": "alpha_roi",
-      "mask_bbox_px": [
-        255,
-        385,
-        296,
-        425
-      ]
+      "depth": -0.04
     },
     {
       "name": "tail_base",
       "file": "tail_base.png",
       "bone": "tail.base",
       "pivot_px": [
-        165.0,
-        60.0
+        210,
+        335
       ],
       "alpha_region_px": [
         45,
@@ -644,26 +490,15 @@
         375
       ],
       "padding_px": 7,
-      "depth": 0.05,
-      "canvas_pivot_px": [
-        210.0,
-        335.0
-      ],
-      "mask_generation": "alpha_roi",
-      "mask_bbox_px": [
-        45,
-        275,
-        225,
-        375
-      ]
+      "depth": 0.05
     },
     {
       "name": "tail_tip",
       "file": "tail_tip.png",
       "bone": "tail.tip",
       "pivot_px": [
-        72.0,
-        25.0
+        115,
+        340
       ],
       "alpha_region_px": [
         0,
@@ -672,18 +507,7 @@
         395
       ],
       "padding_px": 6,
-      "depth": -0.01,
-      "canvas_pivot_px": [
-        115.0,
-        340.0
-      ],
-      "mask_generation": "alpha_roi",
-      "mask_bbox_px": [
-        43,
-        315,
-        155,
-        395
-      ]
+      "depth": -0.01
     }
   ],
   "source_image": "production/assets/characters/prepared/soviet/sharik.png",
@@ -692,6 +516,6 @@
     "show_bone_endpoints": true
   },
   "landmark_status": "draft_visual_estimates",
-  "landmark_note": "All joints and alpha_region_px boxes are rough draft estimates based on the source preview. Inspect the mask-contour overlay before generating PNG layers or Blender assets. Alpha ROIs can include overlapping pixels by design; seam quality is not yet validated.",
+  "landmark_note": "Source pivots restored to source-image coordinates. Existing alpha ROIs still overlap adjacent body regions in the current contact sheet; do not treat these masks as approved. Add and visually validate seam-clipping polygons before enabling torso inpaint or Blender rig generation.",
   "mask_padding_px": 5
 }
