@@ -74,14 +74,14 @@ jobs:
             test -s "$dir/validation.json"
             test -s "$dir/frame_0001.png"
             test -s "$dir/rig-checkpoint.json"
-            ffmpeg -hide_banner -loglevel error -y -framerate 2 -start_number 1 -i "$dir/frame_%04d.png" -vf fps=24 -c:v libx264 -preset veryfast -crf 20 -pix_fmt yuv420p "$dir/acting-preview.mp4"
+            ffmpeg -hide_banner -loglevel error -y -framerate 1 -start_number 1 -i "$dir/frame_%04d.png" -vf fps=24 -c:v libx264 -preset veryfast -crf 20 -pix_fmt yuv420p "$dir/acting-preview.mp4"
             ffprobe -v error -select_streams v:0 -show_entries stream=codec_name,width,height,r_frame_rate -show_entries format=duration -of json "$dir/acting-preview.mp4" > "$dir/video-validation.json"
             python3 - "$dir/video-validation.json" <<'PY'
           import json,sys
           x=json.load(open(sys.argv[1]))
           s=x["streams"][0]
           d=float(x["format"]["duration"])
-          assert s["codec_name"]=="h264" and s["width"]==400 and s["height"]==400, s
+          assert s["codec_name"]=="h264" and s["width"]==360 and s["height"]==360, s
           assert s["r_frame_rate"]=="24/1", s
           assert 3.9 <= d <= 4.1, d
           print("PASS",sys.argv[1],s,d)
