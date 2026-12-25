@@ -18,7 +18,7 @@ concurrency:
 jobs:
   actor-rigs:
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 45
     env:
       LIBGL_ALWAYS_SOFTWARE: "1"
       MESA_LOADER_DRIVER_OVERRIDE: llvmpipe
@@ -47,8 +47,16 @@ jobs:
                   raise SystemExit("Missing or invalid prepared artwork: "+str(p))
           print("Four original Soviet character sources found.")
           PY
-      - name: Build four character-specific body and face rigs
-        run: blender --background --factory-startup --python scripts/build_actor_rigs.py
+      - name: Build and checkpoint each character separately
+        run: |
+          set -euo pipefail
+          for actor in fyodor matroskin sharik pechkin; do
+            echo "=== BUILDING $actor ==="
+            blender --background --factory-startup --python scripts/build_actor_rigs.py -- "$actor"
+            test -s "production/actor-rigs/$actor/${actor}_actor_rig.blend"
+            test -s "production/actor-rigs/$actor/rig-checkpoint.json"
+            echo "CHECKPOINT SAVED: $actor"
+          done
       - name: Encode animation previews and validate every rig
         run: |
           set -euo pipefail
