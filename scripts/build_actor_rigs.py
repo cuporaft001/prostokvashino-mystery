@@ -599,9 +599,38 @@ def main():
         raise SystemExit("Unknown actor(s): " + ", ".join(sorted(unknown)))
     for actor in actors:
         reports.append(build_actor(actor))
-    summary = {"actors": reports, "status": "generated"}
-    (OUT / "actor-rig-manifest.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
-    print("ALL_ACTOR_RIGS_BUILT", len(reports))
+    # Each actor is built in a separate Blender process by GitHub Actions.
+    # Rebuild the manifest from every completed validation report instead of
+    # overwriting it with only the actor from the last process.
+    all_reports = []
+    for report_path in sorted(OUT.glob("*/validation.json")):
+        try:
+            report = json.loads(report_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            raise SystemExit(f"Invalid actor validation report {report_path}: {exc}")
+        if report.get("actor") != report_path.parent.name:
+            raise SystemExit(f"Actor/report path mismatch: {report_path}")
+        all_reports.append(report)
+
+    expected = list(ACTORS)
+    found = {report["actor"] for report in all_reports}
+    missing = [actor for actor in expected if actor not in found]
+    summary = {
+        "actors": all_reports,
+        "status": "generated" if not missing else "partial",
+        "expected_actors": expected,
+        "missing_actors": missing,
+        "last_build_requested": actors,
+        "note": (
+            "Current artwork is a single textured mesh with skeletal deformation; "
+            "independent limb cutout layers are not yet present. Visual review and "
+            "layer-separation work are required before production use."
+        ),
+    }
+    (OUT / "actor-rig-manifest.json").write_text(
+        json.dumps(summary, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8"
+    )
+    print("ACTOR_RIG_MANIFEST", len(all_reports), "of", len(expected), "actors; missing:", missing)
 
 if __name__ == "__main__":
     main()
