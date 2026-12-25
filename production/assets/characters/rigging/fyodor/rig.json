@@ -4,7 +4,7 @@
     "width": 101,
     "height": 240
   },
-  "coordinate_system": "Bone head/tail: normalized [0..1], origin top-left. Sprite pivots: pixels, origin top-left.",
+  "coordinate_system": "Bone head/tail: normalized [0..1], origin top-left. Sprite pivots: pixels, origin top-left. mask_polygon: source-image pixels, origin top-left.",
   "status": "landmarks_draft_pending_visual_review",
   "bones": [
     {
