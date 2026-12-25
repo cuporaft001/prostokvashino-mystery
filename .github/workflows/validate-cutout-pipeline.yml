@@ -40,7 +40,7 @@ jobs:
               cfg = json.loads(path.read_text())
               validate(instance=cfg, schema=schema)
               assert cfg["actor"] == actor, path
-              assert cfg["status"] in ("template_only_not_a_rig", "landmarks_draft_pending_visual_review", "blocked_pose_reference_contains_bicycle"), path
+              assert cfg["status"] in ("template_only_not_a_rig", "landmarks_draft_pending_visual_review", "blocked_pose_reference_contains_bicycle", "pilot_masks_draft_pending_preview_review"), path
               names = {b["name"] for b in cfg["bones"]}
               assert len(names) == len(cfg["bones"]), path
               for bone in cfg["bones"]:
