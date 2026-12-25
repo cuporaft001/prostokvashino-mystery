@@ -20,7 +20,7 @@ PREPARED = ROOT / "production/assets/characters/prepared"
 OUT = ROOT / "production/actor-rigs"
 FPS = 24
 FRAME_END = 96
-PREVIEW_FRAMES = (1, 12, 24, 30, 42, 54, 72, 96)
+PREVIEW_FRAMES = (1, 30, 48, 54)
 
 # Coordinates are normalized with origin at bottom-left. Face positions were calibrated
 # against the project's original Soviet artwork, not shared across character templates.
@@ -703,8 +703,8 @@ def setup_camera(width, height):
     scene.render.engine = "BLENDER_EEVEE_NEXT" if "BLENDER_EEVEE_NEXT" in {
         e.identifier for e in bpy.types.RenderSettings.bl_rna.properties["engine"].enum_items
     } else "BLENDER_EEVEE"
-    scene.render.resolution_x = 400
-    scene.render.resolution_y = 400
+    scene.render.resolution_x = 360
+    scene.render.resolution_y = 360
     scene.render.resolution_percentage = 100
     scene.render.image_settings.file_format = "PNG"
     scene.render.image_settings.color_mode = "RGBA"
