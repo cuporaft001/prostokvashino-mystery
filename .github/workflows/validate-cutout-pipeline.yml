@@ -70,11 +70,11 @@ jobs:
 
       - name: Install validation and preview dependencies
         run: python -m pip install --disable-pip-version-check Pillow jsonschema opencv-python-headless
-      - name: Generate coordinate-grid previews
+      - name: Generate coordinate and cutout diagnostic previews
         run: |
           python -m py_compile scripts/generate_preview_grid.py
-          python scripts/generate_preview_grid.py --actors sharik
-      - name: Commit coordinate previews
+          python scripts/generate_preview_grid.py --actors sharik --cutouts
+      - name: Commit coordinate and cutout previews
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
