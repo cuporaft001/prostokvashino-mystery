@@ -111,6 +111,21 @@
           },
           "depth": {
             "type": "number"
+          },
+          "mask_polygon": {
+            "type": "array",
+            "minItems": 3,
+            "items": {
+              "$ref": "#/$defs/point"
+            }
+          },
+          "remove_from_torso": {
+            "type": "boolean"
+          },
+          "inpaint_radius_px": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 30
           }
         },
         "additionalProperties": false
