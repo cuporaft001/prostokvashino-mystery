@@ -4,110 +4,212 @@
     "width": 200,
     "height": 234
   },
-  "coordinate_system": "Bone head/tail: normalized [0..1], origin bottom-left. Sprite pivots: pixels, origin top-left.",
-  "status": "template_only_not_a_rig",
+  "coordinate_system": "Bone head/tail: normalized [0..1], origin top-left. Sprite pivots: pixels, origin top-left.",
+  "status": "landmarks_draft_pending_visual_review",
   "bones": [
     {
       "name": "root",
       "parent": null,
-      "head": null,
-      "tail": null
+      "head": [
+        0.525,
+        0.74786
+      ],
+      "tail": [
+        0.525,
+        0.99145
+      ]
     },
     {
       "name": "pelvis",
       "parent": "root",
-      "head": null,
-      "tail": null
+      "head": [
+        0.525,
+        0.74786
+      ],
+      "tail": [
+        0.525,
+        0.5641
+      ]
     },
     {
       "name": "spine",
       "parent": "pelvis",
-      "head": null,
-      "tail": null
+      "head": [
+        0.525,
+        0.74786
+      ],
+      "tail": [
+        0.5,
+        0.47863
+      ]
     },
     {
       "name": "neck",
       "parent": "spine",
-      "head": null,
-      "tail": null
+      "head": [
+        0.5,
+        0.47863
+      ],
+      "tail": [
+        0.5,
+        0.33761
+      ]
     },
     {
       "name": "head",
       "parent": "neck",
-      "head": null,
-      "tail": null
+      "head": [
+        0.5,
+        0.33761
+      ],
+      "tail": [
+        0.5,
+        0.18376
+      ]
     },
     {
       "name": "upper_arm.L",
       "parent": "spine",
-      "head": null,
-      "tail": null
+      "head": [
+        0.35,
+        0.39316
+      ],
+      "tail": [
+        0.24,
+        0.53419
+      ]
     },
     {
       "name": "forearm.L",
       "parent": "upper_arm.L",
-      "head": null,
-      "tail": null
+      "head": [
+        0.24,
+        0.53419
+      ],
+      "tail": [
+        0.325,
+        0.62393
+      ]
     },
     {
       "name": "hand.L",
       "parent": "forearm.L",
-      "head": null,
-      "tail": null
+      "head": [
+        0.325,
+        0.62393
+      ],
+      "tail": [
+        0.39,
+        0.66239
+      ]
     },
     {
       "name": "upper_arm.R",
       "parent": "spine",
-      "head": null,
-      "tail": null
+      "head": [
+        0.675,
+        0.38462
+      ],
+      "tail": [
+        0.815,
+        0.23504
+      ]
     },
     {
       "name": "forearm.R",
       "parent": "upper_arm.R",
-      "head": null,
-      "tail": null
+      "head": [
+        0.815,
+        0.23504
+      ],
+      "tail": [
+        0.885,
+        0.1453
+      ]
     },
     {
       "name": "hand.R",
       "parent": "forearm.R",
-      "head": null,
-      "tail": null
+      "head": [
+        0.885,
+        0.1453
+      ],
+      "tail": [
+        0.925,
+        0.09829
+      ]
     },
     {
       "name": "thigh.L",
       "parent": "pelvis",
-      "head": null,
-      "tail": null
+      "head": [
+        0.525,
+        0.74786
+      ],
+      "tail": [
+        0.45,
+        0.84615
+      ]
     },
     {
       "name": "shin.L",
       "parent": "thigh.L",
-      "head": null,
-      "tail": null
+      "head": [
+        0.45,
+        0.84615
+      ],
+      "tail": [
+        0.45,
+        0.96154
+      ]
     },
     {
       "name": "foot.L",
       "parent": "shin.L",
-      "head": null,
-      "tail": null
+      "head": [
+        0.45,
+        0.96154
+      ],
+      "tail": [
+        0.4,
+        0.99145
+      ]
     },
     {
       "name": "thigh.R",
       "parent": "pelvis",
-      "head": null,
-      "tail": null
+      "head": [
+        0.525,
+        0.74786
+      ],
+      "tail": [
+        0.65,
+        0.84615
+      ]
     },
     {
       "name": "shin.R",
       "parent": "thigh.R",
-      "head": null,
-      "tail": null
+      "head": [
+        0.65,
+        0.84615
+      ],
+      "tail": [
+        0.725,
+        0.96154
+      ]
     },
     {
       "name": "foot.R",
       "parent": "shin.R",
-      "head": null,
-      "tail": null
+      "head": [
+        0.725,
+        0.96154
+      ],
+      "tail": [
+        0.775,
+        0.99145
+      ]
     }
   ],
   "parts": [],
@@ -116,5 +218,6 @@
     "grid_step_px": 50,
     "show_bone_endpoints": true
   },
-  "landmark_status": "not_measured"
+  "landmark_status": "draft_visual_estimates",
+  "landmark_note": "Approximate landmarks estimated from the coordinate-grid preview; inspect marker overlay and correct before cutout generation. These are not approved final pivots."
 }
