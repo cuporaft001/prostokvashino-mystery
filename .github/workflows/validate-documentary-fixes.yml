@@ -34,7 +34,7 @@ jobs:
           sh=Path("scripts/build-documentary.sh").read_text()
           rescue=Path("scripts/rescue_documentary_assets.py").read_text()
           workflow=Path(".github/workflows/build-documentary.yml").read_text()
-          assert len(re.findall(r'"https://pikaso\\.cdnpk\\.net/private/production/[^"]+"',sh)) == 23
+          assert sh.count("https://pikaso.cdnpk.net/private/production/") == 23
           assert "prostokvashino-documentary-30min.mp4" in sh
           assert "prostokvashino-documentary-30min.mp4" in workflow
           assert "prostokvashino-documentary-complete.mp4" not in sh
