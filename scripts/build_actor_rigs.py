@@ -166,6 +166,97 @@ for _name in ("fyodor", "matroskin", "sharik", "pechkin"):
     ACTORS[_name]["era"] = "soviet"
     ACTORS[_name]["display"] = ACTORS[_name]["display"] + " (советский)"
 
+
+def _face(head, eyes, mouth, eye_rx, eye_rz, skin, iris, mouth_rx, mouth_rz,
+          brow, brow_width=0.02, brow_z=0.018, mouth_skin=None, eye_count=None):
+    return {
+        "head": head, "eyes": eyes, "eye_rx": eye_rx, "eye_rz": eye_rz,
+        "skin": skin, "iris": iris, "mouth": mouth,
+        "mouth_rx": mouth_rx, "mouth_rz": mouth_rz,
+        "mouth_skin": mouth_skin or skin, "brow": brow,
+        "brow_width": brow_width, "brow_z": brow_z,
+        "eye_count": eye_count or len(eyes)
+    }
+
+
+# Per-design facial landmarks. Modern faces are calibrated independently instead
+# of inheriting the Soviet eye/mouth positions.
+ACTORS["fyodor_modern"]["face"] = _face(
+    (0.39,0.84), [(0.315,0.82),(0.465,0.82)], (0.395,0.765),
+    0.024,0.023, (0.91,0.63,0.52,1), (0.18,0.25,0.34,1),
+    0.040,0.020, (0.20,0.12,0.09,1), 0.021,0.016)
+ACTORS["matroskin_modern"]["face"] = _face(
+    (0.58,0.82), [(0.515,0.78),(0.64,0.78)], (0.58,0.685),
+    0.021,0.026, (0.91,0.90,0.85,1), (0.16,0.43,0.28,1),
+    0.040,0.025, (0.10,0.10,0.09,1), 0.020,0.017)
+ACTORS["sharik_modern"]["face"] = _face(
+    (0.68,0.84), [(0.62,0.855),(0.75,0.835)], (0.68,0.755),
+    0.022,0.029, (0.88,0.49,0.24,1), (0.18,0.30,0.42,1),
+    0.046,0.032, (0.27,0.13,0.06,1), 0.020,0.020)
+ACTORS["pechkin_modern"]["face"] = _face(
+    (0.48,0.90), [(0.43,0.89)], (0.49,0.835),
+    0.012,0.018, (0.88,0.69,0.54,1), (0.16,0.20,0.24,1),
+    0.026,0.022, (0.24,0.18,0.13,1), 0.015,0.012, eye_count=1)
+
+
+def _transform_bones(specs, sx, sy, ox, oy):
+    return [
+        (name,
+         (ox + head[0]*sx, oy + head[1]*sy),
+         (ox + tail[0]*sx, oy + tail[1]*sy),
+         parent, radius*sx)
+        for name, head, tail, parent, radius in specs
+    ]
+
+
+# Kurochkin is a three-quarter/profile upper-body reference: the far eye is not
+# fabricated. The body rig keeps a full controller set, while only one eye overlay is visible.
+_kuro = dict(ACTORS["pechkin"])
+_kuro.update({
+    "display": "Курочкин",
+    "source_path": "production/assets/characters/prepared/vasya-kurolesov/kurochkin.png",
+    "era": "special",
+    "file": "kurochkin.png",
+    "bones": _transform_bones(ACTORS["pechkin"]["bones"], 0.94, 0.94, 0.03, 0.03),
+    "acting": {"wave": "upper_arm.R", "head_tilt": 3},
+    "face": _face(
+        (0.59,0.73), [(0.535,0.755)], (0.625,0.625),
+        0.012,0.021, (0.88,0.75,0.65,1), (0.14,0.17,0.20,1),
+        0.030,0.025, (0.16,0.12,0.10,1), 0.015,0.012, eye_count=1)
+})
+ACTORS["kurochkin"] = _kuro
+
+# Holiday characters use the supplied prepared artwork, not regenerated stand-ins.
+# Their source placements are offset within wide canvases; transform the base skeleton
+# into the visible character bounds while retaining all original pixels.
+_ded = dict(ACTORS["fyodor"])
+_ded.update({
+    "display": "Дед Мороз",
+    "source_path": "production/assets/characters/prepared/special/ded-moroz.png",
+    "era": "special", "file": "ded-moroz.png",
+    "bones": _transform_bones(ACTORS["fyodor"]["bones"], 0.42, 0.90, 0.14, 0.05),
+    "acting": {"wave": "upper_arm.R", "head_tilt": -4},
+    "face": _face(
+        (0.35,0.91), [(0.337,0.925),(0.365,0.925)], (0.352,0.875),
+        0.009,0.015, (0.94,0.65,0.52,1), (0.18,0.19,0.20,1),
+        0.014,0.012, (0.24,0.16,0.12,1), 0.010,0.010)
+})
+ACTORS["ded_moroz"] = _ded
+
+_sneg = dict(ACTORS["fyodor"])
+_sneg.update({
+    "display": "Снегурочка",
+    "source_path": "production/assets/characters/prepared/special/snegurochka.png",
+    "era": "special", "file": "snegurochka.png",
+    "bones": _transform_bones(ACTORS["fyodor"]["bones"], 0.30, 0.68, 0.50, 0.28),
+    "acting": {"wave": "upper_arm.R", "head_tilt": 5},
+    "face": _face(
+        (0.65,0.84), [(0.632,0.845),(0.664,0.845)], (0.648,0.795),
+        0.008,0.014, (0.96,0.72,0.60,1), (0.20,0.42,0.62,1),
+        0.014,0.011, (0.30,0.19,0.12,1), 0.009,0.008)
+})
+ACTORS["snegurochka"] = _sneg
+
 def reset_scene():
     bpy.ops.object.select_all(action="SELECT")
     bpy.ops.object.delete(use_global=False)
@@ -231,11 +322,14 @@ def make_armature(actor, width, height):
             edit[name].use_connect = False
     # Additional non-deforming face controls are parented to the head bone.
     f = ACTORS[actor]["face"]
+    eyes = f["eyes"]
+    eye_left = eyes[0]
+    eye_right = eyes[1] if len(eyes) > 1 else eyes[0]
     face_controls = [
-        ("face_eye.L", f["eyes"][0], (0, 0.025)),
-        ("face_eye.R", f["eyes"][1], (0, 0.025)),
-        ("face_brow.L", f["eyes"][0], (0, 0.06)),
-        ("face_brow.R", f["eyes"][1], (0, 0.06)),
+        ("face_eye.L", eye_left, (0, 0.025)),
+        ("face_eye.R", eye_right, (0, 0.025)),
+        ("face_brow.L", eye_left, (0, 0.06)),
+        ("face_brow.R", eye_right, (0, 0.06)),
         ("face_jaw", f["mouth"], (0, -0.04)),
         ("face_gaze", f["head"], (0, 0.03))
     ]
@@ -491,7 +585,120 @@ def animate_actor(actor, arm, face_parts, width, height):
     ]:
         for frame, amount in values:
             key_obj(obj, frame, scale=(1,1,amount))
+    # Four-beat emotional acting is keyframed through the same public face-control property.
+    head = arm.pose.bones["head"]
+    for frame, preset in [(1,0),(24,0),(30,2),(42,2),(48,1),(54,3),(66,3),(72,0),(96,0)]:
+        head["emotion_preset"] = preset
+        head.keyframe_insert(data_path='["emotion_preset"]', frame=frame, group="FaceControls")
     # Blender keyframes default to Bezier interpolation; avoid removed Action.fcurves API in Blender 5.
+
+def initialize_face_properties(arm):
+    head = arm.pose.bones["head"]
+    controls = {
+        "emotion_preset": (0, -1, 3, "0 neutral, 1 joy, 2 surprise, 3 sad; -1 manual"),
+        "eye_index": (0, 0, 2, "0 open, 1 blink, 2 squint"),
+        "brow_index": (0, 0, 3, "0 neutral, 1 happy, 2 raised, 3 sad"),
+        "mouth_index": (0, 0, 3, "0 neutral, 1 open, 2 smile, 3 frown"),
+        "gaze_x": (0.0, -1.0, 1.0, "Horizontal eye direction")
+    }
+    for key, (default, minimum, maximum, description) in controls.items():
+        head[key] = default
+        try:
+            head.id_properties_ui(key).update(
+                default=default, min=minimum, max=maximum, description=description
+            )
+        except (AttributeError, TypeError):
+            pass
+
+
+def _single_prop_driver(obj, data_path, index, arm, prop, expression):
+    driver = obj.driver_add(data_path, index).driver
+    driver.type = "SCRIPTED"
+    var = driver.variables.new()
+    var.name = prop
+    var.type = "SINGLE_PROP"
+    var.targets[0].id = arm
+    var.targets[0].data_path = f'pose.bones["head"]["{prop}"]'
+    driver.expression = expression
+    return driver
+
+
+def install_face_control_drivers(arm, face_parts, face_cfg):
+    # Drivers make the control properties usable directly in Blender's Bone custom properties.
+    # Preset values: neutral=0, joy=1, surprise=2, sad=3; -1 switches to manual indices.
+    for lid in face_parts["lids"]:
+        _single_prop_driver(
+            lid, "scale", 2, arm, "emotion_preset",
+            "1.0 if emotion_preset < 0 and eye_index == 1 else "
+            "(0.42 if (emotion_preset == 1 or emotion_preset == 3 or "
+            "(emotion_preset < 0 and eye_index == 2)) else 0.001)"
+        )
+        # Add the manual eye index as a second driver variable.
+        drv = lid.animation_data.drivers[-1]
+        var = drv.variables.new()
+        var.name = "eye_index"
+        var.type = "SINGLE_PROP"
+        var.targets[0].id = arm
+        var.targets[0].data_path = 'pose.bones["head"]["eye_index"]'
+
+    brow_signs = (-1.0, 1.0)
+    for i, brow in enumerate(face_parts["brows"]):
+        _single_prop_driver(
+            brow, "rotation_euler", 1, arm, "emotion_preset",
+            "(0.10 if emotion_preset == 1 else (0.23 if emotion_preset == 2 else "
+            "(-0.18 if emotion_preset == 3 else "
+            "(0.10 if emotion_preset < 0 and brow_index == 1 else "
+            "(0.23 if emotion_preset < 0 and brow_index == 2 else "
+            "(-0.18 if emotion_preset < 0 and brow_index == 3 else 0.0)))))"
+        )
+        drv = brow.animation_data.drivers[-1]
+        var = drv.variables.new()
+        var.name = "brow_index"
+        var.type = "SINGLE_PROP"
+        var.targets[0].id = arm
+        var.targets[0].data_path = 'pose.bones["head"]["brow_index"]'
+        brow.rotation_euler[1] = 0.0
+
+    mouth = face_parts["mouth"]
+    _single_prop_driver(
+        mouth, "scale", 2, arm, "emotion_preset",
+        "(0.32 if emotion_preset == 0 else (0.78 if emotion_preset == 1 else "
+        "(1.15 if emotion_preset == 2 else (0.16 if emotion_preset == 3 else "
+        "(0.32 if mouth_index == 0 else (1.05 if mouth_index == 1 else "
+        "(0.78 if mouth_index == 2 else 0.16))))))"
+    )
+    drv = mouth.animation_data.drivers[-1]
+    var = drv.variables.new()
+    var.name = "mouth_index"
+    var.type = "SINGLE_PROP"
+    var.targets[0].id = arm
+    var.targets[0].data_path = 'pose.bones["head"]["mouth_index"]'
+
+    for part_name in ("tongue", "teeth"):
+        obj = face_parts.get(part_name)
+        if not obj:
+            continue
+        _single_prop_driver(
+            obj, "scale", 2, arm, "emotion_preset",
+            "(0.25 if emotion_preset == 1 else (0.42 if emotion_preset == 2 else "
+            "(0.001 if emotion_preset == 3 or emotion_preset == 0 else "
+            "(0.42 if mouth_index == 1 else 0.001))))"
+        )
+        drv = obj.animation_data.drivers[-1]
+        var = drv.variables.new()
+        var.name = "mouth_index"
+        var.type = "SINGLE_PROP"
+        var.targets[0].id = arm
+        var.targets[0].data_path = 'pose.bones["head"]["mouth_index"]'
+
+    for iris in face_parts["irises"]:
+        base_x = iris.location.x
+        delta = float(face_cfg["eye_rx"]) * float(face_cfg.get("gaze_strength", 0.35))
+        _single_prop_driver(
+            iris, "location", 0, arm, "gaze_x",
+            f"({base_x:.8f} + gaze_x*{delta:.8f})"
+        )
+
 
 def setup_camera(width, height):
     scene = bpy.context.scene
@@ -525,7 +732,7 @@ def setup_camera(width, height):
 def build_actor(actor):
     reset_scene()
     cfg = ACTORS[actor]
-    image_path = PREPARED / cfg["era"] / cfg["file"]
+    image_path = ROOT / cfg["source_path"] if cfg.get("source_path") else PREPARED / cfg["era"] / cfg["file"]
     if not image_path.is_file():
         raise FileNotFoundError("Missing original prepared character art: " + str(image_path))
     img = bpy.data.images.load(str(image_path), check_existing=False)
@@ -554,7 +761,9 @@ def build_actor(actor):
     mod.object = arm
     puppet.parent = arm
     face_parts = build_face(actor, arm, width, height)
+    initialize_face_properties(arm)
     animate_actor(actor, arm, face_parts, width, height)
+    install_face_control_drivers(arm, face_parts, cfg["face"])
     setup_camera(width, height)
 
     out_dir = OUT / actor
@@ -580,6 +789,8 @@ def build_actor(actor):
         "mesh_vertices": len(mesh.vertices), "mesh_faces": len(mesh.polygons),
         "body_bones": [b[0] for b in specs],
         "face_controls": ["face_eye.L","face_eye.R","face_brow.L","face_brow.R","face_jaw","face_gaze"],
+        "face_properties": ["emotion_preset","eye_index","brow_index","mouth_index","gaze_x"],
+        "emotion_presets": {"0":"neutral","1":"joy","2":"surprise","3":"sad","-1":"manual"},
         "face_parts": len(face_parts["eyes"])*5 + len(face_parts["brows"]) + 4,
         "animation": {"fps": FPS, "frames": FRAME_END, "seconds": FRAME_END/FPS,
                       "beats": ["idle_blink","curious_gaze","surprise_reaction","warm_recovery"]},
@@ -593,7 +804,7 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     reports = []
     requested = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-    actors = requested or ["fyodor","matroskin","sharik","pechkin","fyodor_modern","matroskin_modern","sharik_modern","pechkin_modern"]
+    actors = requested or list(ACTORS.keys())
     unknown = set(actors) - set(ACTORS)
     if unknown:
         raise SystemExit("Unknown actor(s): " + ", ".join(sorted(unknown)))
@@ -628,7 +839,7 @@ def main():
         ),
     }
     (OUT / "actor-rig-manifest.json").write_text(
-        json.dumps(summary, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8"
+        json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
     print("ACTOR_RIG_MANIFEST", len(all_reports), "of", len(expected), "actors; missing:", missing)
 
