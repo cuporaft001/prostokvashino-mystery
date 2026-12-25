@@ -17,7 +17,7 @@ on:
       - 'docs/full-documentary-script.md'
       - 'production/assets/locations/**'
 permissions:
-  contents: write
+  contents: read
 jobs:
   film:
     runs-on: ubuntu-latest
@@ -45,31 +45,18 @@ jobs:
             test -s production/assets/characters/prepared/soviet/sharik.png
             test -s production/assets/characters/prepared/soviet/pechkin.png
           fi
-      - name: Retrieve and validate Ded Moroz and Snegurochka cutouts
+      - name: Validate cached Ded Moroz and Snegurochka cutouts
         run: |
-          mkdir -p production/assets/characters/prepared/special
-          if [ ! -s production/assets/characters/prepared/special/ded-moroz.png ]; then
-            curl -fL --retry 3 "https://photoshop-api.adobe.io/v2/short-url/urn:aaid:ps:US:127ee152-d943-45c6-bcf6-a4233e3dbfa5" -o production/assets/characters/prepared/special/ded-moroz.png
-          fi
-          if [ ! -s production/assets/characters/prepared/special/snegurochka.png ]; then
-            curl -fL --retry 3 "https://photoshop-api.adobe.io/v2/short-url/urn:aaid:ps:US:ed1716f9-037a-4d9c-bba4-e9f8ab3f8d0d" -o production/assets/characters/prepared/special/snegurochka.png
-          fi
           python3 - <<'PY'
           from PIL import Image
-          for p in ["production/assets/characters/prepared/special/ded-moroz.png","production/assets/characters/prepared/special/snegurochka.png"]:
-              im=Image.open(p).convert("RGBA")
+          from pathlib import Path
+          for p in [Path("production/assets/characters/prepared/special/ded-moroz.png"),Path("production/assets/characters/prepared/special/snegurochka.png")]:
+              if not p.is_file(): raise SystemExit(f"Missing cached character image: {p}")
+              im=Image.open(p)
               if im.width < 100 or im.height < 100: raise SystemExit(f"Invalid character image: {p} {im.size}")
               im.verify()
               print(p, im.size)
           PY
-      - name: Cache validated special character cutouts
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add production/assets/characters/prepared/special
-          git commit -m "Cache validated Ded Moroz and Snegurochka character cutouts" || echo "Special character cutouts already cached"
-          git pull --rebase origin main
-          git push
       - name: Read screenplay and build scene-specific locations and staging
         run: python3 scripts/build_story_film.py --prepare
       - name: Generate the narration only after visual scene preparation
