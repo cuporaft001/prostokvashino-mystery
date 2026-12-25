@@ -182,7 +182,7 @@ def generate_cutouts(actor,cfg):
         bbox=Image.fromarray(mask_np).getbbox()
         if not bbox:
             raise ValueError(f"{label}: empty mask")
-        source_pivot=part.get("source_pivot_px",part.get("pivot_px"))
+        source_pivot=part.get("source_pivot_px",part.get("canvas_pivot_px",part.get("pivot_px")) )
         if not isinstance(source_pivot,list) or len(source_pivot)!=2 or not all(isinstance(v,(int,float)) for v in source_pivot):
             raise ValueError(f"{label}: source pivot_px [x,y] must be explicitly authored in source-image pixels")
         px,py=source_pivot
