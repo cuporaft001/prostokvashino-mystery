@@ -10,6 +10,10 @@ on:
       - ".github/workflows/validate-cutout-pipeline.yml"
   workflow_dispatch:
 
+concurrency:
+  group: cutout-rig-${{ github.ref }}
+  cancel-in-progress: false
+
 permissions:
   contents: write
 
@@ -67,5 +71,6 @@ jobs:
             echo "No preview changes."
           else
             git commit -m "Generate coordinate-grid previews for eight characters"
+            git pull --rebase origin feature/rig-pipeline
             git push origin HEAD:feature/rig-pipeline
           fi
