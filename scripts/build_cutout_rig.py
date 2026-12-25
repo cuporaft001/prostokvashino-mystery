@@ -60,6 +60,10 @@ def load_config(actor):
 def world_xy(px, py, width, height, scale):
     return ((px - width/2) * scale, (height/2 - py) * scale)
 
+def world_xyz(px, py, width, height, scale):
+    x, z = world_xy(px, py, width, height, scale)
+    return (x, 0.0, z)
+
 def make_armature(actor, cfg, width, height, scale):
     data = bpy.data.armatures.new(actor + "_CutoutArmature")
     arm = bpy.data.objects.new(actor + "_CUTOUT_RIG", data)
@@ -70,8 +74,8 @@ def make_armature(actor, cfg, width, height, scale):
     edit = {}
     for spec in cfg["bones"]:
         bone = data.edit_bones.new(spec["name"])
-        bone.head = (*world_xy(spec["head"][0]*width, spec["head"][1]*height, width, height, scale), 0)
-        bone.tail = (*world_xy(spec["tail"][0]*width, spec["tail"][1]*height, width, height, scale), 0)
+        bone.head = world_xyz(spec["head"][0]*width, spec["head"][1]*height, width, height, scale)
+        bone.tail = world_xyz(spec["tail"][0]*width, spec["tail"][1]*height, width, height, scale)
         if (bone.tail - bone.head).length < 0.0001:
             fail("Zero-length bone: " + spec["name"])
         edit[spec["name"]] = bone
@@ -91,13 +95,13 @@ def sprite_material(name, image):
     nodes = mat.node_tree.nodes
     nodes.clear()
     out = nodes.new("ShaderNodeOutputMaterial")
+    bsdf = nodes.new("ShaderNodeBsdfPrincipled")
     tex = nodes.new("ShaderNodeTexImage")
     tex.image = image
     tex.interpolation = "Linear"
-    emission = nodes.new("ShaderNodeEmission")
-    mat.node_tree.links.new(tex.outputs["Color"], emission.inputs["Color"])
-    mat.node_tree.links.new(emission.outputs["Emission"], out.inputs["Surface"])
-    mat.node_tree.links.new(tex.outputs["Alpha"], out.inputs["Surface"].inputs[0] if False else out.inputs["Surface"])
+    mat.node_tree.links.new(tex.outputs["Color"], bsdf.inputs["Base Color"])
+    mat.node_tree.links.new(tex.outputs["Alpha"], bsdf.inputs["Alpha"])
+    mat.node_tree.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
     if hasattr(mat, "surface_render_method"):
         mat.surface_render_method = "DITHERED"
     elif hasattr(mat, "blend_method"):
