@@ -35,6 +35,7 @@ def load_config(actor):
             if item:
                 part["pivot_px"] = item["pivot_px"]
                 part["canvas_pivot_px"] = item["canvas_pivot_px"]
+                part["bbox_px"] = item["bbox_px"]
                 part["depth"] = item.get("depth", part.get("depth", 0.0))
     if cfg.get("actor") != actor:
         fail(f"Config actor mismatch in {path}")
@@ -134,14 +135,18 @@ def make_sprite(actor, part, arm, width, height, scale):
     image.alpha_mode = "STRAIGHT"
     image.pack()
     iw, ih = [int(v) for v in image.size]
-    px, py = part["pivot_px"]
-    if not (0 <= px <= iw and 0 <= py <= ih):
-        fail(f"Pivot outside {path.name}: {part['pivot_px']} vs {iw}x{ih}")
+    bbox = part.get("bbox_px")
+    if not isinstance(bbox, list) or len(bbox) != 4:
+        fail(f"Part {part['name']} needs bbox_px [x0,y0,x1,y1] from parts/manifest.json")
+    x0, y0, x1, y1 = [int(v) for v in bbox]
+    if x1 - x0 != iw or y1 - y0 != ih:
+        fail(f"Part {part['name']} crop size {iw}x{ih} does not match manifest bbox {bbox}")
+    # Mesh vertices stay in original source-canvas coordinates.
     verts = [
-        ((0-px)*scale, 0, (py-0)*scale),
-        ((iw-px)*scale, 0, (py-0)*scale),
-        ((iw-px)*scale, 0, (py-ih)*scale),
-        ((0-px)*scale, 0, (py-ih)*scale),
+        ((x0-width/2)*scale, 0.0, (height/2-y0)*scale),
+        ((x1-width/2)*scale, 0.0, (height/2-y0)*scale),
+        ((x1-width/2)*scale, 0.0, (height/2-y1)*scale),
+        ((x0-width/2)*scale, 0.0, (height/2-y1)*scale),
     ]
     mesh = bpy.data.meshes.new(actor + "_" + part["name"] + "_Mesh")
     mesh.from_pydata(verts, [], [(0,1,2,3)])
@@ -154,22 +159,19 @@ def make_sprite(actor, part, arm, width, height, scale):
     obj = bpy.data.objects.new(actor + "_" + part["name"], mesh)
     bpy.context.collection.objects.link(obj)
     obj.data.materials.append(sprite_material(obj.name + "_Material", image))
-    pivot_world = world_xy(
-        part.get("canvas_pivot_px", [width/2, height/2])[0],
-        part.get("canvas_pivot_px", [width/2, height/2])[1],
-        width, height, scale
-    )
-    obj.location = (pivot_world[0], float(part.get("depth", 0.0)), pivot_world[1])
-    # Preserve the sprite's canvas placement while attaching its transform to the bone.
-    world = obj.matrix_world.copy()
-    obj.parent = arm
-    obj.parent_type = "BONE"
-    obj.parent_bone = part["bone"]
-    bpy.context.view_layer.update()
-    obj.matrix_world = world
+    obj.location = (0.0, float(part.get("depth", 0.0)), 0.0)
+    obj.rotation_euler = (0.0, 0.0, 0.0)
+    group = obj.vertex_groups.new(name=part["bone"])
+    group.add(list(range(len(mesh.vertices))), 1.0, "REPLACE")
+    modifier = obj.modifiers.new(name=actor + "_" + part["name"] + "_Armature", type="ARMATURE")
+    modifier.object = arm
+    modifier.use_vertex_groups = True
+    modifier.use_bone_envelopes = False
     obj["rig_part"] = part["name"]
     obj["attached_bone"] = part["bone"]
     obj["source_png"] = str(path.relative_to(ROOT))
+    obj["source_canvas_bbox_px"] = bbox
+    obj["binding"] = "armature_modifier_vertex_group"
     return obj
 
 def build(actor):
@@ -179,9 +181,7 @@ def build(actor):
     scale = 2.0 / height
     arm = make_armature(actor, cfg, width, height, scale)
     sprites = [make_sprite(actor, p, arm, width, height, scale) for p in cfg["parts"]]
-    # Depth is assigned in world space before bone parenting in make_sprite().
-    # Do not overwrite obj.location.y here: after BONE parenting this is bone-local Y,
-    # not world depth, and can translate sprites sideways/upwards along the bone basis.
+    # Sprites stay in source-canvas coordinates and deform through Armature Modifiers.
     scene = bpy.context.scene
     scene.render.engine = "BLENDER_EEVEE_NEXT" if "BLENDER_EEVEE_NEXT" in {
         e.identifier for e in bpy.types.RenderSettings.bl_rna.properties["engine"].enum_items
@@ -232,13 +232,13 @@ def build(actor):
     bpy.ops.wm.save_as_mainfile(filepath=str(blend))
     report = {
         "actor": actor,
-        "rig_type": "2D cut-out sprites with bone parenting",
+        "rig_type": "2D cut-out sprites with Armature Modifier + full-weight vertex groups",
         "source_config": str((RIG_ROOT / actor / "rig.json").relative_to(ROOT)),
         "canvas_px": [width, height],
         "bone_count": len(cfg["bones"]),
         "parts": [{"name": p["name"], "bone": p["bone"], "file": p["file"]} for p in cfg["parts"]],
         "blend_file": str(blend.relative_to(ROOT)),
-        "status": "built; requires visual motion review"
+        "status": "built; neutral canvas placement preserved; requires visual motion review"
     }
     (out / "cutout-validation.json").write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     print("CUTOUT_RIG_BUILT", json.dumps(report,ensure_ascii=False))
