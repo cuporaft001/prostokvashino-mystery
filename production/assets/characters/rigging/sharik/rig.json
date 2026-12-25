@@ -327,11 +327,11 @@
         ],
         [
           225,
-          390
+          345
         ],
         [
           170,
-          390
+          345
         ],
         [
           155,
@@ -1090,7 +1090,7 @@
     "show_bone_endpoints": true
   },
   "landmark_status": "draft_visual_estimates",
-  "landmark_note": "Second-pass mask cleanup: shin boundaries raised ~3-4 px and right thigh corner trimmed. Inpaint is restricted to overlaps between the four marked limb masks and the torso mask; preview and Blender pose renders remain subject to visual review.",
+  "landmark_note": "Torso lower mask edge raised to y=345 for the Sharik pilot; validate overlap with thighs and original silhouette in Blender renders. Sprite UV orientation corrected in builder.",
   "mask_padding_px": 5,
   "inpaint_radius_px": 4
 }
