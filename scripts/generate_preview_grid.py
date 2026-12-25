@@ -232,7 +232,7 @@ def generate_cutouts(actor,cfg):
     manifest={"actor":actor,"source_image":cfg["source_image"],"canvas_px":[width,height],
               "coordinate_source":"rig.json (read-only; all derived crop/pivot values live here)",
               "parts":manifest_parts,"inpaint":inpaint_info}
-    (parts_dir/"manifest.json").write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+"\\n",encoding="utf-8")
+    (parts_dir/"manifest.json").write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     print(f"CUTOUTS {actor}: {len(parts)} layers; manifest written; inpaint={'yes' if inpaint_info['enabled'] else 'not configured'}")
 
 def make_contact_sheet(actor, cfg, out_dir):
