@@ -20,6 +20,20 @@
       "duration_seconds": null
     },
     {
+      "file": "forest.png",
+      "bytes": 239620,
+      "sha256": "e751f9dad8c5aa971867ba1b0f92eaabd7ac8ab5adb5e5d274be9b273d5c5169",
+      "duration_seconds": null,
+      "fallback_from": "production/assets/locations/anomaly-forest.svg"
+    },
+    {
+      "file": "post_office.png",
+      "bytes": 48296,
+      "sha256": "4c94596761736e6afff43567cc5a6e690dadc9443e2567eb82b65e5401d643d2",
+      "duration_seconds": null,
+      "fallback_from": "production/assets/locations/post-office.svg"
+    },
+    {
       "file": "empty_chairs.png",
       "bytes": 1608451,
       "sha256": "5358509f52c7b1f5f2e74faf54c6667de422772fc7ad527145e8c55d4c472498",
@@ -54,6 +68,13 @@
       "bytes": 1721481,
       "sha256": "cbc3933f5598250c61f165a94222b861b5d13cae195b526459ce44fe38a3d873",
       "duration_seconds": null
+    },
+    {
+      "file": "memory.png",
+      "bytes": 1608451,
+      "sha256": "5358509f52c7b1f5f2e74faf54c6667de422772fc7ad527145e8c55d4c472498",
+      "duration_seconds": null,
+      "fallback_from": "production/assets/documentary-source/empty_chairs.png"
     },
     {
       "file": "footprints.png",
@@ -114,28 +135,31 @@
       "bytes": 4781569,
       "sha256": "a780e1a821a23ef6efb115a6bb3a4e3789fad5d105dfefedf14fe9432d50d060",
       "duration_seconds": 5.041667
+    },
+    {
+      "file": "intro.mp4",
+      "bytes": 607094,
+      "sha256": "1d46aff8609ba021cabec479767d9ceb26ef223a22a046e325c972a119d1a141",
+      "duration_seconds": 10.0,
+      "fallback_from": "production/assets/documentary-source/village.png (10-second animated reconstruction)"
     }
   ],
   "failures": [
     {
       "file": "forest.png",
-      "error": "HTTP Error 403: Forbidden",
-      "url": "https://pikaso.cdnpk.net/private/production/6461524523/render.png?token=exp=1798329600~hmac=2eecafed6169ad47fe9c342b71cd6c5c0decafefec6c7221fb24ba8786947daf"
+      "error": "HTTP Error 403: Forbidden"
     },
     {
       "file": "post_office.png",
-      "error": "HTTP Error 403: Forbidden",
-      "url": "https://pikaso.cdnpk.net/private/production/6461524626/render.png?token=exp=1798329600~hmac=2db02a53a9d8447ca96fa8c25d8fca49c4d7baae140733cc9a37517f26e254"
+      "error": "HTTP Error 403: Forbidden"
     },
     {
       "file": "memory.png",
-      "error": "HTTP Error 403: Forbidden",
-      "url": "https://pikaso.cdnpk.net/private/production/6461525583/render.png?token=exp=1798329600~hmac=d22e37125e46cbe4cddeafe1d34e651227b2e365e9845d471019cb183107827b"
+      "error": "HTTP Error 403: Forbidden"
     },
     {
       "file": "intro.mp4",
-      "error": "HTTP Error 403: Forbidden",
-      "url": "https://pikaso.cdnpk.net/private/production/6461474356/a3868d1c-d544-47b7-a997-7caa70d6fd18-0.mp4?token=exp=1798329600~hmac=efac61fb86ae5ae0bf2a29867a1d99ce33b6abd1b0d37a0ea2ebbde3950866089"
+      "error": "HTTP Error 403: Forbidden"
     }
   ]
 }
