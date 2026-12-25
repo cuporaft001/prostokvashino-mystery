@@ -27,8 +27,9 @@ jobs:
       - name: Validate schema and all eight actor templates
         run: |
           python3 - <<'PY'
-          import json
+          import json, math
           from pathlib import Path
+          from jsonschema import validate
           root = Path("production/assets/characters/rigging")
           schema = json.loads((root / "cutout-config.schema.json").read_text())
           assert schema["title"] == "2D cut-out character rig configuration"
@@ -37,6 +38,7 @@ jobs:
           for actor in actors:
               path = root / actor / "rig.json"
               cfg = json.loads(path.read_text())
+              validate(instance=cfg, schema=schema)
               assert cfg["actor"] == actor, path
               assert cfg["status"] in ("template_only_not_a_rig", "landmarks_draft_pending_visual_review", "blocked_pose_reference_contains_bicycle"), path
               names = {b["name"] for b in cfg["bones"]}
@@ -47,6 +49,7 @@ jobs:
                       for key in ("head", "tail"):
                           point = bone[key]
                           assert isinstance(point, list) and len(point) == 2 and all(isinstance(v, (int, float)) and 0 <= v <= 1 for v in point), (path, bone, key)
+                      assert math.dist(bone["head"], bone["tail"]) > 0.001, (path, bone, "zero-length bone")
                   else:
                       assert bone["head"] is None and bone["tail"] is None, "Unmeasured templates must not pretend to contain landmarks"
               assert cfg["canvas_px"]["width"] > 0 and cfg["canvas_px"]["height"] > 0
@@ -56,8 +59,8 @@ jobs:
           print("PASS: schema parses, builder compiles, all eight templates are explicitly incomplete.")
           PY
 
-      - name: Install preview dependency
-        run: python -m pip install --disable-pip-version-check Pillow
+      - name: Install validation and preview dependencies
+        run: python -m pip install --disable-pip-version-check Pillow jsonschema
       - name: Generate coordinate-grid previews
         run: |
           python -m py_compile scripts/generate_preview_grid.py
