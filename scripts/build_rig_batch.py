@@ -58,7 +58,7 @@ def main():
     target = out / "batch-build-report.json"
     target.write_text(json.dumps({"actors": report, "built": sum(x["status"] == "BUILT" for x in report),
                                   "blocked": sum(x["status"] == "BLOCKED" for x in report),
-                                  "failed": sum(x["status"] == "FAILED" for x in report)}, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+                                  "failed": sum(x["status"] == "FAILED" for x in report)}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print("BATCH_REPORT", target)
     if any(x["status"] == "FAILED" for x in report):
         raise SystemExit(1)
