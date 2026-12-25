@@ -159,6 +159,8 @@ def generate_cutouts(actor,cfg):
     parts_dir.mkdir(parents=True,exist_ok=True)
     source_np=np.array(rgba)
     inpaint_mask=np.zeros((height,width),dtype=np.uint8)
+    torso_mask_np=None
+    torso_bbox=None
     default_padding=int(cfg.get("mask_padding_px",5))
     if not 0 <= default_padding <= 32:
         raise ValueError(f"{actor}: mask_padding_px must be between 0 and 32")
@@ -187,6 +189,9 @@ def generate_cutouts(actor,cfg):
             mode="source_alpha"
         if not np.any(mask_np):
             raise ValueError(f"{label}: alpha AND polygon produced an empty mask")
+        if part.get("name") == "torso":
+            torso_mask_np=mask_np.copy()
+            torso_bbox=Image.fromarray(mask_np).getbbox()
         bbox=Image.fromarray(mask_np).getbbox()
         if not bbox:
             raise ValueError(f"{label}: empty mask")
@@ -209,15 +214,21 @@ def generate_cutouts(actor,cfg):
             "depth":float(part.get("depth",0.0)),"mask_generation":mode,
             "opaque_pixels":int(np.count_nonzero(mask_np))
         })
-    inpaint_info={"enabled":bool(inpaint_mask.any()),"masked_source_pixels":int(np.count_nonzero(inpaint_mask))}
+    if torso_mask_np is None or torso_bbox is None:
+        raise ValueError(f"{actor}: torso part mask is required for overlap-only inpaint")
+    # Erase only limb pixels that overlap the torso cutout.
+    inpaint_mask=cv2.bitwise_and(inpaint_mask,torso_mask_np)
+    inpaint_mask=cv2.bitwise_and(inpaint_mask,source_np[:,:,3])
+    inpaint_info={"enabled":bool(inpaint_mask.any()),"masked_source_pixels":int(np.count_nonzero(inpaint_mask)),
+                  "scope":"limb-mask AND torso-mask AND source-alpha"}
     if inpaint_mask.any():
-        inpaint_mask=cv2.bitwise_and(inpaint_mask,source_np[:,:,3])
-        if inpaint_mask.any():
-            bgr=cv2.cvtColor(source_np[:,:,:3],cv2.COLOR_RGB2BGR)
-            repaired=cv2.inpaint(bgr,inpaint_mask,int(cfg.get("inpaint_radius_px",5)),cv2.INPAINT_TELEA)
-            repaired_rgb=cv2.cvtColor(repaired,cv2.COLOR_BGR2RGB)
-            Image.fromarray(np.dstack((repaired_rgb,source_np[:,:,3])),mode="RGBA").save(parts_dir/"torso-inpainted.png",optimize=True)
-            inpaint_info["output"]="torso-inpainted.png"
+        bgr=cv2.cvtColor(source_np[:,:,:3],cv2.COLOR_RGB2BGR)
+        repaired=cv2.inpaint(bgr,inpaint_mask,int(cfg.get("inpaint_radius_px",5)),cv2.INPAINT_TELEA)
+        repaired_rgb=cv2.cvtColor(repaired,cv2.COLOR_BGR2RGB)
+        torso_rgba=np.dstack((repaired_rgb,torso_mask_np))
+        Image.fromarray(torso_rgba,mode="RGBA").crop(torso_bbox).save(parts_dir/"torso-inpainted.png",optimize=True)
+        inpaint_info["output"]="torso-inpainted.png"
+
     manifest={"actor":actor,"source_image":cfg["source_image"],"canvas_px":[width,height],
               "coordinate_source":"rig.json (read-only; all derived crop/pivot values live here)",
               "parts":manifest_parts,"inpaint":inpaint_info}
