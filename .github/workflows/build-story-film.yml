@@ -68,6 +68,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add production/assets/characters/prepared/special
           git commit -m "Cache validated Ded Moroz and Snegurochka character cutouts" || echo "Special character cutouts already cached"
+          git pull --rebase origin main
           git push
       - name: Read screenplay and build scene-specific locations and staging
         run: python3 scripts/build_story_film.py --prepare
