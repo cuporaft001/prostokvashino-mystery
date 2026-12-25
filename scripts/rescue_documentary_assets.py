@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Download and permanently cache all expiring Pikaso source media used by the documentary build."""
+"""Download, retry and permanently cache expiring Pikaso source media used by the documentary build."""
 from __future__ import annotations
 import hashlib, json, re, subprocess, time
 from pathlib import Path
