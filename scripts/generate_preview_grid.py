@@ -164,17 +164,23 @@ def generate_cutouts(actor,cfg):
         raise ValueError(f"{actor}: mask_padding_px must be between 0 and 32")
     for part in parts:
         label=f'{actor}/{part.get("name")}'
+        # Build the silhouette from source alpha/ROI first. A polygon, when
+        # present alongside alpha_region_px, is a seam clip, never a replacement
+        # for the character's antialiased outer contour.
+        if "alpha_region_px" in part:
+            mask_np=alpha_contour_mask(source_np[:,:,3],part["alpha_region_px"],int(part.get("padding_px",default_padding)),label)
+            mode="alpha_roi"
+        else:
+            mask_np=source_np[:,:,3].copy()
+            mode="source_alpha"
         if "mask_polygon" in part:
             points=validate_polygon(part["mask_polygon"],label,width,height)
             poly_mask=Image.new("L",(width,height),0)
             ImageDraw.Draw(poly_mask).polygon(points,fill=255)
-            mask_np=np.array(poly_mask)
-            mode="manual_polygon"
-        elif "alpha_region_px" in part:
-            mask_np=alpha_contour_mask(source_np[:,:,3],part["alpha_region_px"],int(part.get("padding_px",default_padding)),label)
-            mode="alpha_contour"
-        else:
-            raise ValueError(f"{label}: provide alpha_region_px or manual mask_polygon")
+            mask_np=cv2.bitwise_and(mask_np,np.array(poly_mask))
+            mode += "_clipped_by_polygon"
+        if not np.any(mask_np):
+            raise ValueError(f"{label}: alpha AND polygon produced an empty mask")
         layer=rgba.copy()
         layer.putalpha(Image.composite(layer.getchannel("A"),Image.new("L",(width,height),0),Image.fromarray(mask_np)))
         bbox=Image.fromarray(mask_np).getbbox()
@@ -202,9 +208,50 @@ def generate_cutouts(actor,cfg):
     (RIG_ROOT/actor/"rig.json").write_text(json.dumps(cfg,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     print(f"CUTOUTS {actor}: {len(parts)} layers; auto_alpha={sum(1 for p in parts if p.get('mask_generation')=='alpha_contour')}; inpaint={'yes' if inpaint_mask.any() else 'not configured'}")
 
+def make_contact_sheet(actor, cfg, out_dir):
+    """Render generated RGBA layers separately on checkerboard, with depth labels."""
+    parts_dir=RIG_ROOT/actor/"parts"
+    parts=cfg.get("parts",[])
+    if not parts or any(not (parts_dir/p.get("file",f'{p["name"]}.png')).is_file() for p in parts):
+        raise FileNotFoundError(f"{actor}: contact sheet requires every generated part PNG")
+    cell_w,cell_h=320,300
+    cols,rows=4,4
+    sheet=Image.new("RGB",(cols*cell_w,rows*cell_h),(238,238,238))
+    draw=ImageDraw.Draw(sheet)
+    font=load_font(16)
+    for index,part in enumerate(parts):
+        path=parts_dir/part.get("file",f'{part["name"]}.png')
+        with Image.open(path) as opened:
+            layer=opened.convert("RGBA")
+        x0=(index%cols)*cell_w
+        y0=(index//cols)*cell_h
+        # Checkerboard makes accidental opaque/background pixels obvious.
+        tile=Image.new("RGBA",layer.size,(0,0,0,0))
+        td=ImageDraw.Draw(tile)
+        step=16
+        for yy in range(0,layer.height,step):
+            for xx in range(0,layer.width,step):
+                if ((xx//step)+(yy//step))%2==0:
+                    td.rectangle((xx,yy,xx+step-1,yy+step-1),fill=(205,205,205,255))
+                else:
+                    td.rectangle((xx,yy,xx+step-1,yy+step-1),fill=(245,245,245,255))
+        tile.alpha_composite(layer)
+        tile.thumbnail((cell_w-24,cell_h-54),Image.Resampling.LANCZOS)
+        px=x0+(cell_w-tile.width)//2
+        py=y0+8+(cell_h-54-tile.height)//2
+        sheet.paste(tile.convert("RGB"),(px,py))
+        depth=float(part.get("depth",0.0))
+        draw.text((x0+10,y0+cell_h-38),f'{part["name"]} | depth {depth:+.3f}',fill=(15,15,15),font=font)
+    out_dir.mkdir(parents=True,exist_ok=True)
+    target=out_dir/f"{actor}-cutout-contact-sheet.jpg"
+    sheet.save(target,quality=94,optimize=True)
+    print(f"CONTACT_SHEET {actor}: {len(parts)} layers; {target.relative_to(ROOT)}")
+
+
 def main():
     parser=argparse.ArgumentParser()
-    parser.add_argument("--cutouts",action="store_true",help="also generate layers; requires authored polygons and pivots")
+    parser.add_argument("--cutouts",action="store_true",help="also generate layers; requires authored masks and pivots")
+    parser.add_argument("--contact-sheet",action="store_true",help="create a 4x4 checkerboard sheet from existing/generated PNG layers")
     parser.add_argument("--actors",nargs="*",default=list(ACTORS))
     args=parser.parse_args()
     for actor in args.actors:
@@ -213,5 +260,9 @@ def main():
         cfg=json.loads(cfg_path.read_text(encoding="utf-8"))
         if not cfg.get("source_image"): raise ValueError(f"{actor}: source_image is required")
         draw_preview(actor,cfg,RIG_ROOT/"previews")
-        if args.cutouts: generate_cutouts(actor,cfg)
+        if args.cutouts:
+            generate_cutouts(actor,cfg)
+            cfg=json.loads(cfg_path.read_text(encoding="utf-8"))
+        if args.contact_sheet or args.cutouts:
+            make_contact_sheet(actor,cfg,RIG_ROOT/"previews")
 if __name__=="__main__": main()
