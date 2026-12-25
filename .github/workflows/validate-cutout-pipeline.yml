@@ -6,6 +6,7 @@ on:
     paths:
       - "scripts/build_cutout_rig.py"
       - "scripts/generate_preview_grid.py"
+      - "scripts/generate_face_variants.py"
       - "production/assets/characters/rigging/**"
       - ".github/workflows/validate-cutout-pipeline.yml"
   workflow_dispatch:
@@ -74,6 +75,10 @@ jobs:
         run: |
           python -m py_compile scripts/generate_preview_grid.py
           python scripts/generate_preview_grid.py --actors sharik --cutouts --contact-sheet
+      - name: Generate Sharik 2D face variants
+        run: |
+          python -m py_compile scripts/generate_face_variants.py
+          python scripts/generate_face_variants.py
       - name: Install Blender for Sharik pilot render
         run: |
           sudo apt-get update

@@ -135,6 +135,10 @@ def make_sprite(actor, part, arm, width, height, scale):
         repaired = RIG_ROOT / actor / "parts" / "torso-inpainted.png"
         if repaired.is_file():
             path = repaired
+    if part["name"] == "head":
+        repaired = RIG_ROOT / actor / "parts" / "head_base.png"
+        if repaired.is_file():
+            path = repaired
     image = bpy.data.images.load(str(path), check_existing=False)
     image.alpha_mode = "STRAIGHT"
     image.pack()
@@ -179,6 +183,44 @@ def make_sprite(actor, part, arm, width, height, scale):
     obj["binding"] = "armature_modifier_vertex_group"
     return obj
 
+def add_face_variant_layers(actor, cfg, arm, width, height, scale):
+    face_dir = RIG_ROOT / actor / "parts" / "face_variants"
+    if not face_dir.is_dir():
+        return []
+    head = arm.pose.bones.get("head")
+    if head is None:
+        fail(f"{actor}: face variants require a head bone")
+    head["eye_index"] = 0
+    head["mouth_index"] = 0
+    head["emotion_preset"] = 0
+    manifest = json.loads((RIG_ROOT / actor / "parts" / "manifest.json").read_text(encoding="utf-8"))
+    meta = next((p for p in manifest.get("parts", []) if p["name"] == "head"), None)
+    if not meta:
+        fail(f"{actor}: missing head crop metadata")
+    bbox = meta["bbox_px"]
+    created = []
+    for group_name, prop_name in (("eyes", "eye_index"), ("mouth", "mouth_index")):
+        folder = face_dir / group_name
+        files = sorted(folder.glob("*.png"))
+        if not files:
+            fail(f"{actor}: no {group_name} variants found")
+        for index, image_path in enumerate(files):
+            part = {"name": f"face_{group_name}_{image_path.stem}",
+                    "file": str(image_path.relative_to(RIG_ROOT / actor / "parts")),
+                    "bone": "head", "pivot_px": meta["pivot_px"], "bbox_px": bbox, "depth": -0.071}
+            obj = make_sprite(actor, part, arm, width, height, scale)
+            obj.name = actor + "_" + part["name"]
+            driver = obj.driver_add("hide_render").driver
+            driver.type = "SCRIPTED"
+            variable = driver.variables.new()
+            variable.name = prop_name
+            variable.type = "SINGLE_PROP"
+            variable.targets[0].id = arm
+            variable.targets[0].data_path = f'pose.bones["head"]["{prop_name}"]'
+            driver.expression = f"{prop_name} != {index}"
+            created.append(obj.name)
+    return created
+
 def build(actor):
     cfg, width, height = load_config(actor)
     bpy.ops.object.select_all(action="SELECT")
@@ -194,6 +236,7 @@ def build(actor):
                        px_to_blender(x0,y1,width,height,scale)]
             print("CUTOUT_CANVAS_COORDS", p["name"], "bbox_xyxy", p["bbox_px"], "world_corners", corners)
     sprites = [make_sprite(actor, p, arm, width, height, scale) for p in cfg["parts"]]
+    face_layers = add_face_variant_layers(actor, cfg, arm, width, height, scale)
     # Sprites stay in source-canvas coordinates and deform through Armature Modifiers.
     scene = bpy.context.scene
     scene.render.engine = "BLENDER_EEVEE_NEXT" if "BLENDER_EEVEE_NEXT" in {
@@ -203,7 +246,14 @@ def build(actor):
     scene.render.resolution_percentage = 100
     scene.render.image_settings.file_format = "PNG"
     scene.render.image_settings.color_mode = "RGBA"
-    scene.render.film_transparent = True
+    scene.render.film_transparent = False
+    if scene.world is None:
+        scene.world = bpy.data.worlds.new(actor + "_TestWorld")
+    scene.world.use_nodes = True
+    background = scene.world.node_tree.nodes.get("Background")
+    if background:
+        background.inputs["Color"].default_value = (0.5, 0.5, 0.5, 1.0)
+        background.inputs["Strength"].default_value = 1.0
     bpy.ops.object.camera_add(location=(0,-8,0))
     camera = bpy.context.object
     camera.data.type = "ORTHO"
@@ -250,6 +300,9 @@ def build(actor):
         "canvas_px": [width, height],
         "bone_count": len(cfg["bones"]),
         "parts": [{"name": p["name"], "bone": p["bone"], "file": p["file"]} for p in cfg["parts"]],
+        "face_variant_layers": face_layers,
+        "face_controls": ({"eye_index": 0, "mouth_index": 0, "emotion_preset": 0} if face_layers else None),
+        "test_background_rgb": [0.5, 0.5, 0.5],
         "blend_file": str(blend.relative_to(ROOT)),
         "status": "built; neutral canvas placement preserved; requires visual motion review"
     }
