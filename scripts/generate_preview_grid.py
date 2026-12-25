@@ -65,9 +65,17 @@ def draw_preview(actor, cfg, out_dir):
                 raise ValueError(f"{actor}: invalid normalized {endpoint} for {bone.get('name')}")
             x=point[0]*width
             y=point[1]*height
-            radius=5
-            draw.ellipse((x-radius,y-radius,x+radius,y+radius),fill=(255,30,170,235),outline=(255,255,255,255),width=2)
-            draw.text((x+7,y-8),f'{bone["name"]}.{endpoint}',fill=(255,255,255,255),stroke_width=2,stroke_fill=(0,0,0,230),font=font)
+            radius=5 if endpoint == "head" else 3
+            if endpoint == "head":
+                draw.ellipse((x-radius,y-radius,x+radius,y+radius),fill=(255,35,170,245),outline=(255,255,255,255),width=1)
+            else:
+                draw.ellipse((x-radius,y-radius,x+radius,y+radius),fill=(0,220,255,245),outline=(0,0,0,230),width=1)
+        head=bone.get("head")
+        tail=bone.get("tail")
+        if head is not None and tail is not None:
+            hx,hy=head[0]*width,head[1]*height
+            tx,ty=tail[0]*width,tail[1]*height
+            draw.line((hx,hy,tx,ty),fill=(255,220,0,185),width=2)
     for part in cfg.get("parts",[]):
         poly=part.get("mask_polygon")
         if poly:
@@ -75,12 +83,12 @@ def draw_preview(actor, cfg, out_dir):
             draw.line(points+[points[0]],fill=(255,190,0,255),width=3)
             for x,y in points:
                 draw.ellipse((x-3,y-3,x+3,y+3),fill=(255,190,0,255))
-    if pending:
-        label=f"LANDMARKS PENDING: {len(pending)} endpoints"
-        box=draw.textbbox((0,0),label,font=font,stroke_width=1)
-        label_w,label_h=box[2]-box[0],box[3]-box[1]
-        draw.rectangle((4,4,label_w+16,label_h+14),fill=(110,0,0,220))
-        draw.text((8,8),label,fill=(255,255,255,255),font=font,stroke_width=1,stroke_fill=(0,0,0,255))
+    label=(f"LANDMARKS PENDING: {len(pending)} endpoints" if pending else "DRAFT LANDMARKS - REVIEW")
+    box=draw.textbbox((0,0),label,font=font,stroke_width=1)
+    label_w,label_h=box[2]-box[0],box[3]-box[1]
+    left=max(4,width-label_w-16)
+    draw.rectangle((left,4,left+label_w+12,label_h+14),fill=(70,0,70,220))
+    draw.text((left+6,8),label,fill=(255,255,255,255),font=font,stroke_width=1,stroke_fill=(0,0,0,255))
     result=Image.alpha_composite(base,overlay).convert("RGB")
     out_dir.mkdir(parents=True,exist_ok=True)
     target=out_dir/f"{actor}-coordinate-grid.jpg"
@@ -115,16 +123,22 @@ def generate_cutouts(actor,cfg):
         cropped=layer.crop(bbox)
         filename=part.get("file",f'{part["name"]}.png')
         cropped.save(parts_dir/filename,optimize=True)
-        px,py=part.get("pivot_px",[0,0])
+        if "pivot_px" not in part or not isinstance(part["pivot_px"],list) or len(part["pivot_px"])!=2:
+            raise ValueError(f"{actor}/{part.get('name')}: pivot_px [x,y] must be explicitly authored")
+        px,py=part["pivot_px"]
         part["pivot_px"]=[float(px-bbox[0]),float(py-bbox[1])]
         part["canvas_pivot_px"]=[float(px),float(py)]
         if part.get("remove_from_torso",False):
             cv2.fillPoly(inpaint_mask,[np.asarray(points,dtype=np.int32)],255)
     if inpaint_mask.any():
-        bgr=cv2.cvtColor(source_np[:,:,:3],cv2.COLOR_RGB2BGR)
-        repaired=cv2.inpaint(bgr,inpaint_mask,int(cfg.get("inpaint_radius_px",5)),cv2.INPAINT_TELEA)
-        torso=Image.fromarray(cv2.cvtColor(repaired,cv2.COLOR_BGR2RGB)).convert("RGBA")
-        torso.save(parts_dir/"torso-inpainted.png",optimize=True)
+        # Never turn the transparent background opaque: inpaint RGB only and preserve source alpha.
+        inpaint_mask=cv2.bitwise_and(inpaint_mask,source_np[:,:,3])
+        if inpaint_mask.any():
+            bgr=cv2.cvtColor(source_np[:,:,:3],cv2.COLOR_RGB2BGR)
+            repaired=cv2.inpaint(bgr,inpaint_mask,int(cfg.get("inpaint_radius_px",5)),cv2.INPAINT_TELEA)
+            repaired_rgb=cv2.cvtColor(repaired,cv2.COLOR_BGR2RGB)
+            repaired_rgba=np.dstack((repaired_rgb,source_np[:,:,3]))
+            Image.fromarray(repaired_rgba,mode="RGBA").save(parts_dir/"torso-inpainted.png",optimize=True)
     cfg["status"]="cutout_layers_generated_pending_visual_review"
     (actor_dir/"rig.json").write_text(json.dumps(cfg,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     print(f"CUTOUTS {actor}: {len(parts)} polygon layers; inpaint={'yes' if inpaint_mask.any() else 'not configured'}")
