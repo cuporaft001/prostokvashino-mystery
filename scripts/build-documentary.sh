@@ -23,49 +23,19 @@ test -s "$AUDIO"
 audio_seconds="$(ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 "$AUDIO")"
 
 # Original 16:9 documentary reconstruction stills prepared for this project.
-urls=(
-"https://pikaso.cdnpk.net/private/production/6461517663/render.png?token=exp=1798329600~hmac=a5a86c8a313f5b01415f1b8786947daf379071a9f4876994f7d95d965fccbbf3"
-"https://pikaso.cdnpk.net/private/production/6461524360/render.png?token=exp=1798329600~hmac=9994d307ac8e09739014bf8f4963308cd4aa0ed20e53a72c71e18d8837cbf2c2"
-"https://pikaso.cdnpk.net/private/production/6461524441/render.png?token=exp=1798329600~hmac=ed407742a7d5e6cbe0d571eb4e6d9a8af19891510d053733df8e21b117ab10be"
-"https://pikaso.cdnpk.net/private/production/6461524523/render.png?token=exp=1798329600~hmac=2eecafed6169ad47fe9c342b71cd6c5c0decafefec6c7221fb24ba8786947daf"
-"https://pikaso.cdnpk.net/private/production/6461524626/render.png?token=exp=1798329600~hmac=2db02a53a9d8447ca96fa8c25d8fca49c4d7baae140733cc9a37517f26e254"
-"https://pikaso.cdnpk.net/private/production/6461524761/render.png?token=exp=1798329600~hmac=e0cbd58aa808ad99986c9d3ccf009eb1321667b1f49a65a74edc27cc39f90a5b"
-"https://pikaso.cdnpk.net/private/production/6461524906/render.png?token=exp=1798329600~hmac=5e22c8fd8de3339f503c1f156bdf664b1c8275a2452de45de29dd0f257fa3066"
-"https://pikaso.cdnpk.net/private/production/6461525014/render.png?token=exp=1798329600~hmac=34368b376c612913bd52fce28cbca5151b0b4bdfc0ca874510ee02f3ab9044c1"
-"https://pikaso.cdnpk.net/private/production/6461525341/render.png?token=exp=1798329600~hmac=7b9144223872eeafae11209ac6cce088ee7c555e6a7ba6b27184a38352b7d07b"
-"https://pikaso.cdnpk.net/private/production/6461525462/render.png?token=exp=1798329600~hmac=6c480dbb0e5075b8513ea6496bfe7ef0301db92bb085772657f65ae0544d2bfa"
-"https://pikaso.cdnpk.net/private/production/6461525508/render.png?token=exp=1798329600~hmac=2d79f7bdf93775952d7dd491d375f3a2c3fbd95ec85521026f24a1ca9434cad9"
-"https://pikaso.cdnpk.net/private/production/6461525583/render.png?token=exp=1798329600~hmac=d22e37125e46cbe4cddeafe1d34e651227b2e365e9845d471019cb183107827b"
-"https://pikaso.cdnpk.net/private/production/6461537984/render.png?token=exp=1798329600~hmac=f16f9fd30f0ba6c04ff435abc2e141c18024ecfd7e06bb52baa4bc55e5d3051e"
-"https://pikaso.cdnpk.net/private/production/6461538063/render.png?token=exp=1798329600~hmac=4fe452d6762dc497b6ebb5f08ea8a3d11f03a0605d1f26b48c70345021d5c7cc"
-"https://pikaso.cdnpk.net/private/production/6461538091/render.png?token=exp=1798329600~hmac=1033d61c466d887010a53b2e4971bdb5fa4dba6b65b4bca1b24fc5f86c7122ed"
-"https://pikaso.cdnpk.net/private/production/6461538320/render.png?token=exp=1798329600~hmac=d49387be45fa8af85a5790be7cb46cdb0e0679f1480021be75e49ae51377138f"
-"https://pikaso.cdnpk.net/private/production/6461538346/render.png?token=exp=1798329600~hmac=7aff9cb26eec246ceac9051ffd3e826dc54b8faceb7244f4d6e942bddc5c27eb"
-"https://pikaso.cdnpk.net/private/production/6461538589/render.png?token=exp=1798329600~hmac=b2b5e4042e5a199fb189630886be6a1c7ce588d9072e7b8f4dada70bbf9696e7"
-"https://pikaso.cdnpk.net/private/production/6461538676/render.png?token=exp=1798329600~hmac=97479a83f442d681fcd8b13f77d4f1c1c7ab5b7630a962159104b811173fd0a8"
-"https://pikaso.cdnpk.net/private/production/6461539075/render.png?token=exp=1798329600~hmac=1a77aa7268903e3ad440ab0749b86e04cc2981e73e6577e4453b1490e363a077"
-)
 names=(village empty_room staff forest post_office empty_chairs multiverse snow_maiden traveler energy blizzard memory footprints mailbox animal_friends boy_from_behind frozen_energy bicycle aurora empty_bowls)
-for i in "${!urls[@]}"; do
-  file="$ASSETS/${names[$i]}.png"
-  cached="$SOURCE_ASSETS/${names[$i]}.png"
-  if [[ -s "$cached" ]]; then
-    cp "$cached" "$file"
-  elif [[ ! -s "$file" ]]; then
-    curl -fsSL --retry 3 "${urls[$i]}" -o "$file"
-  fi
-  test -s "$file"
+for name in "${names[@]}"; do
+  file="$ASSETS/$name.png"
+  cached="$SOURCE_ASSETS/$name.png"
+  test -s "$cached" || { echo "Missing cached documentary asset: $cached"; exit 1; }
+  cp "$cached" "$file"
 done
 
-# Two original AI-generated moving scenes (village anomaly / reality fracture).
-AI1_URL="https://pikaso.cdnpk.net/private/production/6477111528/a03579d5-dca2-4102-ac60-4f8ee557854b-0.mp4?token=exp=1798329600~hmac=c0407010fd56f4f3602956140cd0c06120dad7e33be1762b8bbe4d03b6ba6ca6"
-AI2_URL="https://pikaso.cdnpk.net/private/production/6477135176/cf2d1955-c083-4345-80a6-de0ecb754ab7-0.mp4?token=exp=1798329600~hmac=6cfac1c9a95e5609cee3286b0dbce948b5f5a6d7933944214dcf13544ee2dacf"
-INTRO_URL="https://pikaso.cdnpk.net/private/production/6461474356/a3868d1c-d544-47b7-a997-7caa70d6fd18-0.mp4?token=exp=1798329600~hmac=efac61fb86ae5ae0bf2a29867a1d99ce33b6abd1b0d37a0ea2ebbde3950866089"
-for spec in "ai-anomaly:$AI1_URL" "ai-fracture:$AI2_URL" "intro:$INTRO_URL"; do
-  name="${spec%%:*}"; url="${spec#*:}"
+# The three source videos are cached locally; no expiring Pikaso URLs remain.
+for name in ai-anomaly ai-fracture intro; do
   cached="$SOURCE_ASSETS/$name.mp4"
-  if [[ -s "$cached" ]]; then cp "$cached" "$OUT/$name.mp4"; else curl -fsSL --retry 3 "$url" -o "$OUT/$name.mp4"; fi
-  test -s "$OUT/$name.mp4"
+  test -s "$cached" || { echo "Missing cached documentary video: $cached"; exit 1; }
+  cp "$cached" "$OUT/$name.mp4"
 done
 
 # Ten designed dossier cards: graphic inserts, not fabricated archival material.
