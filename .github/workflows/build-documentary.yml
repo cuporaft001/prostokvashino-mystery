@@ -4,27 +4,47 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
   actions: read
 
 jobs:
   film:
     runs-on: ubuntu-latest
     timeout-minutes: 180
-  env:
-    GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-    GITHUB_REPOSITORY: ${{ github.repository }}
-  steps:
+    env:
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GITHUB_REPOSITORY: ${{ github.repository }}
+    steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Install FFmpeg
+      - name: Install FFmpeg and unzip
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg
+          sudo apt-get install -y ffmpeg unzip
       - name: Validate build script
         run: bash -n scripts/build-documentary.sh
+      - name: Verify rescued source assets
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          p=Path("production/assets/documentary-source/manifest.json")
+          if p.exists():
+              m=json.loads(p.read_text())
+              if m.get("failures"): raise SystemExit("Some Pikaso media are still missing: "+str(m["failures"]))
+              if len(m.get("assets",[])) != 23: raise SystemExit("Expected 23 verified source assets")
+          for n in ["village","empty_room","staff","forest","post_office","empty_chairs","multiverse","snow_maiden","traveler","energy","blizzard","memory","footprints","mailbox","animal_friends","boy_from_behind","frozen_energy","bicycle","aurora","empty_bowls"]:
+              assert (Path("production/assets/documentary-source")/(n+".png")).is_file(), n
+          for n in ["ai-anomaly","ai-fracture","intro"]:
+              assert (Path("production/assets/documentary-source")/(n+".mp4")).is_file(), n
+          print("All 23 source media files are present.")
+          PY
       - name: Build full documentary MP4
         run: bash scripts/build-documentary.sh
+      - name: Validate exact output and metadata
+        run: |
+          test -s build/film/prostokvashino-documentary-30min.mp4
+          ffprobe -v error -show_entries format=duration,size -of json build/film/prostokvashino-documentary-30min.mp4
       - name: Upload final film and production assets
         uses: actions/upload-artifact@v4
         with:
