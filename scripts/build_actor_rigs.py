@@ -478,13 +478,7 @@ def animate_actor(actor, arm, face_parts, width, height):
     ]:
         for frame, amount in values:
             key_obj(obj, frame, scale=(1,1,amount))
-    # Smooth interpolation across all controls.
-    for obj in [arm] + list(bpy.context.scene.objects):
-        anim = obj.animation_data
-        if anim and anim.action:
-            for fc in anim.action.fcurves:
-                for kp in fc.keyframe_points:
-                    kp.interpolation = "BEZIER"
+    # Blender keyframes default to Bezier interpolation; avoid removed Action.fcurves API in Blender 5.
 
 def setup_camera(width, height):
     scene = bpy.context.scene
