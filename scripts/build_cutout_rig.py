@@ -1,0 +1,202 @@
+#!/usr/bin/env python3
+"""Build a true 2D cut-out rig from manually prepared transparent PNG parts.
+
+Run:
+  blender --background --factory-startup --python scripts/build_cutout_rig.py -- fyodor
+Each actor needs production/assets/characters/rigging/<actor>/rig.json and parts/*.png.
+Coordinates in rig.json are normalized [0..1], origin bottom-left, except sprite
+pivot_px, which uses PNG pixel coordinates, origin top-left.
+"""
+import bpy
+import json
+import math
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+RIG_ROOT = ROOT / "production/assets/characters/rigging"
+OUT_ROOT = ROOT / "production/actor-rigs"
+
+def fail(message):
+    raise SystemExit("CUTOUT_RIG_ERROR: " + message)
+
+def load_config(actor):
+    path = RIG_ROOT / actor / "rig.json"
+    if not path.is_file():
+        fail(f"Missing {path}. Copy the actor template and fill its landmarks/parts.")
+    cfg = json.loads(path.read_text(encoding="utf-8"))
+    if cfg.get("actor") != actor:
+        fail(f"Config actor mismatch in {path}")
+    canvas = cfg.get("canvas_px", {})
+    w, h = canvas.get("width"), canvas.get("height")
+    if not isinstance(w, int) or not isinstance(h, int) or min(w, h) <= 0:
+        fail("canvas_px.width/height must be positive integers")
+    bones, parts = cfg.get("bones", []), cfg.get("parts", [])
+    if not bones or not parts:
+        fail("No bones/parts configured. A template is not a completed cut-out rig.")
+    names = {b.get("name") for b in bones}
+    if len(names) != len(bones) or None in names:
+        fail("Bone names must be unique and non-empty")
+    for b in bones:
+        for key in ("head", "tail"):
+            p = b.get(key)
+            if not isinstance(p, list) or len(p) != 2 or not all(isinstance(v, (int,float)) for v in p):
+                fail(f"Bone {b.get('name')} needs numeric {key} [x,y] normalized coordinates")
+            if not all(0 <= v <= 1 for v in p):
+                fail(f"Bone {b.get('name')} {key} must be within [0,1]")
+        if b.get("parent") and b["parent"] not in names:
+            fail(f"Unknown parent bone {b['parent']}")
+    for p in parts:
+        if p.get("bone") not in names:
+            fail(f"Part {p.get('name')} references unknown bone {p.get('bone')}")
+        image = RIG_ROOT / actor / p.get("file", "")
+        if not image.is_file() or image.suffix.lower() != ".png":
+            fail(f"Missing transparent PNG layer: {image}")
+        pivot = p.get("pivot_px")
+        if not isinstance(pivot, list) or len(pivot) != 2 or not all(isinstance(v,(int,float)) for v in pivot):
+            fail(f"Part {p.get('name')} needs pivot_px [x,y] in its PNG")
+    return cfg, w, h
+
+def world_xy(px, py, width, height, scale):
+    return ((px - width/2) * scale, (height/2 - py) * scale)
+
+def make_armature(actor, cfg, width, height, scale):
+    data = bpy.data.armatures.new(actor + "_CutoutArmature")
+    arm = bpy.data.objects.new(actor + "_CUTOUT_RIG", data)
+    bpy.context.collection.objects.link(arm)
+    bpy.context.view_layer.objects.active = arm
+    arm.select_set(True)
+    bpy.ops.object.mode_set(mode="EDIT")
+    edit = {}
+    for spec in cfg["bones"]:
+        bone = data.edit_bones.new(spec["name"])
+        bone.head = (*world_xy(spec["head"][0]*width, spec["head"][1]*height, width, height, scale), 0)
+        bone.tail = (*world_xy(spec["tail"][0]*width, spec["tail"][1]*height, width, height, scale), 0)
+        if (bone.tail - bone.head).length < 0.0001:
+            fail("Zero-length bone: " + spec["name"])
+        edit[spec["name"]] = bone
+    for spec in cfg["bones"]:
+        if spec.get("parent"):
+            edit[spec["name"]].parent = edit[spec["parent"]]
+            edit[spec["name"]].use_connect = False
+    bpy.ops.object.mode_set(mode="OBJECT")
+    arm.show_in_front = True
+    for pb in arm.pose.bones:
+        pb.rotation_mode = "XYZ"
+    return arm
+
+def sprite_material(name, image):
+    mat = bpy.data.materials.new(name)
+    mat.use_nodes = True
+    nodes = mat.node_tree.nodes
+    nodes.clear()
+    out = nodes.new("ShaderNodeOutputMaterial")
+    tex = nodes.new("ShaderNodeTexImage")
+    tex.image = image
+    tex.interpolation = "Linear"
+    emission = nodes.new("ShaderNodeEmission")
+    mat.node_tree.links.new(tex.outputs["Color"], emission.inputs["Color"])
+    mat.node_tree.links.new(emission.outputs["Emission"], out.inputs["Surface"])
+    mat.node_tree.links.new(tex.outputs["Alpha"], out.inputs["Surface"].inputs[0] if False else out.inputs["Surface"])
+    if hasattr(mat, "surface_render_method"):
+        mat.surface_render_method = "DITHERED"
+    elif hasattr(mat, "blend_method"):
+        mat.blend_method = "BLEND"
+    return mat
+
+def make_sprite(actor, part, arm, width, height, scale):
+    path = RIG_ROOT / actor / part["file"]
+    image = bpy.data.images.load(str(path), check_existing=False)
+    image.alpha_mode = "STRAIGHT"
+    image.pack()
+    iw, ih = [int(v) for v in image.size]
+    px, py = part["pivot_px"]
+    if not (0 <= px <= iw and 0 <= py <= ih):
+        fail(f"Pivot outside {path.name}: {part['pivot_px']} vs {iw}x{ih}")
+    verts = [
+        ((0-px)*scale, 0, (py-0)*scale),
+        ((iw-px)*scale, 0, (py-0)*scale),
+        ((iw-px)*scale, 0, (py-ih)*scale),
+        ((0-px)*scale, 0, (py-ih)*scale),
+    ]
+    mesh = bpy.data.meshes.new(actor + "_" + part["name"] + "_Mesh")
+    mesh.from_pydata(verts, [], [(0,1,2,3)])
+    mesh.update()
+    uv = mesh.uv_layers.new(name="SpriteUV")
+    for poly in mesh.polygons:
+        for li in poly.loop_indices:
+            vi = mesh.loops[li].vertex_index
+            uv.data[li].uv = [(0,0),(1,0),(1,1),(0,1)][vi]
+    obj = bpy.data.objects.new(actor + "_" + part["name"], mesh)
+    bpy.context.collection.objects.link(obj)
+    obj.data.materials.append(sprite_material(obj.name + "_Material", image))
+    pivot_world = world_xy(
+        part.get("canvas_pivot_px", [width/2, height/2])[0],
+        part.get("canvas_pivot_px", [width/2, height/2])[1],
+        width, height, scale
+    )
+    obj.location = (pivot_world[0], float(part.get("depth", 0.0)), pivot_world[1])
+    # Preserve the sprite's canvas placement while attaching its transform to the bone.
+    world = obj.matrix_world.copy()
+    obj.parent = arm
+    obj.parent_type = "BONE"
+    obj.parent_bone = part["bone"]
+    bpy.context.view_layer.update()
+    obj.matrix_world = world
+    obj["rig_part"] = part["name"]
+    obj["attached_bone"] = part["bone"]
+    obj["source_png"] = str(path.relative_to(ROOT))
+    return obj
+
+def build(actor):
+    cfg, width, height = load_config(actor)
+    bpy.ops.object.select_all(action="SELECT")
+    bpy.ops.object.delete(use_global=False)
+    scale = 2.0 / height
+    arm = make_armature(actor, cfg, width, height, scale)
+    sprites = [make_sprite(actor, p, arm, width, height, scale) for p in cfg["parts"]]
+    # Stable draw order: lower depth values are farther from the camera.
+    for obj, part in zip(sprites, cfg["parts"]):
+        obj.location.y = float(part.get("depth", 0.0))
+    scene = bpy.context.scene
+    scene.render.engine = "BLENDER_EEVEE_NEXT" if "BLENDER_EEVEE_NEXT" in {
+        e.identifier for e in bpy.types.RenderSettings.bl_rna.properties["engine"].enum_items
+    } else "BLENDER_EEVEE"
+    scene.render.resolution_x, scene.render.resolution_y = width, height
+    scene.render.resolution_percentage = 100
+    scene.render.image_settings.file_format = "PNG"
+    scene.render.image_settings.color_mode = "RGBA"
+    scene.render.film_transparent = True
+    bpy.ops.object.camera_add(location=(0,-8,0))
+    camera = bpy.context.object
+    camera.data.type = "ORTHO"
+    camera.data.ortho_scale = 2.0
+    camera.rotation_euler = (math.radians(90),0,0)
+    scene.camera = camera
+    out = OUT_ROOT / actor
+    out.mkdir(parents=True, exist_ok=True)
+    blend = out / (actor + "_cutout_rig.blend")
+    bpy.ops.wm.save_as_mainfile(filepath=str(blend))
+    report = {
+        "actor": actor,
+        "rig_type": "2D cut-out sprites with bone parenting",
+        "source_config": str((RIG_ROOT / actor / "rig.json").relative_to(ROOT)),
+        "canvas_px": [width, height],
+        "bone_count": len(cfg["bones"]),
+        "parts": [{"name": p["name"], "bone": p["bone"], "file": p["file"]} for p in cfg["parts"]],
+        "blend_file": str(blend.relative_to(ROOT)),
+        "status": "built; requires visual motion review"
+    }
+    (out / "cutout-validation.json").write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+    print("CUTOUT_RIG_BUILT", json.dumps(report,ensure_ascii=False))
+    return report
+
+def main():
+    actors = sys.argv[sys.argv.index("--")+1:] if "--" in sys.argv else []
+    if not actors:
+        actors = ["fyodor","matroskin","sharik","pechkin","fyodor_modern","matroskin_modern","sharik_modern","pechkin_modern"]
+    reports = [build(actor) for actor in actors]
+    print("CUTOUT_RIG_BATCH_COMPLETE", len(reports))
+
+if __name__ == "__main__":
+    main()
