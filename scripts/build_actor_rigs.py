@@ -661,9 +661,10 @@ def install_face_control_drivers(arm, face_parts, face_cfg):
     mouth = face_parts["mouth"]
     _single_prop_driver(
         mouth, "scale", 2, arm, "emotion_preset",
-        "(0.32 if emotion_preset == 0 else (0.78 if emotion_preset == 1 else "
-        "(1.15 if emotion_preset == 2 else (0.16 if emotion_preset == 3 else "
-        "(0.32 + 0.73*(mouth_index == 1) + 0.46*(mouth_index == 2) - 0.16*(mouth_index == 3)))))"
+        "(0.32*(emotion_preset == 0) + 0.78*(emotion_preset == 1) + "
+        "1.15*(emotion_preset == 2) + 0.16*(emotion_preset == 3) + "
+        "(0.32 + 0.73*(mouth_index == 1) + 0.46*(mouth_index == 2) - "
+        "0.16*(mouth_index == 3))*(emotion_preset < 0))"
     )
     drv = mouth.animation_data.drivers[-1].driver
     var = drv.variables.new()
@@ -696,6 +697,26 @@ def install_face_control_drivers(arm, face_parts, face_cfg):
             iris, "location", 0, arm, "gaze_x",
             f"({base_x:.8f} + gaze_x*{delta:.8f})"
         )
+
+
+def validate_face_drivers():
+    """Fail the Blender job if any facial control driver is invalid."""
+    bpy.context.view_layer.update()
+    checked = []
+    invalid = []
+    for obj in bpy.data.objects:
+        animation_data = obj.animation_data
+        if not animation_data:
+            continue
+        for curve in animation_data.drivers:
+            item = (obj.name, curve.data_path, curve.array_index)
+            checked.append(item)
+            if not curve.is_valid:
+                invalid.append(item)
+    if invalid:
+        details = "; ".join(f"{name}:{path}[{index}]" for name, path, index in invalid)
+        raise RuntimeError("Invalid facial animation drivers: " + details)
+    return len(checked)
 
 
 def setup_camera(width, height):
@@ -762,6 +783,8 @@ def build_actor(actor):
     initialize_face_properties(arm)
     animate_actor(actor, arm, face_parts, width, height)
     install_face_control_drivers(arm, face_parts, cfg["face"])
+    bpy.context.scene.frame_set(1)
+    face_driver_count = validate_face_drivers()
     setup_camera(width, height)
 
     out_dir = OUT / actor
@@ -788,6 +811,8 @@ def build_actor(actor):
         "body_bones": [b[0] for b in specs],
         "face_controls": ["face_eye.L","face_eye.R","face_brow.L","face_brow.R","face_jaw","face_gaze"],
         "face_properties": ["emotion_preset","eye_index","brow_index","mouth_index","gaze_x"],
+        "face_driver_count": face_driver_count,
+        "face_drivers_valid": True,
         "emotion_presets": {"0":"neutral","1":"joy","2":"surprise","3":"sad","-1":"manual"},
         "face_parts": len(face_parts["eyes"])*5 + len(face_parts["brows"]) + 4,
         "animation": {"fps": FPS, "frames": FRAME_END, "seconds": FRAME_END/FPS,
