@@ -30,6 +30,10 @@ def detect_checkerboard_cutout(rgb):
     height, width = rgb.shape[:2]
     rgb_f = rgb.astype(np.float32)
 
+    def reject(stage, **details):
+        print("CHECKERBOARD_REJECT", json.dumps({"stage": stage, **details}, ensure_ascii=False))
+        return None
+
     def estimate_period(profile):
         jumps = np.linalg.norm(np.diff(profile, axis=0), axis=1)
         boundaries = np.where(jumps > 10.0)[0] + 1
@@ -48,9 +52,9 @@ def detect_checkerboard_cutout(rgb):
     tile_w = estimate_period(bottom_profile)
     tile_h = estimate_period(left_profile)
     if tile_w is None or tile_h is None:
-        return None
+        return reject("period", tile_w=tile_w, tile_h=tile_h)
     if abs(tile_w - tile_h) / max(tile_w, tile_h) > 0.22:
-        return None
+        return reject("non_square_tiles", tile_w=tile_w, tile_h=tile_h)
     tile_w_i, tile_h_i = int(round(tile_w)), int(round(tile_h))
 
     # Sample cell centres across the plate; the character occupies a minority of cells.
@@ -62,11 +66,12 @@ def detect_checkerboard_cutout(rgb):
             if patch.size:
                 samples[(gx + gy) & 1].append(np.median(patch.reshape(-1, 3), axis=0))
     if min(len(samples[0]), len(samples[1])) < 8:
-        return None
+        return reject("insufficient_cell_samples", counts=[len(samples[0]), len(samples[1])])
     color0 = np.median(np.stack(samples[0]), axis=0)
     color1 = np.median(np.stack(samples[1]), axis=0)
-    if float(np.linalg.norm(color0 - color1)) < 12.0:
-        return None
+    color_delta = float(np.linalg.norm(color0 - color1))
+    if color_delta < 12.0:
+        return reject("similar_checker_colors", color_delta=color_delta, color0=color0.tolist(), color1=color1.tolist())
 
     y_cells = (np.arange(height) // tile_h_i)[:, None]
     x_cells = (np.arange(width) // tile_w_i)[None, :]
@@ -85,7 +90,7 @@ def detect_checkerboard_cutout(rgb):
     ))
     border_match = float(np.mean(border_distance <= tolerance))
     if border_match < 0.82:
-        return None
+        return reject("border_validation", tile_px=[tile_w_i, tile_h_i], color0=color0.tolist(), color1=color1.tolist(), border_match=border_match, distance_p50=float(np.median(border_distance)), distance_p90=float(np.percentile(border_distance, 90)))
 
     foreground_seed = (distance > tolerance).astype(np.uint8) * 255
     close_size = max(7, int(round(min(tile_w_i, tile_h_i) * 0.10)) | 1)
@@ -99,13 +104,13 @@ def detect_checkerboard_cutout(rgb):
         connected, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE
     )
     if not contours:
-        return None
+        return reject("no_foreground_contours", foreground_seed_ratio=float(np.mean(foreground_seed > 0)), tile_px=[tile_w_i, tile_h_i])
 
     main = max(contours, key=cv2.contourArea)
     main_area = float(cv2.contourArea(main))
     bx, by, bw, bh = cv2.boundingRect(main)
     if main_area < height * width * 0.002 or bh < height * 0.20 or bw < width * 0.025:
-        return None
+        return reject("main_contour_too_small", main_area=main_area, bbox=[bx, by, bw, bh], tile_px=[tile_w_i, tile_h_i], foreground_seed_ratio=float(np.mean(foreground_seed > 0)))
 
     # Keep detached parts near the main silhouette (staff, pom-pom, braid, etc.).
     pad = int(round(max(tile_w_i, tile_h_i) * 0.65))
@@ -120,14 +125,14 @@ def detect_checkerboard_cutout(rgb):
         if overlaps_main_region and area >= minimum_component:
             selected.append(contour)
     if not selected:
-        return None
+        return reject("no_selected_contours", main_bbox=[bx, by, bw, bh], contour_count=len(contours))
 
     silhouette = np.zeros((height, width), dtype=np.uint8)
     cv2.drawContours(silhouette, selected, -1, 255, thickness=cv2.FILLED)
     silhouette_pixels = int(np.count_nonzero(silhouette))
     silhouette_ratio = silhouette_pixels / float(height * width)
     if silhouette_ratio < 0.005 or silhouette_ratio > 0.55:
-        return None
+        return reject("silhouette_ratio", silhouette_ratio=silhouette_ratio, main_bbox=[bx, by, bw, bh], selected_contours=len(selected))
 
     alpha = Image.fromarray(silhouette, "L")
     alpha = alpha.filter(ImageFilter.GaussianBlur(radius=1.0))
