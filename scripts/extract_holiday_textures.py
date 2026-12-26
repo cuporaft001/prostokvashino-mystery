@@ -20,13 +20,7 @@ SOURCES = {
 }
 
 def detect_checkerboard_cutout(rgb):
-    """Return a conservative silhouette alpha for a baked two-tone checkerboard.
-
-    The holiday source plates contain a visible checker pattern flattened into RGB.
-    A normal edge flood fill can therefore cross alternating tiles and erase the
-    character. We model the tile grid from clean outer borders, then recover the
-    character silhouette from pixels that disagree with the expected tile colour.
-    """
+    """Recover a silhouette from a two-tone checkerboard flattened into RGB."""
     height, width = rgb.shape[:2]
     rgb_f = rgb.astype(np.float32)
 
@@ -39,107 +33,117 @@ def detect_checkerboard_cutout(rgb):
         boundaries = np.where(jumps > 10.0)[0] + 1
         gaps = np.diff(boundaries)
         gaps = gaps[gaps >= 20]
-        if len(gaps) < 5 or len(boundaries) < 6:
+        if len(gaps) < 5:
             return None
         period = float(np.median(gaps))
         if period < 24 or period > max_period / 2:
             return None
-        # Checker grids need not start at pixel (0, 0). Estimate the repeating
-        # boundary phase by the densest cluster of boundary positions modulo period.
-        phases = np.mod(boundaries.astype(np.float32), period)
-        best = None
-        best_count = 0
-        for candidate in phases:
-            delta = np.abs((phases - candidate + period / 2.0) % period - period / 2.0)
-            close = phases[delta <= max(3.0, period * 0.035)]
-            if len(close) > best_count:
-                best_count = len(close)
-                best = float(np.median(close))
-        if best is None or best_count < 5:
-            return None
-        return period, best
+        return period
 
-    # The bottom and left margins are clear of the characters in both source plates.
+    # These outer strips contain only background on the two holiday source plates.
     bottom_profile = np.median(rgb_f[max(0, height - 8):height, :, :], axis=0)
     left_profile = np.median(rgb_f[:, :min(8, width), :], axis=1)
-    width_grid = estimate_period(bottom_profile, width)
-    height_grid = estimate_period(left_profile, height)
-    if width_grid is None or height_grid is None:
-        return reject("period", width_grid=width_grid, height_grid=height_grid)
-    tile_w, phase_x = width_grid
-    tile_h, phase_y = height_grid
-    if abs(tile_w - tile_h) / max(tile_w, tile_h) > 0.22:
-        return reject("non_square_tiles", tile_w=tile_w, tile_h=tile_h,
-                      phase_x=phase_x, phase_y=phase_y)
-    tile_w_i, tile_h_i = int(round(tile_w)), int(round(tile_h))
-    phase_x_i, phase_y_i = int(round(phase_x)), int(round(phase_y))
+    tile_w_approx = estimate_period(bottom_profile, width)
+    tile_h_approx = estimate_period(left_profile, height)
+    if tile_w_approx is None or tile_h_approx is None:
+        return reject("period", tile_w=tile_w_approx, tile_h=tile_h_approx)
+    if abs(tile_w_approx - tile_h_approx) / max(tile_w_approx, tile_h_approx) > 0.22:
+        return reject("non_square_tiles", tile_w=tile_w_approx, tile_h=tile_h_approx)
 
-    # Sample actual grid-cell centres, including a possibly partial cell at each edge.
-    samples = ([], [])
-    min_gy = int(np.floor((0 - phase_y_i) / tile_h_i))
-    max_gy = int(np.floor((height - 1 - phase_y_i) / tile_h_i))
-    min_gx = int(np.floor((0 - phase_x_i) / tile_w_i))
-    max_gx = int(np.floor((width - 1 - phase_x_i) / tile_w_i))
-    for gy in range(min_gy, max_gy + 1):
-        cy = int(round(phase_y_i + (gy + 0.5) * tile_h_i))
-        if not 0 <= cy < height:
-            continue
-        for gx in range(min_gx, max_gx + 1):
-            cx = int(round(phase_x_i + (gx + 0.5) * tile_w_i))
-            if not 0 <= cx < width:
-                continue
-            patch = rgb_f[max(0, cy - 3):min(height, cy + 4),
-                          max(0, cx - 3):min(width, cx + 4), :]
-            if patch.size:
-                samples[(gx + gy) & 1].append(np.median(patch.reshape(-1, 3), axis=0))
-    if min(len(samples[0]), len(samples[1])) < 8:
-        return reject("insufficient_cell_samples", counts=[len(samples[0]), len(samples[1])])
-    color0 = np.median(np.stack(samples[0]), axis=0)
-    color1 = np.median(np.stack(samples[1]), axis=0)
+    # Cluster RGB values from the clean borders into the two checkerboard tones.
+    edge_pixels = np.concatenate((bottom_profile, left_profile), axis=0)
+    luminance = edge_pixels.mean(axis=1)
+    low, high = np.percentile(luminance, [15, 85]).astype(np.float32)
+    for _ in range(20):
+        labels = np.abs(luminance - low) <= np.abs(luminance - high)
+        if not np.any(labels) or np.all(labels):
+            return reject("edge_color_clusters", low=float(low), high=float(high))
+        next_low = float(np.median(luminance[labels]))
+        next_high = float(np.median(luminance[~labels]))
+        if abs(next_low - low) < 0.05 and abs(next_high - high) < 0.05:
+            low, high = next_low, next_high
+            break
+        low, high = next_low, next_high
+    labels = np.abs(luminance - low) <= np.abs(luminance - high)
+    color0 = np.median(edge_pixels[labels], axis=0)
+    color1 = np.median(edge_pixels[~labels], axis=0)
     color_delta = float(np.linalg.norm(color0 - color1))
     if color_delta < 12.0:
-        return reject("similar_checker_colors", color_delta=color_delta, color0=color0.tolist(), color1=color1.tolist())
+        return reject("similar_checker_colors", color_delta=color_delta,
+                      color0=color0.tolist(), color1=color1.tolist())
+    colors = np.stack((color0, color1)).astype(np.float32)
+
+    def fit_axis(profile, approx_period):
+        positions = np.arange(len(profile), dtype=np.int32)
+        best = None
+        centre = int(round(approx_period))
+        # Allow for antialiasing and small raster-scale differences in the saved grid.
+        for period in range(max(24, centre - 8), centre + 9):
+            for phase in range(period):
+                cells = np.floor((positions - phase) / period).astype(np.int32)
+                for base_parity in (0, 1):
+                    class_ids = (cells + base_parity) & 1
+                    expected_line = colors[class_ids]
+                    score = float(np.mean(np.linalg.norm(profile - expected_line, axis=1)))
+                    if best is None or score < best[0]:
+                        best = (score, period, phase, base_parity)
+        return best
+
+    fit_x = fit_axis(bottom_profile, tile_w_approx)
+    fit_y = fit_axis(left_profile, tile_h_approx)
+    if fit_x is None or fit_y is None:
+        return reject("phase_fit_missing")
+    score_x, tile_w_i, phase_x_i, parity_x = fit_x
+    score_y, tile_h_i, phase_y_i, parity_y = fit_y
 
     y_cells = np.floor((np.arange(height) - phase_y_i) / tile_h_i).astype(np.int32)[:, None]
     x_cells = np.floor((np.arange(width) - phase_x_i) / tile_w_i).astype(np.int32)[None, :]
-    parity = (y_cells + x_cells) & 1
-    expected = np.empty_like(rgb_f)
-    expected[parity == 0] = color0
-    expected[parity == 1] = color1
-    distance = np.linalg.norm(rgb_f - expected, axis=2)
-    tolerance = 14.0
+    best_grid = None
+    for grid_offset in (0, 1):
+        parity = (y_cells + x_cells + grid_offset) & 1
+        expected = np.empty_like(rgb_f)
+        expected[parity == 0] = color0
+        expected[parity == 1] = color1
+        distance = np.linalg.norm(rgb_f - expected, axis=2)
+        border_distance = np.concatenate((
+            distance[max(0, height - 8):height, :].reshape(-1),
+            distance[:, :min(8, width)].reshape(-1),
+            distance[:, max(0, width - 8):width].reshape(-1),
+        ))
+        border_match = float(np.mean(border_distance <= 14.0))
+        if best_grid is None or border_match > best_grid[0]:
+            best_grid = (border_match, grid_offset, expected, distance, border_distance)
 
-    # Verify the inferred pattern against the outer borders before using it.
-    border_distance = np.concatenate((
-        distance[max(0, height - 8):height, :].reshape(-1),
-        distance[:, :min(8, width)].reshape(-1),
-        distance[:, max(0, width - 8):width].reshape(-1),
-    ))
-    border_match = float(np.mean(border_distance <= tolerance))
-    if border_match < 0.82:
-        return reject("border_validation", tile_px=[tile_w_i, tile_h_i], phase_px=[phase_x_i, phase_y_i], color0=color0.tolist(), color1=color1.tolist(), border_match=border_match, distance_p50=float(np.median(border_distance)), distance_p90=float(np.percentile(border_distance, 90)))
+    border_match, grid_offset, expected, distance, border_distance = best_grid
+    if border_match < 0.82 or score_x > 24.0 or score_y > 24.0:
+        return reject("border_validation", tile_px=[tile_w_i, tile_h_i],
+                      phase_px=[phase_x_i, phase_y_i], color0=color0.tolist(),
+                      color1=color1.tolist(), border_match=border_match,
+                      axis_fit_scores=[score_x, score_y], grid_offset=grid_offset,
+                      border_p50=float(np.median(border_distance)),
+                      border_p90=float(np.percentile(border_distance, 90)))
 
-    foreground_seed = (distance > tolerance).astype(np.uint8) * 255
+    foreground_seed = (distance > 14.0).astype(np.uint8) * 255
+    foreground_seed_ratio = float(np.mean(foreground_seed > 0))
+    if foreground_seed_ratio < 0.003 or foreground_seed_ratio > 0.65:
+        return reject("foreground_seed_ratio", foreground_seed_ratio=foreground_seed_ratio,
+                      tile_px=[tile_w_i, tile_h_i], phase_px=[phase_x_i, phase_y_i],
+                      border_match=border_match)
+
     close_size = max(7, int(round(min(tile_w_i, tile_h_i) * 0.10)) | 1)
-    close_kernel = cv2.getStructuringElement(
-        cv2.MORPH_ELLIPSE, (close_size, close_size)
-    )
-    connected = cv2.morphologyEx(
-        foreground_seed, cv2.MORPH_CLOSE, close_kernel, iterations=2
-    )
-    contours, _ = cv2.findContours(
-        connected, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE
-    )
+    close_kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (close_size, close_size))
+    connected = cv2.morphologyEx(foreground_seed, cv2.MORPH_CLOSE, close_kernel, iterations=2)
+    contours, _ = cv2.findContours(connected, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
     if not contours:
-        return reject("no_foreground_contours", foreground_seed_ratio=float(np.mean(foreground_seed > 0)), tile_px=[tile_w_i, tile_h_i])
+        return reject("no_foreground_contours", foreground_seed_ratio=foreground_seed_ratio)
 
     main = max(contours, key=cv2.contourArea)
     main_area = float(cv2.contourArea(main))
     bx, by, bw, bh = cv2.boundingRect(main)
     if main_area < height * width * 0.002 or bh < height * 0.20 or bw < width * 0.025:
-        return reject("main_contour_too_small", main_area=main_area, bbox=[bx, by, bw, bh], tile_px=[tile_w_i, tile_h_i], foreground_seed_ratio=float(np.mean(foreground_seed > 0)))
+        return reject("main_contour_too_small", main_area=main_area,
+                      bbox=[bx, by, bw, bh], foreground_seed_ratio=foreground_seed_ratio)
 
-    # Keep detached parts near the main silhouette (staff, pom-pom, braid, etc.).
     pad = int(round(max(tile_w_i, tile_h_i) * 0.65))
     x0, y0 = max(0, bx - pad), max(0, by - pad)
     x1, y1 = min(width, bx + bw + pad), min(height, by + bh + pad)
@@ -148,33 +152,40 @@ def detect_checkerboard_cutout(rgb):
     for contour in contours:
         area = float(cv2.contourArea(contour))
         x, y, w, h = cv2.boundingRect(contour)
-        overlaps_main_region = x < x1 and x + w > x0 and y < y1 and y + h > y0
-        if overlaps_main_region and area >= minimum_component:
+        near_main = x < x1 and x + w > x0 and y < y1 and y + h > y0
+        if near_main and area >= minimum_component:
             selected.append(contour)
     if not selected:
-        return reject("no_selected_contours", main_bbox=[bx, by, bw, bh], contour_count=len(contours))
+        return reject("no_selected_contours", main_bbox=[bx, by, bw, bh],
+                      contour_count=len(contours))
 
     silhouette = np.zeros((height, width), dtype=np.uint8)
     cv2.drawContours(silhouette, selected, -1, 255, thickness=cv2.FILLED)
     silhouette_pixels = int(np.count_nonzero(silhouette))
     silhouette_ratio = silhouette_pixels / float(height * width)
     if silhouette_ratio < 0.005 or silhouette_ratio > 0.55:
-        return reject("silhouette_ratio", silhouette_ratio=silhouette_ratio, main_bbox=[bx, by, bw, bh], selected_contours=len(selected), tile_px=[tile_w_i, tile_h_i], phase_px=[phase_x_i, phase_y_i], color0=color0.tolist(), color1=color1.tolist(), border_match=border_match, foreground_seed_ratio=float(np.mean(foreground_seed > 0)))
+        return reject("silhouette_ratio", silhouette_ratio=silhouette_ratio,
+                      main_bbox=[bx, by, bw, bh], selected_contours=len(selected),
+                      tile_px=[tile_w_i, tile_h_i], phase_px=[phase_x_i, phase_y_i],
+                      color0=color0.tolist(), color1=color1.tolist(),
+                      border_match=border_match, foreground_seed_ratio=foreground_seed_ratio)
 
-    alpha = Image.fromarray(silhouette, "L")
-    alpha = alpha.filter(ImageFilter.GaussianBlur(radius=1.0))
+    alpha = Image.fromarray(silhouette, "L").filter(ImageFilter.GaussianBlur(radius=1.0))
     return alpha, {
         "tile_px": [tile_w_i, tile_h_i],
         "grid_phase_px": [phase_x_i, phase_y_i],
+        "grid_offset": grid_offset,
         "background_colors_rgb": [
             [int(round(v)) for v in color0],
             [int(round(v)) for v in color1],
         ],
+        "axis_fit_scores": [score_x, score_y],
         "border_match_ratio": border_match,
         "silhouette_ratio": silhouette_ratio,
-        "foreground_seed_ratio": float(np.mean(foreground_seed > 0)),
+        "foreground_seed_ratio": foreground_seed_ratio,
+        "main_bbox": [bx, by, bw, bh],
+        "selected_contours": len(selected),
     }
-
 
 def extract(actor, blend_path):
     if not blend_path.is_file():
