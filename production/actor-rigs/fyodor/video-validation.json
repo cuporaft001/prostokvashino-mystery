@@ -8,8 +8,8 @@
     "streams": [
         {
             "codec_name": "h264",
-            "width": 400,
-            "height": 400,
+            "width": 360,
+            "height": 360,
             "r_frame_rate": "24/1"
         }
     ],

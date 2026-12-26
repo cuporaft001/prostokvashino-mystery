@@ -1,6 +1,6 @@
 {
   "actor": "matroskin",
-  "display_name": "Матроскин",
+  "display_name": "Матроскин (советский)",
   "source": "production/assets/characters/prepared/soviet/matroskin.png",
   "source_dimensions": [
     200,
@@ -36,6 +36,23 @@
     "face_jaw",
     "face_gaze"
   ],
+  "face_properties": [
+    "emotion_preset",
+    "eye_index",
+    "brow_index",
+    "mouth_index",
+    "gaze_x"
+  ],
+  "face_driver_count": 9,
+  "face_eye_count": 2,
+  "face_drivers_valid": true,
+  "emotion_presets": {
+    "0": "neutral",
+    "1": "joy",
+    "2": "surprise",
+    "3": "sad",
+    "-1": "manual"
+  },
   "face_parts": 16,
   "animation": {
     "fps": 24,

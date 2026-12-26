@@ -1,8 +1,416 @@
 {
   "actors": [
     {
+      "actor": "ded_moroz",
+      "display_name": "Дед Мороз",
+      "source": "production/assets/characters/prepared/special/ded-moroz.png",
+      "source_dimensions": [
+        3104,
+        1360
+      ],
+      "mesh_vertices": 2881,
+      "mesh_faces": 2772,
+      "body_bones": [
+        "root",
+        "pelvis",
+        "spine",
+        "neck",
+        "head",
+        "upper_arm.L",
+        "forearm.L",
+        "hand.L",
+        "upper_arm.R",
+        "forearm.R",
+        "hand.R",
+        "thigh.L",
+        "shin.L",
+        "foot.L",
+        "thigh.R",
+        "shin.R",
+        "foot.R"
+      ],
+      "face_controls": [
+        "face_eye.L",
+        "face_eye.R",
+        "face_brow.L",
+        "face_brow.R",
+        "face_jaw",
+        "face_gaze"
+      ],
+      "face_properties": [
+        "emotion_preset",
+        "eye_index",
+        "brow_index",
+        "mouth_index",
+        "gaze_x"
+      ],
+      "face_driver_count": 9,
+      "face_eye_count": 2,
+      "face_drivers_valid": true,
+      "emotion_presets": {
+        "0": "neutral",
+        "1": "joy",
+        "2": "surprise",
+        "3": "sad",
+        "-1": "manual"
+      },
+      "face_parts": 16,
+      "animation": {
+        "fps": 24,
+        "frames": 96,
+        "seconds": 4.0,
+        "beats": [
+          "idle_blink",
+          "curious_gaze",
+          "surprise_reaction",
+          "warm_recovery"
+        ]
+      },
+      "validation": "source artwork retained; skeletal body mesh and face overlay controls generated; visual review required"
+    },
+    {
+      "actor": "fyodor",
+      "display_name": "Фёдор (советский)",
+      "source": "production/assets/characters/prepared/soviet/fyodor.png",
+      "source_dimensions": [
+        101,
+        240
+      ],
+      "mesh_vertices": 2881,
+      "mesh_faces": 2772,
+      "body_bones": [
+        "root",
+        "pelvis",
+        "spine",
+        "neck",
+        "head",
+        "upper_arm.L",
+        "forearm.L",
+        "hand.L",
+        "upper_arm.R",
+        "forearm.R",
+        "hand.R",
+        "thigh.L",
+        "shin.L",
+        "foot.L",
+        "thigh.R",
+        "shin.R",
+        "foot.R"
+      ],
+      "face_controls": [
+        "face_eye.L",
+        "face_eye.R",
+        "face_brow.L",
+        "face_brow.R",
+        "face_jaw",
+        "face_gaze"
+      ],
+      "face_properties": [
+        "emotion_preset",
+        "eye_index",
+        "brow_index",
+        "mouth_index",
+        "gaze_x"
+      ],
+      "face_driver_count": 9,
+      "face_eye_count": 2,
+      "face_drivers_valid": true,
+      "emotion_presets": {
+        "0": "neutral",
+        "1": "joy",
+        "2": "surprise",
+        "3": "sad",
+        "-1": "manual"
+      },
+      "face_parts": 16,
+      "animation": {
+        "fps": 24,
+        "frames": 96,
+        "seconds": 4.0,
+        "beats": [
+          "idle_blink",
+          "curious_gaze",
+          "surprise_reaction",
+          "warm_recovery"
+        ]
+      },
+      "validation": "source artwork retained; skeletal body mesh and face overlay controls generated; visual review required"
+    },
+    {
+      "actor": "fyodor_modern",
+      "display_name": "Фёдор (современный)",
+      "source": "production/assets/characters/prepared/modern/fyodor.png",
+      "source_dimensions": [
+        154,
+        299
+      ],
+      "mesh_vertices": 2881,
+      "mesh_faces": 2772,
+      "body_bones": [
+        "root",
+        "pelvis",
+        "spine",
+        "neck",
+        "head",
+        "upper_arm.L",
+        "forearm.L",
+        "hand.L",
+        "upper_arm.R",
+        "forearm.R",
+        "hand.R",
+        "thigh.L",
+        "shin.L",
+        "foot.L",
+        "thigh.R",
+        "shin.R",
+        "foot.R"
+      ],
+      "face_controls": [
+        "face_eye.L",
+        "face_eye.R",
+        "face_brow.L",
+        "face_brow.R",
+        "face_jaw",
+        "face_gaze"
+      ],
+      "face_properties": [
+        "emotion_preset",
+        "eye_index",
+        "brow_index",
+        "mouth_index",
+        "gaze_x"
+      ],
+      "face_driver_count": 9,
+      "face_eye_count": 2,
+      "face_drivers_valid": true,
+      "emotion_presets": {
+        "0": "neutral",
+        "1": "joy",
+        "2": "surprise",
+        "3": "sad",
+        "-1": "manual"
+      },
+      "face_parts": 16,
+      "animation": {
+        "fps": 24,
+        "frames": 96,
+        "seconds": 4.0,
+        "beats": [
+          "idle_blink",
+          "curious_gaze",
+          "surprise_reaction",
+          "warm_recovery"
+        ]
+      },
+      "validation": "source artwork retained; skeletal body mesh and face overlay controls generated; visual review required"
+    },
+    {
+      "actor": "kurochkin",
+      "display_name": "Курочкин",
+      "source": "production/assets/characters/prepared/vasya-kurolesov/kurochkin.png",
+      "source_dimensions": [
+        457,
+        428
+      ],
+      "mesh_vertices": 2881,
+      "mesh_faces": 2772,
+      "body_bones": [
+        "root",
+        "pelvis",
+        "spine",
+        "neck",
+        "head",
+        "upper_arm.L",
+        "forearm.L",
+        "hand.L",
+        "upper_arm.R",
+        "forearm.R",
+        "hand.R",
+        "thigh.L",
+        "shin.L",
+        "thigh.R",
+        "shin.R"
+      ],
+      "face_controls": [
+        "face_eye.L",
+        "face_eye.R",
+        "face_brow.L",
+        "face_brow.R",
+        "face_jaw",
+        "face_gaze"
+      ],
+      "face_properties": [
+        "emotion_preset",
+        "eye_index",
+        "brow_index",
+        "mouth_index",
+        "gaze_x"
+      ],
+      "face_driver_count": 6,
+      "face_eye_count": 1,
+      "face_drivers_valid": true,
+      "emotion_presets": {
+        "0": "neutral",
+        "1": "joy",
+        "2": "surprise",
+        "3": "sad",
+        "-1": "manual"
+      },
+      "face_parts": 10,
+      "animation": {
+        "fps": 24,
+        "frames": 96,
+        "seconds": 4.0,
+        "beats": [
+          "idle_blink",
+          "curious_gaze",
+          "surprise_reaction",
+          "warm_recovery"
+        ]
+      },
+      "validation": "source artwork retained; skeletal body mesh and face overlay controls generated; visual review required"
+    },
+    {
+      "actor": "matroskin",
+      "display_name": "Матроскин (советский)",
+      "source": "production/assets/characters/prepared/soviet/matroskin.png",
+      "source_dimensions": [
+        200,
+        234
+      ],
+      "mesh_vertices": 2881,
+      "mesh_faces": 2772,
+      "body_bones": [
+        "root",
+        "pelvis",
+        "spine",
+        "neck",
+        "head",
+        "upper_arm.L",
+        "forearm.L",
+        "hand.L",
+        "upper_arm.R",
+        "forearm.R",
+        "hand.R",
+        "thigh.L",
+        "shin.L",
+        "foot.L",
+        "thigh.R",
+        "shin.R",
+        "foot.R",
+        "tail"
+      ],
+      "face_controls": [
+        "face_eye.L",
+        "face_eye.R",
+        "face_brow.L",
+        "face_brow.R",
+        "face_jaw",
+        "face_gaze"
+      ],
+      "face_properties": [
+        "emotion_preset",
+        "eye_index",
+        "brow_index",
+        "mouth_index",
+        "gaze_x"
+      ],
+      "face_driver_count": 9,
+      "face_eye_count": 2,
+      "face_drivers_valid": true,
+      "emotion_presets": {
+        "0": "neutral",
+        "1": "joy",
+        "2": "surprise",
+        "3": "sad",
+        "-1": "manual"
+      },
+      "face_parts": 16,
+      "animation": {
+        "fps": 24,
+        "frames": 96,
+        "seconds": 4.0,
+        "beats": [
+          "idle_blink",
+          "curious_gaze",
+          "surprise_reaction",
+          "warm_recovery"
+        ]
+      },
+      "validation": "source artwork retained; skeletal body mesh and face overlay controls generated; visual review required"
+    },
+    {
+      "actor": "matroskin_modern",
+      "display_name": "Матроскин (современный)",
+      "source": "production/assets/characters/prepared/modern/matroskin.png",
+      "source_dimensions": [
+        287,
+        378
+      ],
+      "mesh_vertices": 2881,
+      "mesh_faces": 2772,
+      "body_bones": [
+        "root",
+        "pelvis",
+        "spine",
+        "neck",
+        "head",
+        "upper_arm.L",
+        "forearm.L",
+        "hand.L",
+        "upper_arm.R",
+        "forearm.R",
+        "hand.R",
+        "thigh.L",
+        "shin.L",
+        "foot.L",
+        "thigh.R",
+        "shin.R",
+        "foot.R",
+        "tail"
+      ],
+      "face_controls": [
+        "face_eye.L",
+        "face_eye.R",
+        "face_brow.L",
+        "face_brow.R",
+        "face_jaw",
+        "face_gaze"
+      ],
+      "face_properties": [
+        "emotion_preset",
+        "eye_index",
+        "brow_index",
+        "mouth_index",
+        "gaze_x"
+      ],
+      "face_driver_count": 9,
+      "face_eye_count": 2,
+      "face_drivers_valid": true,
+      "emotion_presets": {
+        "0": "neutral",
+        "1": "joy",
+        "2": "surprise",
+        "3": "sad",
+        "-1": "manual"
+      },
+      "face_parts": 16,
+      "animation": {
+        "fps": 24,
+        "frames": 96,
+        "seconds": 4.0,
+        "beats": [
+          "idle_blink",
+          "curious_gaze",
+          "surprise_reaction",
+          "warm_recovery"
+        ]
+      },
+      "validation": "source artwork retained; skeletal body mesh and face overlay controls generated; visual review required"
+    },
+    {
       "actor": "pechkin",
-      "display_name": "Печкин",
+      "display_name": "Печкин (советский)",
       "source": "production/assets/characters/prepared/soviet/pechkin.png",
       "source_dimensions": [
         623,
@@ -35,6 +443,295 @@
         "face_jaw",
         "face_gaze"
       ],
+      "face_properties": [
+        "emotion_preset",
+        "eye_index",
+        "brow_index",
+        "mouth_index",
+        "gaze_x"
+      ],
+      "face_driver_count": 9,
+      "face_eye_count": 2,
+      "face_drivers_valid": true,
+      "emotion_presets": {
+        "0": "neutral",
+        "1": "joy",
+        "2": "surprise",
+        "3": "sad",
+        "-1": "manual"
+      },
+      "face_parts": 16,
+      "animation": {
+        "fps": 24,
+        "frames": 96,
+        "seconds": 4.0,
+        "beats": [
+          "idle_blink",
+          "curious_gaze",
+          "surprise_reaction",
+          "warm_recovery"
+        ]
+      },
+      "validation": "source artwork retained; skeletal body mesh and face overlay controls generated; visual review required"
+    },
+    {
+      "actor": "pechkin_modern",
+      "display_name": "Печкин (современный)",
+      "source": "production/assets/characters/prepared/modern/pechkin.png",
+      "source_dimensions": [
+        286,
+        605
+      ],
+      "mesh_vertices": 2881,
+      "mesh_faces": 2772,
+      "body_bones": [
+        "root",
+        "pelvis",
+        "spine",
+        "neck",
+        "head",
+        "upper_arm.L",
+        "forearm.L",
+        "hand.L",
+        "upper_arm.R",
+        "forearm.R",
+        "hand.R",
+        "thigh.L",
+        "shin.L",
+        "thigh.R",
+        "shin.R"
+      ],
+      "face_controls": [
+        "face_eye.L",
+        "face_eye.R",
+        "face_brow.L",
+        "face_brow.R",
+        "face_jaw",
+        "face_gaze"
+      ],
+      "face_properties": [
+        "emotion_preset",
+        "eye_index",
+        "brow_index",
+        "mouth_index",
+        "gaze_x"
+      ],
+      "face_driver_count": 6,
+      "face_eye_count": 1,
+      "face_drivers_valid": true,
+      "emotion_presets": {
+        "0": "neutral",
+        "1": "joy",
+        "2": "surprise",
+        "3": "sad",
+        "-1": "manual"
+      },
+      "face_parts": 10,
+      "animation": {
+        "fps": 24,
+        "frames": 96,
+        "seconds": 4.0,
+        "beats": [
+          "idle_blink",
+          "curious_gaze",
+          "surprise_reaction",
+          "warm_recovery"
+        ]
+      },
+      "validation": "source artwork retained; skeletal body mesh and face overlay controls generated; visual review required"
+    },
+    {
+      "actor": "sharik",
+      "display_name": "Шарик (советский)",
+      "source": "production/assets/characters/prepared/soviet/sharik.png",
+      "source_dimensions": [
+        418,
+        425
+      ],
+      "mesh_vertices": 2881,
+      "mesh_faces": 2772,
+      "body_bones": [
+        "root",
+        "pelvis",
+        "spine",
+        "neck",
+        "head",
+        "upper_arm.L",
+        "forearm.L",
+        "hand.L",
+        "upper_arm.R",
+        "forearm.R",
+        "hand.R",
+        "thigh.L",
+        "shin.L",
+        "foot.L",
+        "thigh.R",
+        "shin.R",
+        "foot.R",
+        "tail"
+      ],
+      "face_controls": [
+        "face_eye.L",
+        "face_eye.R",
+        "face_brow.L",
+        "face_brow.R",
+        "face_jaw",
+        "face_gaze"
+      ],
+      "face_properties": [
+        "emotion_preset",
+        "eye_index",
+        "brow_index",
+        "mouth_index",
+        "gaze_x"
+      ],
+      "face_driver_count": 9,
+      "face_eye_count": 2,
+      "face_drivers_valid": true,
+      "emotion_presets": {
+        "0": "neutral",
+        "1": "joy",
+        "2": "surprise",
+        "3": "sad",
+        "-1": "manual"
+      },
+      "face_parts": 16,
+      "animation": {
+        "fps": 24,
+        "frames": 96,
+        "seconds": 4.0,
+        "beats": [
+          "idle_blink",
+          "curious_gaze",
+          "surprise_reaction",
+          "warm_recovery"
+        ]
+      },
+      "validation": "source artwork retained; skeletal body mesh and face overlay controls generated; visual review required"
+    },
+    {
+      "actor": "sharik_modern",
+      "display_name": "Шарик (современный)",
+      "source": "production/assets/characters/prepared/modern/sharik.png",
+      "source_dimensions": [
+        178,
+        404
+      ],
+      "mesh_vertices": 2881,
+      "mesh_faces": 2772,
+      "body_bones": [
+        "root",
+        "pelvis",
+        "spine",
+        "neck",
+        "head",
+        "upper_arm.L",
+        "forearm.L",
+        "hand.L",
+        "upper_arm.R",
+        "forearm.R",
+        "hand.R",
+        "thigh.L",
+        "shin.L",
+        "foot.L",
+        "thigh.R",
+        "shin.R",
+        "foot.R",
+        "tail"
+      ],
+      "face_controls": [
+        "face_eye.L",
+        "face_eye.R",
+        "face_brow.L",
+        "face_brow.R",
+        "face_jaw",
+        "face_gaze"
+      ],
+      "face_properties": [
+        "emotion_preset",
+        "eye_index",
+        "brow_index",
+        "mouth_index",
+        "gaze_x"
+      ],
+      "face_driver_count": 9,
+      "face_eye_count": 2,
+      "face_drivers_valid": true,
+      "emotion_presets": {
+        "0": "neutral",
+        "1": "joy",
+        "2": "surprise",
+        "3": "sad",
+        "-1": "manual"
+      },
+      "face_parts": 16,
+      "animation": {
+        "fps": 24,
+        "frames": 96,
+        "seconds": 4.0,
+        "beats": [
+          "idle_blink",
+          "curious_gaze",
+          "surprise_reaction",
+          "warm_recovery"
+        ]
+      },
+      "validation": "source artwork retained; skeletal body mesh and face overlay controls generated; visual review required"
+    },
+    {
+      "actor": "snegurochka",
+      "display_name": "Снегурочка",
+      "source": "production/assets/characters/prepared/special/snegurochka.png",
+      "source_dimensions": [
+        3104,
+        1360
+      ],
+      "mesh_vertices": 2881,
+      "mesh_faces": 2772,
+      "body_bones": [
+        "root",
+        "pelvis",
+        "spine",
+        "neck",
+        "head",
+        "upper_arm.L",
+        "forearm.L",
+        "hand.L",
+        "upper_arm.R",
+        "forearm.R",
+        "hand.R",
+        "thigh.L",
+        "shin.L",
+        "foot.L",
+        "thigh.R",
+        "shin.R",
+        "foot.R"
+      ],
+      "face_controls": [
+        "face_eye.L",
+        "face_eye.R",
+        "face_brow.L",
+        "face_brow.R",
+        "face_jaw",
+        "face_gaze"
+      ],
+      "face_properties": [
+        "emotion_preset",
+        "eye_index",
+        "brow_index",
+        "mouth_index",
+        "gaze_x"
+      ],
+      "face_driver_count": 9,
+      "face_eye_count": 2,
+      "face_drivers_valid": true,
+      "emotion_presets": {
+        "0": "neutral",
+        "1": "joy",
+        "2": "surprise",
+        "3": "sad",
+        "-1": "manual"
+      },
       "face_parts": 16,
       "animation": {
         "fps": 24,
@@ -50,5 +747,23 @@
       "validation": "source artwork retained; skeletal body mesh and face overlay controls generated; visual review required"
     }
   ],
-  "status": "generated"
+  "status": "generated",
+  "expected_actors": [
+    "fyodor",
+    "matroskin",
+    "sharik",
+    "pechkin",
+    "fyodor_modern",
+    "matroskin_modern",
+    "sharik_modern",
+    "pechkin_modern",
+    "kurochkin",
+    "ded_moroz",
+    "snegurochka"
+  ],
+  "missing_actors": [],
+  "last_build_requested": [
+    "snegurochka"
+  ],
+  "note": "Current artwork is a single textured mesh with skeletal deformation; independent limb cutout layers are not yet present. Visual review and layer-separation work are required before production use."
 }

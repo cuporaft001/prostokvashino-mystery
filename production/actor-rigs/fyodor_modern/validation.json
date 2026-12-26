@@ -1,0 +1,68 @@
+{
+  "actor": "fyodor_modern",
+  "display_name": "Фёдор (современный)",
+  "source": "production/assets/characters/prepared/modern/fyodor.png",
+  "source_dimensions": [
+    154,
+    299
+  ],
+  "mesh_vertices": 2881,
+  "mesh_faces": 2772,
+  "body_bones": [
+    "root",
+    "pelvis",
+    "spine",
+    "neck",
+    "head",
+    "upper_arm.L",
+    "forearm.L",
+    "hand.L",
+    "upper_arm.R",
+    "forearm.R",
+    "hand.R",
+    "thigh.L",
+    "shin.L",
+    "foot.L",
+    "thigh.R",
+    "shin.R",
+    "foot.R"
+  ],
+  "face_controls": [
+    "face_eye.L",
+    "face_eye.R",
+    "face_brow.L",
+    "face_brow.R",
+    "face_jaw",
+    "face_gaze"
+  ],
+  "face_properties": [
+    "emotion_preset",
+    "eye_index",
+    "brow_index",
+    "mouth_index",
+    "gaze_x"
+  ],
+  "face_driver_count": 9,
+  "face_eye_count": 2,
+  "face_drivers_valid": true,
+  "emotion_presets": {
+    "0": "neutral",
+    "1": "joy",
+    "2": "surprise",
+    "3": "sad",
+    "-1": "manual"
+  },
+  "face_parts": 16,
+  "animation": {
+    "fps": 24,
+    "frames": 96,
+    "seconds": 4.0,
+    "beats": [
+      "idle_blink",
+      "curious_gaze",
+      "surprise_reaction",
+      "warm_recovery"
+    ]
+  },
+  "validation": "source artwork retained; skeletal body mesh and face overlay controls generated; visual review required"
+}
