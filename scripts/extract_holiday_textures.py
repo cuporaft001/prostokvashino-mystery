@@ -123,12 +123,19 @@ def detect_checkerboard_cutout(rgb):
                       border_p50=float(np.median(border_distance)),
                       border_p90=float(np.percentile(border_distance, 90)))
 
-    foreground_seed = (distance > 14.0).astype(np.uint8) * 255
+    foreground_raw = (distance > 14.0).astype(np.uint8) * 255
+    foreground_raw_ratio = float(np.mean(foreground_raw > 0))
+    # Antialiased checker boundaries form a thin lattice across the whole plate.
+    # Remove narrow lines first; broad coloured character regions survive this opening.
+    opening_kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7))
+    foreground_seed = cv2.morphologyEx(
+        foreground_raw, cv2.MORPH_OPEN, opening_kernel, iterations=1
+    )
     foreground_seed_ratio = float(np.mean(foreground_seed > 0))
     if foreground_seed_ratio < 0.003 or foreground_seed_ratio > 0.65:
-        return reject("foreground_seed_ratio", foreground_seed_ratio=foreground_seed_ratio,
-                      tile_px=[tile_w_i, tile_h_i], phase_px=[phase_x_i, phase_y_i],
-                      border_match=border_match)
+        return reject("foreground_seed_ratio", raw_ratio=foreground_raw_ratio,
+                      opened_ratio=foreground_seed_ratio, tile_px=[tile_w_i, tile_h_i],
+                      phase_px=[phase_x_i, phase_y_i], border_match=border_match)
 
     close_size = max(7, int(round(min(tile_w_i, tile_h_i) * 0.10)) | 1)
     close_kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (close_size, close_size))
@@ -182,9 +189,11 @@ def detect_checkerboard_cutout(rgb):
         "axis_fit_scores": [score_x, score_y],
         "border_match_ratio": border_match,
         "silhouette_ratio": silhouette_ratio,
+        "foreground_raw_ratio": foreground_raw_ratio,
         "foreground_seed_ratio": foreground_seed_ratio,
         "main_bbox": [bx, by, bw, bh],
         "selected_contours": len(selected),
+        "opening_kernel_px": [7, 7],
     }
 
 def extract(actor, blend_path):
