@@ -113,6 +113,30 @@ jobs:
       - name: Install image validation and preview dependencies
         run: python -m pip install --disable-pip-version-check Pillow opencv-python-headless
 
+      - name: Inspect modern Fyodor lower-body alpha coordinates
+        run: |
+          python3 - <<'PY'
+          from PIL import Image
+          import json
+          path = "production/assets/characters/prepared/modern/fyodor.png"
+          image = Image.open(path).convert("RGBA")
+          alpha = image.getchannel("A")
+          print("SOURCE_SIZE", image.size)
+          for y in range(160, image.height, 3):
+              row = [alpha.getpixel((x, y)) > 0 for x in range(image.width)]
+              runs = []
+              start = None
+              for x, opaque in enumerate(row + [False]):
+                  if opaque and start is None:
+                      start = x
+                  elif not opaque and start is not None:
+                      if x - start >= 2:
+                          runs.append([start, x - 1])
+                      start = None
+              if runs:
+                  print("ALPHA_ROW", y, json.dumps(runs))
+          PY
+
       - name: Generate original-alpha cutout layers and contact sheets
         run: |
           python scripts/generate_preview_grid.py --actors fyodor matroskin fyodor_modern
