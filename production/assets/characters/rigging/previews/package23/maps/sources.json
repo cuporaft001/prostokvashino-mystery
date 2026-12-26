@@ -1,138 +1,90 @@
 {
   "soviet_sharik": {
     "source": "soviet/sharik.png",
-    "size": [
-      418,
-      425
-    ],
-    "alpha_extrema": [
-      0,
-      255
-    ],
-    "bbox": [
+    "crop": [
       0,
       0,
       418,
       425
-    ]
+    ],
+    "map_scale": 2.588235294117647,
+    "grid": "map pixels"
   },
   "modern_sharik": {
     "source": "modern/sharik.png",
-    "size": [
-      178,
-      404
-    ],
-    "alpha_extrema": [
-      0,
-      255
-    ],
-    "bbox": [
+    "crop": [
       0,
       0,
       178,
       404
-    ]
+    ],
+    "map_scale": 2.722772277227723,
+    "grid": "map pixels"
   },
   "modern_matroskin": {
     "source": "modern/matroskin.png",
-    "size": [
-      287,
-      378
-    ],
-    "alpha_extrema": [
-      0,
-      255
-    ],
-    "bbox": [
+    "crop": [
       0,
       0,
       287,
       378
-    ]
+    ],
+    "map_scale": 2.9100529100529102,
+    "grid": "map pixels"
   },
   "modern_pechkin": {
     "source": "modern/pechkin.png",
-    "size": [
-      286,
-      605
-    ],
-    "alpha_extrema": [
-      0,
-      255
-    ],
-    "bbox": [
+    "crop": [
       0,
       0,
       286,
       605
-    ]
+    ],
+    "map_scale": 1.8181818181818181,
+    "grid": "map pixels"
   },
   "kurochkin": {
     "source": "vasya-kurolesov/kurochkin.png",
-    "size": [
-      457,
-      428
-    ],
-    "alpha_extrema": [
-      0,
-      255
-    ],
-    "bbox": [
+    "crop": [
       0,
       0,
       457,
       428
-    ]
+    ],
+    "map_scale": 2.4070021881838075,
+    "grid": "map pixels"
   },
   "soviet_pechkin": {
     "source": "soviet/pechkin.png",
-    "size": [
-      623,
-      492
-    ],
-    "alpha_extrema": [
-      0,
-      255
-    ],
-    "bbox": [
+    "crop": [
       0,
       0,
       623,
       492
-    ]
+    ],
+    "map_scale": 1.7656500802568218,
+    "grid": "map pixels"
   },
   "ded_moroz": {
     "source": "holiday/ded-moroz.png",
-    "size": [
-      3104,
-      1360
-    ],
-    "alpha_extrema": [
+    "crop": [
+      785,
       0,
-      255
+      1365,
+      1085
     ],
-    "bbox": [
-      783,
-      0,
-      1367,
-      1087
-    ]
+    "map_scale": 1.0138248847926268,
+    "grid": "map pixels"
   },
   "snegurochka": {
     "source": "holiday/snegurochka.png",
-    "size": [
-      3104,
-      1360
+    "crop": [
+      1780,
+      54,
+      2233,
+      946
     ],
-    "alpha_extrema": [
-      0,
-      255
-    ],
-    "bbox": [
-      1778,
-      52,
-      2235,
-      948
-    ]
+    "map_scale": 1.2331838565022422,
+    "grid": "map pixels"
   }
 }

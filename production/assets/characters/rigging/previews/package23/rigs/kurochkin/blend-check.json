@@ -1,0 +1,19 @@
+{
+ "reopened": true,
+ "bones": [
+  "torso",
+  "head",
+  "hat",
+  "upper_arm.L",
+  "upper_arm.R"
+ ],
+ "meshes": 19,
+ "poses_rendered": [
+  "neutral",
+  "arms_out",
+  "arms_up",
+  "torso_turn",
+  "prop"
+ ],
+ "blend_bytes": 378263
+}

@@ -1,0 +1,36 @@
+{
+ "reopened": true,
+ "bones": [
+  "pelvis",
+  "torso",
+  "head",
+  "upper_arm.L",
+  "forearm.L",
+  "hand.L",
+  "forearm.R",
+  "hand.R",
+  "bag",
+  "shin.L",
+  "foot.L",
+  "foot.R",
+  "bicycle.root",
+  "bicycle.frame",
+  "bicycle.handlebar",
+  "bicycle.front_wheel",
+  "bicycle.rear_wheel",
+  "bicycle.crank",
+  "bicycle.pedal.L",
+  "bicycle.pedal.R"
+ ],
+ "meshes": 30,
+ "poses_rendered": [
+  "neutral",
+  "arms_out",
+  "arms_up",
+  "torso_turn",
+  "legs_bent",
+  "prop",
+  "bicycle"
+ ],
+ "blend_bytes": 469501
+}

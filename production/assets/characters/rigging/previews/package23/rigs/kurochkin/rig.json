@@ -1,0 +1,184 @@
+{
+ "actor": "kurochkin",
+ "canvas": [
+  457,
+  428
+ ],
+ "bones": [
+  {
+   "name": "torso",
+   "parent": null,
+   "head": [
+    0.40909090909090906,
+    0.9901019541206457
+   ],
+   "tail": [
+    0.40909090909090906,
+    0.43680968564146133
+   ]
+  },
+  {
+   "name": "head",
+   "parent": "torso",
+   "head": [
+    0.5090909090909091,
+    0.4271028037383177
+   ],
+   "tail": [
+    0.4909090909090909,
+    0.12618946474086662
+   ]
+  },
+  {
+   "name": "hat",
+   "parent": "head",
+   "head": [
+    0.5272727272727273,
+    0.1941376380628717
+   ],
+   "tail": [
+    0.5681818181818181,
+    0.01941376380628717
+   ]
+  },
+  {
+   "name": "upper_arm.L",
+   "parent": "torso",
+   "head": [
+    0.21090909090909088,
+    0.6425955819881053
+   ],
+   "tail": [
+    0.08181818181818182,
+    0.912446898895497
+   ]
+  },
+  {
+   "name": "upper_arm.R",
+   "parent": "torso",
+   "head": [
+    0.6272727272727272,
+    0.6425955819881053
+   ],
+   "tail": [
+    0.8363636363636363,
+    0.9318606627017841
+   ]
+  }
+ ],
+ "parts": [
+  {
+   "name": "torso",
+   "file": "torso.png",
+   "bone": "torso",
+   "bbox_px": [
+    42,
+    43,
+    382,
+    428
+   ],
+   "pivot_px": [
+    186.95454545454544,
+    423.76363636363635
+   ],
+   "depth": -0.008
+  },
+  {
+   "name": "head",
+   "file": "head.png",
+   "bone": "head",
+   "bbox_px": [
+    120,
+    58,
+    347,
+    217
+   ],
+   "pivot_px": [
+    232.65454545454546,
+    182.79999999999998
+   ],
+   "depth": -0.016
+  },
+  {
+   "name": "hat",
+   "file": "hat.png",
+   "bone": "hat",
+   "bbox_px": [
+    177,
+    2,
+    313,
+    109
+   ],
+   "pivot_px": [
+    240.96363636363637,
+    83.0909090909091
+   ],
+   "depth": -0.024
+  },
+  {
+   "name": "upper_arm.L",
+   "file": "upper_arm.L.png",
+   "bone": "upper_arm.L",
+   "bbox_px": [
+    0,
+    252,
+    114,
+    428
+   ],
+   "pivot_px": [
+    96.38545454545454,
+    275.03090909090906
+   ],
+   "depth": -0.012
+  },
+  {
+   "name": "upper_arm.R",
+   "file": "upper_arm.R.png",
+   "bone": "upper_arm.R",
+   "bbox_px": [
+    263,
+    248,
+    457,
+    428
+   ],
+   "pivot_px": [
+    286.66363636363633,
+    275.03090909090906
+   ],
+   "depth": -0.012
+  }
+ ],
+ "faces": {
+  "head_bbox": [
+   120,
+   58,
+   347,
+   217
+  ],
+  "depth": -0.017,
+  "generated": [
+   "eyes/closed",
+   "sclera under moved pupils",
+   "skin under moved brows",
+   "mouth/closed",
+   "mouth/smile",
+   "mouth/open"
+  ],
+  "from_source_pixels": [
+   "pupils",
+   "brow strokes",
+   "mouth/original",
+   "mouth/talk"
+  ]
+ },
+ "limitations": [
+  "Source is a bust: no pelvis, legs or feet; arms are cut by the frame, no forearms or hands"
+ ],
+ "checks": {
+  "unassigned_before_nearest_pct": 2.8,
+  "mask_type": "alpha_and_polygons",
+  "generated_underlay_px": {
+   "torso": 24849
+  }
+ }
+}
