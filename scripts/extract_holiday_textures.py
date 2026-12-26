@@ -52,6 +52,7 @@ def extract(actor, blend_path):
     source_alpha = rgba_pixels[:, :, 3].copy()
     h, w = rgb.shape[:2]
     total_pixels = h * w
+    source_alpha_range = [int(source_alpha.min()), int(source_alpha.max())]
     source_transparent = int(np.count_nonzero(source_alpha < 255))
     source_opaque = int(np.count_nonzero(source_alpha == 255))
     has_existing_cutout = (
@@ -114,7 +115,7 @@ def extract(actor, blend_path):
         "output": str(target.relative_to(ROOT)),
         "output_bytes": target.stat().st_size,
         "method": "packed_image.save() + " + method,
-        "source_alpha_extrema": list(Image.open(target).getchannel("A").getextrema()) if method == "preserved_packed_RGBA_alpha" else [255, 255],
+        "source_alpha_extrema": source_alpha_range,
         "background_tolerance": 25 if method == "corner_connected_RGB_flood_fill" else None,
         "background_or_source_transparency_ratio": background_ratio,
         "edge_feather_px": 1.0 if method == "corner_connected_RGB_flood_fill" else "preserved",
