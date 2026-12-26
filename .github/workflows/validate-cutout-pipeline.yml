@@ -151,10 +151,11 @@ jobs:
       - name: Install Blender
         run: |
           sudo apt-get update
-          sudo apt-get install -y blender libegl1 libgl1 libgl1-mesa-dri
+          sudo apt-get install -y blender libegl1 libgl1 libgl1-mesa-dri python3-opencv python3-pil
           blender --version
-          # Blender uses its own Python; host-installed cv2/Pillow are not visible to it.
-          blender --background --python-expr "import ensurepip, subprocess, sys; ensurepip.bootstrap(); subprocess.check_call([sys.executable, '-m', 'pip', 'install', '--disable-pip-version-check', 'Pillow', 'opencv-python-headless'])"
+          # Ubuntu disables ensurepip for its system Python; use distro packages.
+          # Confirm that Blender can import all image-processing dependencies.
+          blender --background --factory-startup --python-expr "import cv2, numpy, PIL; print('BLENDER_IMAGE_DEPS_OK', cv2.__version__, numpy.__version__, PIL.__version__)"
 
       - name: Extract original packed Ded Moroz and Snegurochka artwork
         run: |
@@ -170,12 +171,17 @@ jobs:
               with Image.open(path) as image:
                   assert image.width >= 128 and image.height >= 128, f"{name}: extracted canvas is too small"
                   has_alpha = "A" in image.getbands()
-                  alpha_range = image.getchannel("A").getextrema() if has_alpha else None
-                  transparent = bool(has_alpha and alpha_range[0] < 255)
-                  print("HOLIDAY_PACKED_SOURCE", name, image.size, "mode", image.mode,
-                        "has_alpha", has_alpha, "transparent_pixels", transparent,
-                        "alpha_extrema", alpha_range,
-                        "note", "RGB artwork is preserved as-is; do not treat as transparent cutout")
+                  alpha = image.getchannel("A") if has_alpha else None
+                  alpha_range = alpha.getextrema() if alpha is not None else None
+                  transparent_pixels = sum(1 for value in alpha.getdata() if value < 255) if alpha is not None else 0
+                  opaque_pixels = sum(1 for value in alpha.getdata() if value == 255) if alpha is not None else 0
+                  assert has_alpha, f"{name}: output is not RGBA"
+                  assert alpha_range == (0, 255), f"{name}: expected transparent and opaque pixels, got {alpha_range}"
+                  assert transparent_pixels >= 100, f"{name}: flood fill did not remove enough background ({transparent_pixels})"
+                  assert opaque_pixels >= 1000, f"{name}: foreground was mostly erased ({opaque_pixels})"
+                  print("HOLIDAY_ALPHA_VERIFIED", name, image.size, "mode", image.mode,
+                        "transparent_pixels", transparent_pixels, "opaque_pixels", opaque_pixels,
+                        "alpha_extrema", alpha_range)
           PY
 
       - name: Build and strictly validate three Package 1 cut-out rigs
