@@ -123,7 +123,7 @@ def build(actor, spec):
     mouth_layer = Image.composite(Image.new("RGBA", head.size, mouth_colour),
                                   Image.new("RGBA", head.size), mouth_patch)
     fill_layer = Image.alpha_composite(fill_layer, mouth_layer)
-    base = Image.alpha_composite(fill_layer, base)
+    base = Image.alpha_composite(base, fill_layer)
     base.putalpha(alpha)
     base.save(parts / "head_base.png", optimize=True)
     (parts / "face-anchor.json").write_text(json.dumps({
