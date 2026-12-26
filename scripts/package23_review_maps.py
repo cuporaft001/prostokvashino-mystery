@@ -6,7 +6,7 @@ from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parents[1]
 PREP = ROOT / "production/assets/characters/prepared"
-OUT = ROOT / "production/previews/package23/maps"
+OUT = ROOT / "production/assets/characters/rigging/previews/package23/maps"
 SOURCES = {
     "soviet_sharik": "soviet/sharik.png",
     "modern_sharik": "modern/sharik.png",
