@@ -12,6 +12,7 @@ import json
 import math
 import sys
 from pathlib import Path
+from mathutils import Vector
 
 ROOT = Path(__file__).resolve().parents[1]
 RIG_ROOT = ROOT / "production/assets/characters/rigging"
@@ -94,6 +95,10 @@ def make_armature(actor, cfg, width, height, scale):
         bone.tail = world_xyz(spec["tail"][0]*width, spec["tail"][1]*height, width, height, scale)
         if (bone.tail - bone.head).length < 0.0001:
             fail("Zero-length bone: " + spec["name"])
+        # All cutout sprites lie in the source image XZ plane. Align local Z
+        # with the plane normal (world Y), so pose rotation around local Z
+        # bends the limb in 2D instead of twisting it along the bone's length.
+        bone.align_roll(Vector((0.0, 1.0, 0.0)))
         edit[spec["name"]] = bone
     for spec in cfg["bones"]:
         if spec.get("parent"):
@@ -330,6 +335,7 @@ def build(actor):
     out.mkdir(parents=True, exist_ok=True)
     blend = out / (actor + "_cutout_rig.blend")
     # Deterministic unlit render setup and two diagnostic poses.
+    # The 2D rig's local Z axis is aligned to the image-plane normal above.
     scene.view_settings.view_transform = "Standard"
     scene.view_settings.look = "None"
     scene.view_settings.exposure = 0.0
@@ -352,7 +358,7 @@ def build(actor):
     for bone_name, angle in pose_angles.items():
         if bone_name in arm.pose.bones:
             arm.pose.bones[bone_name].rotation_mode = "XYZ"
-            arm.pose.bones[bone_name].rotation_euler[1] = angle
+            arm.pose.bones[bone_name].rotation_euler[2] = angle
     bpy.context.view_layer.update()
     scene.render.filepath = str((RIG_ROOT / "previews" / f"{actor}-control-pose.png"))
     bpy.ops.render.render(write_still=True)
