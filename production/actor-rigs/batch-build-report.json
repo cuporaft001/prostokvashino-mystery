@@ -4,7 +4,7 @@
       "actor": "fyodor",
       "status": "BUILT",
       "blend_file": "production/actor-rigs/fyodor/fyodor_cutout_rig.blend",
-      "blend_bytes": 179343,
+      "blend_bytes": 195421,
       "bone_count": 17,
       "part_count": 14,
       "face_variant_layers": [
@@ -56,7 +56,7 @@
       "actor": "matroskin",
       "status": "BUILT",
       "blend_file": "production/actor-rigs/matroskin/matroskin_cutout_rig.blend",
-      "blend_bytes": 280229,
+      "blend_bytes": 323037,
       "bone_count": 18,
       "part_count": 15,
       "face_variant_layers": [
@@ -108,7 +108,7 @@
       "actor": "fyodor_modern",
       "status": "BUILT",
       "blend_file": "production/actor-rigs/fyodor_modern/fyodor_modern_cutout_rig.blend",
-      "blend_bytes": 358069,
+      "blend_bytes": 418357,
       "bone_count": 17,
       "part_count": 14,
       "face_variant_layers": [
