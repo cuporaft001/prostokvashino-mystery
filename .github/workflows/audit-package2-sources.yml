@@ -1,0 +1,37 @@
+name: Audit Package 2 character source artwork
+
+on:
+  push:
+    branches: [feature/rig-pipeline]
+    paths:
+      - "scripts/audit_package2_sources.py"
+      - ".github/workflows/audit-package2-sources.yml"
+      - "production/assets/characters/prepared/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  source-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feature/rig-pipeline
+      - name: Install Pillow
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y python3-pil
+      - name: Audit alpha bounds and holiday corner pixels
+        run: |
+          python3 -m py_compile scripts/audit_package2_sources.py
+          python3 scripts/audit_package2_sources.py
+      - name: Upload source contact sheet and measurements
+        uses: actions/upload-artifact@v4
+        with:
+          name: package2-source-alpha-audit
+          path: build/package2-source-audit/
+          if-no-files-found: error
+          retention-days: 30
