@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Generate a neutral Sharik head and switchable eye/mouth overlay PNGs."""
 import json
+import subprocess
+import sys
 from pathlib import Path
 import cv2
 import numpy as np
@@ -58,4 +60,14 @@ def main():
         im.save(root/"mouth"/(name+".png"),optimize=True)
     print("FACE_VARIANTS_GENERATED eyes=3 mouth=4 crop=",meta["bbox_px"])
 
-if __name__=="__main__": main()
+def package23_step():
+    """Package 2-3 step, run here because this CI job publishes rigging/previews/.
+    Its failure is logged to previews/package23/ and never breaks the Package 1 build."""
+    out=ROOT/"production/assets/characters/rigging/previews/package23"
+    out.mkdir(parents=True,exist_ok=True)
+    run=subprocess.run([sys.executable,str(ROOT/"scripts/package23_review_maps.py")],capture_output=True,text=True)
+    (out/"maps.log").write_text(f"exit={run.returncode}\n{run.stdout}\n{run.stderr}",encoding="utf-8")
+
+if __name__=="__main__":
+    main()
+    package23_step()
