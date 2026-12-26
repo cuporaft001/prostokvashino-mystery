@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Gridded, upscaled review maps. Labels are ORIGINAL source pixel coordinates. Sources are read-only."""
+"""Gridded review maps at 1100px (longest side). Labels are source pixels. Sources are read-only."""
 import json
 from pathlib import Path
 from PIL import Image, ImageDraw
@@ -19,30 +19,33 @@ SOURCES = {
 }
 
 
+def crop_box(name, im):
+    """Holiday plates are mostly empty canvas: work inside the alpha bounding box."""
+    if name in ("ded_moroz", "snegurochka"):
+        return im.getchannel("A").point(lambda a: 255 if a > 20 else 0).getbbox()
+    return (0, 0, im.width, im.height)
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     info = {}
     for name, rel in SOURCES.items():
         im = Image.open(PREP / rel).convert("RGBA")
-        w, h = im.size
+        box = crop_box(name, im)
+        part = im.crop(box)
+        w, h = part.size
         k = 1100 / max(w, h)
-        big = im.resize((round(w * k), round(h * k)), Image.LANCZOS)
-        base = Image.new("RGBA", big.size, (255, 0, 255, 255))  # magenta exposes transparency
+        big = part.resize((round(w * k), round(h * k)), Image.LANCZOS)
+        base = Image.new("RGBA", big.size, (255, 0, 255, 255))
         base.alpha_composite(big)
-        layer = Image.new("RGBA", big.size, (0, 0, 0, 0))
-        d = ImageDraw.Draw(layer)
-        step = 50 if max(w, h) <= 900 else 100
-        for x in range(0, w, step):
-            d.line((x * k, 0, x * k, big.height), fill=(0, 0, 0, 90))
-            d.text((x * k + 2, 2), str(x), fill=(0, 0, 0, 255), stroke_width=2, stroke_fill=(255, 255, 0, 255))
-        for y in range(0, h, step):
-            d.line((0, y * k, big.width, y * k), fill=(0, 0, 0, 90))
-            d.text((2, y * k + 2), str(y), fill=(0, 0, 0, 255), stroke_width=2, stroke_fill=(255, 255, 0, 255))
-        base.alpha_composite(layer)
+        d = ImageDraw.Draw(base)
+        for v in range(0, 1100, 100):
+            d.line((v, 0, v, big.height), fill=(0, 0, 0, 255))
+            d.line((0, v, big.width, v), fill=(0, 0, 0, 255))
+            d.text((v + 2, 2), str(v), fill=(0, 0, 0, 255), stroke_width=2, stroke_fill=(255, 255, 0, 255))
+            d.text((2, v + 2), str(v), fill=(0, 0, 0, 255), stroke_width=2, stroke_fill=(255, 255, 0, 255))
         base.convert("RGB").quantize(128).save(OUT / f"{name}.png", optimize=True)
-        info[name] = {"source": rel, "size": [w, h],
-                      "alpha_extrema": list(im.getchannel("A").getextrema()),
-                      "bbox": list(im.getchannel("A").getbbox())}
+        info[name] = {"source": rel, "crop": list(box), "map_scale": k, "grid": "map pixels"}
     (OUT / "sources.json").write_text(json.dumps(info, indent=2) + "\n")
     print(json.dumps(info))
 

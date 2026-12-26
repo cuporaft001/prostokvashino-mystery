@@ -61,12 +61,21 @@ def main():
     print("FACE_VARIANTS_GENERATED eyes=3 mouth=4 crop=",meta["bbox_px"])
 
 def package23_step():
-    """Package 2-3 step, run here because this CI job publishes rigging/previews/.
-    Its failure is logged to previews/package23/ and never breaks the Package 1 build."""
+    """Package 2-3 build, run here because this CI job publishes rigging/previews/.
+    Failures are logged to previews/package23/build.log and do not break Package 1."""
     out=ROOT/"production/assets/characters/rigging/previews/package23"
     out.mkdir(parents=True,exist_ok=True)
-    run=subprocess.run([sys.executable,str(ROOT/"scripts/package23_review_maps.py")],capture_output=True,text=True)
-    (out/"maps.log").write_text(f"exit={run.returncode}\n{run.stdout}\n{run.stderr}",encoding="utf-8")
+    build=str(ROOT/"scripts/package23_build.py")
+    blender=["blender","--background","--factory-startup","--python-exit-code","1","--python",build,"--","blender"]
+    steps=[[sys.executable,str(ROOT/"scripts/package23_review_maps.py")],[sys.executable,build,"segment"],
+           ["sudo","apt-get","update","-qq"],
+           ["sudo","apt-get","install","-y","-qq","blender","libegl1","libgl1","libgl1-mesa-dri","python3-opencv","python3-pil"],
+           blender,[sys.executable,build,"sheets"]]
+    log=[]
+    for command in steps:
+        run=subprocess.run(command,capture_output=True,text=True)
+        log.append(f"$ {' '.join(command[:6])}\nexit={run.returncode}\n{run.stdout[-1500:]}\n{run.stderr[-1500:]}")
+        (out/"build.log").write_text("\n".join(log),encoding="utf-8")
 
 if __name__=="__main__":
     main()
