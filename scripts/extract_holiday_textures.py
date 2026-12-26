@@ -19,6 +19,130 @@ SOURCES = {
     "snegurochka": ROOT / "production/actor-rigs/snegurochka/snegurochka_actor_rig.blend",
 }
 
+def detect_checkerboard_cutout(rgb):
+    """Return a conservative silhouette alpha for a baked two-tone checkerboard.
+
+    The holiday source plates contain a visible checker pattern flattened into RGB.
+    A normal edge flood fill can therefore cross alternating tiles and erase the
+    character. We model the tile grid from clean outer borders, then recover the
+    character silhouette from pixels that disagree with the expected tile colour.
+    """
+    height, width = rgb.shape[:2]
+    rgb_f = rgb.astype(np.float32)
+
+    def estimate_period(profile):
+        jumps = np.linalg.norm(np.diff(profile, axis=0), axis=1)
+        boundaries = np.where(jumps > 10.0)[0] + 1
+        runs = np.diff(np.concatenate(([0], boundaries, [len(profile)])))
+        runs = runs[runs >= 20]
+        if len(runs) < 6:
+            return None
+        period = float(np.median(runs))
+        if period < 24 or period > min(width, height) / 2:
+            return None
+        return period
+
+    # The bottom and left margins are clear of the characters in both source plates.
+    bottom_profile = np.median(rgb_f[max(0, height - 8):height, :, :], axis=0)
+    left_profile = np.median(rgb_f[:, :min(8, width), :], axis=1)
+    tile_w = estimate_period(bottom_profile)
+    tile_h = estimate_period(left_profile)
+    if tile_w is None or tile_h is None:
+        return None
+    if abs(tile_w - tile_h) / max(tile_w, tile_h) > 0.22:
+        return None
+    tile_w_i, tile_h_i = int(round(tile_w)), int(round(tile_h))
+
+    # Sample cell centres across the plate; the character occupies a minority of cells.
+    samples = ([], [])
+    for gy, cy in enumerate(range(tile_h_i // 2, height, tile_h_i)):
+        for gx, cx in enumerate(range(tile_w_i // 2, width, tile_w_i)):
+            patch = rgb_f[max(0, cy - 3):min(height, cy + 4),
+                          max(0, cx - 3):min(width, cx + 4), :]
+            if patch.size:
+                samples[(gx + gy) & 1].append(np.median(patch.reshape(-1, 3), axis=0))
+    if min(len(samples[0]), len(samples[1])) < 8:
+        return None
+    color0 = np.median(np.stack(samples[0]), axis=0)
+    color1 = np.median(np.stack(samples[1]), axis=0)
+    if float(np.linalg.norm(color0 - color1)) < 12.0:
+        return None
+
+    y_cells = (np.arange(height) // tile_h_i)[:, None]
+    x_cells = (np.arange(width) // tile_w_i)[None, :]
+    parity = (y_cells + x_cells) & 1
+    expected = np.empty_like(rgb_f)
+    expected[parity == 0] = color0
+    expected[parity == 1] = color1
+    distance = np.linalg.norm(rgb_f - expected, axis=2)
+    tolerance = 14.0
+
+    # Verify the inferred pattern against the outer borders before using it.
+    border_distance = np.concatenate((
+        distance[max(0, height - 8):height, :].reshape(-1),
+        distance[:, :min(8, width)].reshape(-1),
+        distance[:, max(0, width - 8):width].reshape(-1),
+    ))
+    border_match = float(np.mean(border_distance <= tolerance))
+    if border_match < 0.82:
+        return None
+
+    foreground_seed = (distance > tolerance).astype(np.uint8) * 255
+    close_size = max(7, int(round(min(tile_w_i, tile_h_i) * 0.10)) | 1)
+    close_kernel = cv2.getStructuringElement(
+        cv2.MORPH_ELLIPSE, (close_size, close_size)
+    )
+    connected = cv2.morphologyEx(
+        foreground_seed, cv2.MORPH_CLOSE, close_kernel, iterations=2
+    )
+    contours, _ = cv2.findContours(
+        connected, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE
+    )
+    if not contours:
+        return None
+
+    main = max(contours, key=cv2.contourArea)
+    main_area = float(cv2.contourArea(main))
+    bx, by, bw, bh = cv2.boundingRect(main)
+    if main_area < height * width * 0.002 or bh < height * 0.20 or bw < width * 0.025:
+        return None
+
+    # Keep detached parts near the main silhouette (staff, pom-pom, braid, etc.).
+    pad = int(round(max(tile_w_i, tile_h_i) * 0.65))
+    x0, y0 = max(0, bx - pad), max(0, by - pad)
+    x1, y1 = min(width, bx + bw + pad), min(height, by + bh + pad)
+    minimum_component = max(100, int(height * width * 0.00002))
+    selected = []
+    for contour in contours:
+        area = float(cv2.contourArea(contour))
+        x, y, w, h = cv2.boundingRect(contour)
+        overlaps_main_region = x < x1 and x + w > x0 and y < y1 and y + h > y0
+        if overlaps_main_region and area >= minimum_component:
+            selected.append(contour)
+    if not selected:
+        return None
+
+    silhouette = np.zeros((height, width), dtype=np.uint8)
+    cv2.drawContours(silhouette, selected, -1, 255, thickness=cv2.FILLED)
+    silhouette_pixels = int(np.count_nonzero(silhouette))
+    silhouette_ratio = silhouette_pixels / float(height * width)
+    if silhouette_ratio < 0.005 or silhouette_ratio > 0.55:
+        return None
+
+    alpha = Image.fromarray(silhouette, "L")
+    alpha = alpha.filter(ImageFilter.GaussianBlur(radius=1.0))
+    return alpha, {
+        "tile_px": [tile_w_i, tile_h_i],
+        "background_colors_rgb": [
+            [int(round(v)) for v in color0],
+            [int(round(v)) for v in color1],
+        ],
+        "border_match_ratio": border_match,
+        "silhouette_ratio": silhouette_ratio,
+        "foreground_seed_ratio": float(np.mean(foreground_seed > 0)),
+    }
+
+
 def extract(actor, blend_path):
     if not blend_path.is_file():
         raise FileNotFoundError(f"{actor}: legacy blend not found: {blend_path}")
@@ -67,30 +191,37 @@ def extract(actor, blend_path):
         method = "preserved_packed_RGBA_alpha"
         background_ratio = source_transparent / total_pixels
     else:
-        # Conservative corner-connected colour key for genuinely opaque artwork.
-        regions = []
-        for x, y in ((0, 0), (w-1, 0), (0, h-1), (w-1, h-1)):
-            seed = tuple(int(v) for v in rgb[y, x])
-            if max(seed) - min(seed) > 90:
-                continue
-            mask = np.zeros((h+2, w+2), dtype=np.uint8)
-            cv2.floodFill(rgb.copy(), mask, (x, y), (0, 0, 0),
-                          loDiff=(25, 25, 25), upDiff=(25, 25, 25),
-                          flags=4 | cv2.FLOODFILL_MASK_ONLY | (255 << 8))
-            regions.append(mask[1:-1, 1:-1] > 0)
-        if not regions:
-            raise RuntimeError(f"{actor}: no neutral corner background seed; refusing colour key")
-        background = np.logical_or.reduce(regions)
-        background_ratio = float(np.count_nonzero(background)) / total_pixels
-        # Never accept a key that consumes virtually the entire character canvas.
-        if background_ratio > 0.95:
-            raise RuntimeError(
-                f"{actor}: refusing destructive flood fill; background mask covers "
-                f"{background_ratio:.2%} of the canvas"
-            )
-        alpha = Image.fromarray(np.where(background, 0, 255).astype(np.uint8), "L")
-        alpha = alpha.filter(ImageFilter.GaussianBlur(radius=1.0))
-        method = "corner_connected_RGB_flood_fill"
+        # First handle flattened checkerboards; only then fall back to a plain corner key.
+        checkerboard = detect_checkerboard_cutout(rgb)
+        if checkerboard is not None:
+            alpha, checker_metrics = checkerboard
+            method = "checkerboard_grid_silhouette"
+            background_ratio = 1.0 - checker_metrics["silhouette_ratio"]
+        else:
+            checker_metrics = None
+            regions = []
+            for x, y in ((0, 0), (w-1, 0), (0, h-1), (w-1, h-1)):
+                seed = tuple(int(v) for v in rgb[y, x])
+                if max(seed) - min(seed) > 90:
+                    continue
+                mask = np.zeros((h+2, w+2), dtype=np.uint8)
+                cv2.floodFill(rgb.copy(), mask, (x, y), (0, 0, 0),
+                              loDiff=(25, 25, 25), upDiff=(25, 25, 25),
+                              flags=4 | cv2.FLOODFILL_MASK_ONLY | (255 << 8))
+                regions.append(mask[1:-1, 1:-1] > 0)
+            if not regions:
+                raise RuntimeError(f"{actor}: no neutral corner background seed; refusing colour key")
+            background = np.logical_or.reduce(regions)
+            background_ratio = float(np.count_nonzero(background)) / total_pixels
+            # Never accept a key that consumes virtually the entire character canvas.
+            if background_ratio > 0.95:
+                raise RuntimeError(
+                    f"{actor}: refusing destructive flood fill; background mask covers "
+                    f"{background_ratio:.2%} of the canvas and no checkerboard grid was detected"
+                )
+            alpha = Image.fromarray(np.where(background, 0, 255).astype(np.uint8), "L")
+            alpha = alpha.filter(ImageFilter.GaussianBlur(radius=1.0))
+            method = "corner_connected_RGB_flood_fill"
 
     keyed = Image.fromarray(np.dstack((rgb, np.asarray(alpha))), "RGBA")
     keyed.save(target, optimize=True)
@@ -118,7 +249,8 @@ def extract(actor, blend_path):
         "source_alpha_extrema": source_alpha_range,
         "background_tolerance": 25 if method == "corner_connected_RGB_flood_fill" else None,
         "background_or_source_transparency_ratio": background_ratio,
-        "edge_feather_px": 1.0 if method == "corner_connected_RGB_flood_fill" else "preserved",
+        "checkerboard_metrics": checker_metrics if method == "checkerboard_grid_silhouette" else None,
+        "edge_feather_px": 1.0 if method != "preserved_packed_RGBA_alpha" else "preserved",
         "alpha_extrema": list(alpha_range),
         "transparent_pixels": transparent_pixels,
         "opaque_pixels": opaque_pixels,
