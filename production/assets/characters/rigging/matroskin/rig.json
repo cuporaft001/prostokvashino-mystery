@@ -434,8 +434,8 @@
       "bone": "forearm.L",
       "file": "forearm_L.png",
       "pivot_px": [
-        72,
-        140
+        86,
+        146
       ],
       "depth": -0.03,
       "mask_polygon": [
@@ -975,5 +975,5 @@
   },
   "landmark_status": "draft_visual_estimates",
   "landmark_note": "Approximate landmarks estimated from the coordinate-grid preview; inspect marker overlay and correct before cutout generation. These are not approved final pivots.",
-  "notes": "Package 1 polygon masks and pivots are authored as a first visual pass. They clip the original source alpha; no new character artwork is generated. All thigh masks keep remove_from_torso=false so the torso/hip backing is retained. Review contact sheets and neutral renders before motion approval."
+  "notes": "Package 1 polygon masks and pivots are authored as a first visual pass. They clip the original source alpha; no new character artwork is generated. All thigh masks keep remove_from_torso=false so the torso/hip backing is retained. Review contact sheets and neutral renders before motion approval. Forearm.L source pivot was corrected to lie within its clipped source-alpha bounding box after CI rejected the previous estimate."
 }
