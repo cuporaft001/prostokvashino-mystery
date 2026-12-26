@@ -106,6 +106,8 @@ jobs:
               assert len(report["face_controls"]) == 6, (actor,report)
               assert len(report["face_properties"]) == 5, (actor,report)
               assert set(report["emotion_presets"].values()) >= {"neutral","joy","surprise","sad","manual"}, (actor,report)
+              assert report["face_drivers_valid"] is True, (actor,report)
+              assert report["face_driver_count"] >= 7, (actor,report)
               # Short, low-motion 4-second previews can validly compress below 50 KB.
               # Validate that the video is non-empty; ffprobe already checks codec,
               # dimensions, frame rate and duration in the previous step.
@@ -114,14 +116,34 @@ jobs:
               print(actor, "bones", len(report["body_bones"]), "seconds", video["format"]["duration"],
                     "preview_bytes", preview_size, "blend_bytes", blend_size)
           PY
-      - name: Commit generated rigs and preview animations
+      - name: Publish generated rigs and preview animations safely
         run: |
+          set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git pull --rebase origin "${GITHUB_REF_NAME}"
-          git add production/actor-rigs
-          git commit -m "Build original character skeletal and facial actor rigs" || echo "No generated changes"
-          git push origin "HEAD:${GITHUB_REF_NAME}"
+          # Preserve Blender outputs outside the worktree before refreshing the branch.
+          tar -czf /tmp/actor-rigs-output.tar.gz -C production/actor-rigs \
+            actor-rig-manifest.json \
+            fyodor matroskin sharik pechkin \
+            fyodor_modern matroskin_modern sharik_modern pechkin_modern \
+            kurochkin ded_moroz snegurochka
+          for attempt in 1 2 3; do
+            git fetch origin "${GITHUB_REF_NAME}"
+            git reset --hard "origin/${GITHUB_REF_NAME}"
+            tar -xzf /tmp/actor-rigs-output.tar.gz -C production/actor-rigs
+            git add production/actor-rigs
+            if git diff --cached --quiet; then
+              echo "All generated actor rigs already published."
+              exit 0
+            fi
+            git commit -m "Build original character skeletal and facial actor rigs"
+            if git push origin "HEAD:${GITHUB_REF_NAME}"; then
+              exit 0
+            fi
+            echo "Push attempt ${attempt} raced with another branch update; retrying."
+          done
+          echo "Unable to publish generated rig outputs after three attempts."
+          exit 1
       - name: Upload rig projects and acting previews
         uses: actions/upload-artifact@v4
         with:
