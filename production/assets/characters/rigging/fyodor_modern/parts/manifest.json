@@ -71,14 +71,14 @@
       ],
       "depth": -0.02,
       "mask_generation": "source_alpha_and_polygon_no_padding",
-      "opaque_pixels": 517
+      "opaque_pixels": 722
     },
     {
       "name": "forearm_L",
       "file": "forearm_L.png",
       "bone": "forearm.L",
       "bbox_px": [
-        13,
+        9,
         126,
         43,
         167
@@ -88,56 +88,56 @@
         140.0
       ],
       "pivot_px": [
-        8.0,
+        12.0,
         14.0
       ],
       "depth": -0.03,
       "mask_generation": "source_alpha_and_polygon_no_padding",
-      "opaque_pixels": 428
+      "opaque_pixels": 611
     },
     {
       "name": "hand_L",
       "file": "hand_L.png",
       "bone": "hand.L",
       "bbox_px": [
-        30,
-        150,
-        50,
-        171
+        24,
+        146,
+        51,
+        173
       ],
       "canvas_pivot_px": [
         37.0,
         159.0
       ],
       "pivot_px": [
-        7.0,
-        9.0
+        13.0,
+        13.0
       ],
       "depth": -0.04,
       "mask_generation": "source_alpha_and_polygon_no_padding",
-      "opaque_pixels": 313
+      "opaque_pixels": 560
     },
     {
       "name": "upper_arm_R",
       "file": "upper_arm_R.png",
       "bone": "upper_arm.R",
       "bbox_px": [
-        108,
-        115,
+        106,
+        110,
         131,
-        133
+        134
       ],
       "canvas_pivot_px": [
         117.0,
         120.0
       ],
       "pivot_px": [
-        9.0,
-        5.0
+        11.0,
+        10.0
       ],
       "depth": -0.02,
       "mask_generation": "source_alpha_and_polygon_no_padding",
-      "opaque_pixels": 190
+      "opaque_pixels": 327
     },
     {
       "name": "forearm_R",
@@ -159,16 +159,16 @@
       ],
       "depth": -0.03,
       "mask_generation": "source_alpha_and_polygon_no_padding",
-      "opaque_pixels": 389
+      "opaque_pixels": 437
     },
     {
       "name": "hand_R",
       "file": "hand_R.png",
       "bone": "hand.R",
       "bbox_px": [
-        130,
+        128,
         82,
-        147,
+        151,
         101
       ],
       "canvas_pivot_px": [
@@ -176,12 +176,12 @@
         84.0
       ],
       "pivot_px": [
-        9.0,
+        11.0,
         2.0
       ],
       "depth": -0.04,
       "mask_generation": "source_alpha_and_polygon_no_padding",
-      "opaque_pixels": 170
+      "opaque_pixels": 227
     },
     {
       "name": "thigh_L",
@@ -203,16 +203,16 @@
       ],
       "depth": -0.01,
       "mask_generation": "source_alpha_and_polygon_no_padding",
-      "opaque_pixels": 1116
+      "opaque_pixels": 1121
     },
     {
       "name": "shin_L",
       "file": "shin_L.png",
       "bone": "shin.L",
       "bbox_px": [
-        25,
+        24,
         240,
-        47,
+        49,
         285
       ],
       "canvas_pivot_px": [
@@ -220,12 +220,12 @@
         260.0
       ],
       "pivot_px": [
-        12.0,
+        13.0,
         20.0
       ],
       "depth": -0.02,
       "mask_generation": "source_alpha_and_polygon_no_padding",
-      "opaque_pixels": 734
+      "opaque_pixels": 745
     },
     {
       "name": "foot_L",
@@ -233,9 +233,9 @@
       "bone": "foot.L",
       "bbox_px": [
         7,
-        278,
+        275,
         49,
-        298
+        299
       ],
       "canvas_pivot_px": [
         30.0,
@@ -243,11 +243,11 @@
       ],
       "pivot_px": [
         23.0,
-        10.0
+        13.0
       ],
       "depth": -0.03,
       "mask_generation": "source_alpha_and_polygon_no_padding",
-      "opaque_pixels": 472
+      "opaque_pixels": 599
     },
     {
       "name": "thigh_R",
@@ -269,7 +269,7 @@
       ],
       "depth": -0.01,
       "mask_generation": "source_alpha_and_polygon_no_padding",
-      "opaque_pixels": 1155
+      "opaque_pixels": 1169
     },
     {
       "name": "shin_R",
@@ -278,7 +278,7 @@
       "bbox_px": [
         67,
         240,
-        91,
+        92,
         284
       ],
       "canvas_pivot_px": [
@@ -291,7 +291,7 @@
       ],
       "depth": -0.02,
       "mask_generation": "source_alpha_and_polygon_no_padding",
-      "opaque_pixels": 687
+      "opaque_pixels": 698
     },
     {
       "name": "foot_R",
@@ -313,7 +313,7 @@
       ],
       "depth": -0.03,
       "mask_generation": "source_alpha_and_polygon_no_padding",
-      "opaque_pixels": 500
+      "opaque_pixels": 518
     }
   ],
   "inpaint": {

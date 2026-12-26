@@ -18,8 +18,63 @@
         }
       ],
       "output": "production/assets/characters/prepared/holiday/ded-moroz.png",
-      "output_bytes": 2881134,
-      "method": "packed_image.save()",
+      "output_bytes": 2269129,
+      "method": "packed_image.save() + checkerboard_grid_silhouette",
+      "source_alpha_extrema": [
+        255,
+        255
+      ],
+      "background_tolerance": null,
+      "background_or_source_transparency_ratio": 0.9011562405245603,
+      "checkerboard_metrics": {
+        "tile_px": [
+          143,
+          144
+        ],
+        "grid_phase_px": [
+          3,
+          124
+        ],
+        "grid_offset": 1,
+        "background_colors_rgb": [
+          [
+            119,
+            120,
+            121
+          ],
+          [
+            222,
+            223,
+            223
+          ]
+        ],
+        "axis_fit_scores": [
+          3.7557365894317627,
+          3.573674440383911
+        ],
+        "border_match_ratio": 0.886225103021978,
+        "silhouette_ratio": 0.09884375947543966,
+        "foreground_raw_ratio": 0.13709350363856884,
+        "foreground_seed_ratio": 0.09422566707095209,
+        "main_bbox": [
+          786,
+          0,
+          578,
+          1084
+        ],
+        "selected_contours": 1,
+        "opening_kernel_px": [
+          7,
+          7
+        ]
+      },
+      "edge_feather_px": 1.0,
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "transparent_pixels": 3816010,
+      "opaque_pixels": 405430,
       "repainted": false
     },
     {
@@ -40,8 +95,63 @@
         }
       ],
       "output": "production/assets/characters/prepared/holiday/snegurochka.png",
-      "output_bytes": 2664157,
-      "method": "packed_image.save()",
+      "output_bytes": 1926291,
+      "method": "packed_image.save() + checkerboard_grid_silhouette",
+      "source_alpha_extrema": [
+        255,
+        255
+      ],
+      "background_tolerance": null,
+      "background_or_source_transparency_ratio": 0.9482278558975137,
+      "checkerboard_metrics": {
+        "tile_px": [
+          143,
+          144
+        ],
+        "grid_phase_px": [
+          3,
+          124
+        ],
+        "grid_offset": 1,
+        "background_colors_rgb": [
+          [
+            1,
+            0,
+            1
+          ],
+          [
+            30,
+            30,
+            30
+          ]
+        ],
+        "axis_fit_scores": [
+          1.2649439573287964,
+          1.5288832187652588
+        ],
+        "border_match_ratio": 0.8999613667582418,
+        "silhouette_ratio": 0.05177214410248636,
+        "foreground_raw_ratio": 0.07141994201030928,
+        "foreground_seed_ratio": 0.051062907443905396,
+        "main_bbox": [
+          1781,
+          55,
+          451,
+          890
+        ],
+        "selected_contours": 1,
+        "opening_kernel_px": [
+          7,
+          7
+        ]
+      },
+      "edge_feather_px": 1.0,
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "transparent_pixels": 4011071,
+      "opaque_pixels": 210369,
       "repainted": false
     }
   ]
