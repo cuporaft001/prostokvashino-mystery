@@ -8,6 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
+import bpy
 import build_cutout_rig as builder
 
 ALL_ACTORS = (
@@ -21,6 +22,48 @@ FACE_REQUIREMENTS = {
     "brows": ("neutral", "joy", "surprise", "sad"),
     "mouth": ("closed", "open_a", "open_o", "smile", "sad"),
 }
+
+_add_faces = builder.add_face_variant_layers
+
+def _overlay_driver(obj, arm, expression=None):
+    """Drive visibility of obj from head["face_overlay"]; keep existing variables."""
+    for attr in ("hide_render", "hide_viewport"):
+        fcurve = None
+        if obj.animation_data:
+            fcurve = obj.animation_data.drivers.find(attr)
+        if fcurve is None:
+            fcurve = obj.driver_add(attr)
+        driver = fcurve.driver
+        driver.type = "SCRIPTED"
+        variable = driver.variables.new()
+        variable.name = "face_overlay"
+        variable.type = "SINGLE_PROP"
+        variable.targets[0].id = arm
+        variable.targets[0].data_path = 'pose.bones["head"]["face_overlay"]'
+        driver.expression = expression or ("face_overlay == 0 or " + driver.expression)
+
+def add_faces_opt_in(actor, cfg, arm, width, height, scale):
+    """The procedurally drawn faces change the character design, so they are
+    off by default (face_overlay=0 shows the untouched head.png)."""
+    created = _add_faces(actor, cfg, arm, width, height, scale)
+    if not created:
+        return created
+    head = arm.pose.bones["head"]
+    head["face_overlay"] = 0
+    head.id_properties_ui("face_overlay").update(
+        default=0, min=0, max=1,
+        description="0 = original artwork, 1 = draft drawn face overlays")
+    for name in created:
+        _overlay_driver(bpy.data.objects[name], arm)
+    part = dict(next(p for p in cfg["parts"] if p["name"] == "head"))
+    part["name"] = "head_original"  # not "head": builder would swap in head_base.png
+    original = builder.make_sprite(actor, part, arm, width, height, scale)
+    _overlay_driver(original, arm, "face_overlay != 0")
+    _overlay_driver(bpy.data.objects[actor + "_head"], arm, "face_overlay == 0")
+    bpy.context.view_layer.update()
+    return created
+
+builder.add_face_variant_layers = add_faces_opt_in
 
 def parse_args():
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
