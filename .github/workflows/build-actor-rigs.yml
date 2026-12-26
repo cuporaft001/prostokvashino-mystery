@@ -107,7 +107,8 @@ jobs:
               assert len(report["face_properties"]) == 5, (actor,report)
               assert set(report["emotion_presets"].values()) >= {"neutral","joy","surprise","sad","manual"}, (actor,report)
               assert report["face_drivers_valid"] is True, (actor,report)
-              assert report["face_driver_count"] >= 7, (actor,report)
+              expected_drivers = 3 * report["face_eye_count"] + 3
+              assert report["face_driver_count"] == expected_drivers, (actor,report,expected_drivers)
               # Short, low-motion 4-second previews can validly compress below 50 KB.
               # Validate that the video is non-empty; ffprobe already checks codec,
               # dimensions, frame rate and duration in the previous step.
