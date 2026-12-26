@@ -188,6 +188,20 @@ def generate_cutouts(actor,cfg):
         else:
             mask_np=source_np[:,:,3].copy()
             mode="source_alpha"
+        # Rounded joint overlap keeps neighbouring sprites connected while the
+        # torso remains a continuous backing plate. Never alter source alpha.
+        source_pivot=part.get("source_pivot_px",part.get("canvas_pivot_px",part.get("pivot_px")))
+        joint_overlap=int(part.get("joint_overlap_px",cfg.get("joint_overlap_px",12)))
+        if part.get("name") != "torso" and part.get("name") != "head" and joint_overlap > 0:
+            if not isinstance(source_pivot,list) or len(source_pivot)!=2:
+                raise ValueError(f"{label}: joint overlap requires an authored source pivot")
+            jx,jy=map(lambda v:int(round(v)),source_pivot)
+            if not (0 <= jx < width and 0 <= jy < height):
+                raise ValueError(f"{label}: joint pivot outside source canvas: {source_pivot}")
+            joint=np.zeros((height,width),dtype=np.uint8)
+            cv2.circle(joint,(jx,jy),joint_overlap,255,thickness=cv2.FILLED,lineType=cv2.LINE_AA)
+            joint=cv2.bitwise_and(joint,source_np[:,:,3])
+            mask_np=cv2.bitwise_or(mask_np,joint)
         if not np.any(mask_np):
             raise ValueError(f"{label}: alpha AND polygon produced an empty mask")
         if part.get("name") == "torso":
