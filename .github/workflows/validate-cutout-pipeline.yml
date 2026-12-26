@@ -173,8 +173,9 @@ jobs:
                   has_alpha = "A" in image.getbands()
                   alpha = image.getchannel("A") if has_alpha else None
                   alpha_range = alpha.getextrema() if alpha is not None else None
-                  transparent_pixels = sum(1 for value in alpha.getdata() if value < 255) if alpha is not None else 0
-                  opaque_pixels = sum(1 for value in alpha.getdata() if value == 255) if alpha is not None else 0
+                  alpha_histogram = alpha.histogram() if alpha is not None else []
+                  transparent_pixels = sum(alpha_histogram[:255]) if alpha is not None else 0
+                  opaque_pixels = alpha_histogram[255] if alpha is not None else 0
                   assert has_alpha, f"{name}: output is not RGBA"
                   assert alpha_range == (0, 255), f"{name}: expected transparent and opaque pixels, got {alpha_range}"
                   assert transparent_pixels >= 100, f"{name}: flood fill did not remove enough background ({transparent_pixels})"
