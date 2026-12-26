@@ -69,6 +69,28 @@ def build(actor, spec):
     alpha = head.getchannel("A").copy()
     base = head.copy()
     draw = ImageDraw.Draw(base)
+
+    # Review-only source overlay: verifies authored facial landmarks against original pixels.
+    review = head.copy()
+    review_draw = ImageDraw.Draw(review)
+    ex, ey = spec["eye_radii"]
+    for index, center in enumerate(spec["eyes"], start=1):
+        cx, cy = local(center, bbox)
+        review_draw.ellipse((cx-ex-5, cy-ey-5, cx+ex+5, cy+ey+5),
+                            outline=(255, 40, 40, 255), width=2)
+        review_draw.line((cx-6, cy, cx+6, cy), fill=(255, 40, 40, 255), width=1)
+        review_draw.line((cx, cy-6, cx, cy+6), fill=(255, 40, 40, 255), width=1)
+        review_draw.text((cx+5, cy-ey-8), f"E{index}", fill=(255, 40, 40, 255))
+    for index, center in enumerate(spec["brows"], start=1):
+        cx, cy = local(center, bbox)
+        review_draw.ellipse((cx-4, cy-4, cx+4, cy+4),
+                            outline=(40, 100, 255, 255), width=2)
+        review_draw.text((cx+4, cy-8), f"B{index}", fill=(40, 100, 255, 255))
+    mcx_review, mcy_review = local(spec["mouth"], bbox)
+    review_draw.ellipse((mcx_review-5, mcy_review-5, mcx_review+5, mcy_review+5),
+                        outline=(30, 210, 80, 255), width=2)
+    review_draw.text((mcx_review+6, mcy_review-8), "M", fill=(30, 210, 80, 255))
+    review.save(parts / "face-landmarks-review.png", optimize=True)
     ex, ey = spec["eye_radii"]
     mx, my = spec["mouth_radii"]
     eye_colours = [colour_at(source, p, spec["fallback"]) for p in spec["eye_samples"]]
