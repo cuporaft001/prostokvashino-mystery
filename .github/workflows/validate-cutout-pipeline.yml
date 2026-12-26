@@ -153,6 +153,8 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y blender libegl1 libgl1 libgl1-mesa-dri
           blender --version
+          # Blender uses its own Python; host-installed cv2/Pillow are not visible to it.
+          blender --background --python-expr "import ensurepip, subprocess, sys; ensurepip.bootstrap(); subprocess.check_call([sys.executable, '-m', 'pip', 'install', '--disable-pip-version-check', 'Pillow', 'opencv-python-headless'])"
 
       - name: Extract original packed Ded Moroz and Snegurochka artwork
         run: |
