@@ -243,7 +243,8 @@ def make_contact_sheet(actor, cfg, out_dir):
     if not parts or any(not (parts_dir/p.get("file",f'{p["name"]}.png')).is_file() for p in parts):
         raise FileNotFoundError(f"{actor}: contact sheet requires every generated part PNG")
     cell_w,cell_h=320,300
-    cols,rows=4,4
+    cols=4
+    rows=max(1,(len(parts)+cols-1)//cols)
     sheet=Image.new("RGB",(cols*cell_w,rows*cell_h),(238,238,238))
     draw=ImageDraw.Draw(sheet)
     font=load_font(16)

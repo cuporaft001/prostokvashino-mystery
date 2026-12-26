@@ -212,12 +212,684 @@
       ]
     }
   ],
-  "parts": [],
+  "parts": [
+    {
+      "name": "head",
+      "bone": "head",
+      "file": "head.png",
+      "pivot_px": [
+        51,
+        52
+      ],
+      "depth": -0.05,
+      "mask_polygon": [
+        [
+          28,
+          3
+        ],
+        [
+          42,
+          0
+        ],
+        [
+          59,
+          2
+        ],
+        [
+          71,
+          10
+        ],
+        [
+          79,
+          24
+        ],
+        [
+          83,
+          43
+        ],
+        [
+          80,
+          61
+        ],
+        [
+          73,
+          73
+        ],
+        [
+          65,
+          80
+        ],
+        [
+          62,
+          88
+        ],
+        [
+          39,
+          88
+        ],
+        [
+          35,
+          81
+        ],
+        [
+          25,
+          78
+        ],
+        [
+          17,
+          68
+        ],
+        [
+          15,
+          48
+        ],
+        [
+          18,
+          27
+        ],
+        [
+          22,
+          13
+        ]
+      ]
+    },
+    {
+      "name": "torso",
+      "bone": "spine",
+      "file": "torso.png",
+      "pivot_px": [
+        51,
+        121
+      ],
+      "depth": 0.01,
+      "mask_polygon": [
+        [
+          37,
+          79
+        ],
+        [
+          64,
+          79
+        ],
+        [
+          71,
+          86
+        ],
+        [
+          78,
+          93
+        ],
+        [
+          76,
+          111
+        ],
+        [
+          74,
+          133
+        ],
+        [
+          77,
+          157
+        ],
+        [
+          67,
+          164
+        ],
+        [
+          33,
+          164
+        ],
+        [
+          24,
+          158
+        ],
+        [
+          27,
+          137
+        ],
+        [
+          24,
+          114
+        ],
+        [
+          24,
+          95
+        ],
+        [
+          30,
+          85
+        ]
+      ]
+    },
+    {
+      "name": "upper_arm_L",
+      "bone": "upper_arm.L",
+      "file": "upper_arm_L.png",
+      "pivot_px": [
+        24,
+        102
+      ],
+      "depth": -0.02,
+      "mask_polygon": [
+        [
+          29,
+          91
+        ],
+        [
+          23,
+          94
+        ],
+        [
+          14,
+          105
+        ],
+        [
+          7,
+          117
+        ],
+        [
+          10,
+          124
+        ],
+        [
+          16,
+          125
+        ],
+        [
+          20,
+          116
+        ],
+        [
+          25,
+          108
+        ],
+        [
+          33,
+          101
+        ]
+      ]
+    },
+    {
+      "name": "forearm_L",
+      "bone": "forearm.L",
+      "file": "forearm_L.png",
+      "pivot_px": [
+        17,
+        130
+      ],
+      "depth": -0.03,
+      "mask_polygon": [
+        [
+          10,
+          119
+        ],
+        [
+          17,
+          118
+        ],
+        [
+          21,
+          125
+        ],
+        [
+          23,
+          134
+        ],
+        [
+          30,
+          139
+        ],
+        [
+          33,
+          145
+        ],
+        [
+          29,
+          151
+        ],
+        [
+          22,
+          149
+        ],
+        [
+          17,
+          143
+        ],
+        [
+          13,
+          134
+        ]
+      ]
+    },
+    {
+      "name": "hand_L",
+      "bone": "hand.L",
+      "file": "hand_L.png",
+      "pivot_px": [
+        28,
+        145
+      ],
+      "depth": -0.04,
+      "mask_polygon": [
+        [
+          23,
+          138
+        ],
+        [
+          31,
+          137
+        ],
+        [
+          37,
+          142
+        ],
+        [
+          37,
+          149
+        ],
+        [
+          30,
+          153
+        ],
+        [
+          22,
+          149
+        ],
+        [
+          19,
+          144
+        ]
+      ]
+    },
+    {
+      "name": "upper_arm_R",
+      "bone": "upper_arm.R",
+      "file": "upper_arm_R.png",
+      "pivot_px": [
+        78,
+        101
+      ],
+      "depth": -0.02,
+      "mask_polygon": [
+        [
+          69,
+          88
+        ],
+        [
+          77,
+          91
+        ],
+        [
+          84,
+          98
+        ],
+        [
+          91,
+          109
+        ],
+        [
+          94,
+          118
+        ],
+        [
+          91,
+          126
+        ],
+        [
+          84,
+          125
+        ],
+        [
+          80,
+          116
+        ],
+        [
+          77,
+          106
+        ],
+        [
+          68,
+          101
+        ]
+      ]
+    },
+    {
+      "name": "forearm_R",
+      "bone": "forearm.R",
+      "file": "forearm_R.png",
+      "pivot_px": [
+        84,
+        132
+      ],
+      "depth": -0.03,
+      "mask_polygon": [
+        [
+          85,
+          121
+        ],
+        [
+          92,
+          119
+        ],
+        [
+          94,
+          125
+        ],
+        [
+          89,
+          133
+        ],
+        [
+          83,
+          139
+        ],
+        [
+          80,
+          146
+        ],
+        [
+          74,
+          148
+        ],
+        [
+          69,
+          143
+        ],
+        [
+          74,
+          135
+        ],
+        [
+          80,
+          127
+        ]
+      ]
+    },
+    {
+      "name": "hand_R",
+      "bone": "hand.R",
+      "file": "hand_R.png",
+      "pivot_px": [
+        76,
+        146
+      ],
+      "depth": -0.04,
+      "mask_polygon": [
+        [
+          69,
+          139
+        ],
+        [
+          78,
+          136
+        ],
+        [
+          84,
+          141
+        ],
+        [
+          82,
+          149
+        ],
+        [
+          76,
+          153
+        ],
+        [
+          68,
+          149
+        ],
+        [
+          66,
+          144
+        ]
+      ]
+    },
+    {
+      "name": "thigh_L",
+      "bone": "thigh.L",
+      "file": "thigh_L.png",
+      "pivot_px": [
+        37,
+        176
+      ],
+      "depth": -0.01,
+      "mask_polygon": [
+        [
+          31,
+          155
+        ],
+        [
+          47,
+          158
+        ],
+        [
+          49,
+          179
+        ],
+        [
+          47,
+          195
+        ],
+        [
+          38,
+          202
+        ],
+        [
+          26,
+          197
+        ],
+        [
+          26,
+          177
+        ]
+      ],
+      "remove_from_torso": false
+    },
+    {
+      "name": "shin_L",
+      "bone": "shin.L",
+      "file": "shin_L.png",
+      "pivot_px": [
+        30,
+        211
+      ],
+      "depth": -0.02,
+      "mask_polygon": [
+        [
+          26,
+          193
+        ],
+        [
+          39,
+          195
+        ],
+        [
+          40,
+          215
+        ],
+        [
+          35,
+          229
+        ],
+        [
+          25,
+          231
+        ],
+        [
+          16,
+          224
+        ],
+        [
+          19,
+          207
+        ]
+      ]
+    },
+    {
+      "name": "foot_L",
+      "bone": "foot.L",
+      "file": "foot_L.png",
+      "pivot_px": [
+        16,
+        232
+      ],
+      "depth": -0.03,
+      "mask_polygon": [
+        [
+          15,
+          220
+        ],
+        [
+          28,
+          222
+        ],
+        [
+          30,
+          231
+        ],
+        [
+          27,
+          238
+        ],
+        [
+          8,
+          239
+        ],
+        [
+          2,
+          233
+        ],
+        [
+          5,
+          226
+        ]
+      ]
+    },
+    {
+      "name": "thigh_R",
+      "bone": "thigh.R",
+      "file": "thigh_R.png",
+      "pivot_px": [
+        63,
+        176
+      ],
+      "depth": -0.01,
+      "mask_polygon": [
+        [
+          52,
+          156
+        ],
+        [
+          69,
+          154
+        ],
+        [
+          76,
+          174
+        ],
+        [
+          77,
+          192
+        ],
+        [
+          70,
+          201
+        ],
+        [
+          59,
+          197
+        ],
+        [
+          54,
+          180
+        ]
+      ],
+      "remove_from_torso": false
+    },
+    {
+      "name": "shin_R",
+      "bone": "shin.R",
+      "file": "shin_R.png",
+      "pivot_px": [
+        72,
+        211
+      ],
+      "depth": -0.02,
+      "mask_polygon": [
+        [
+          59,
+          193
+        ],
+        [
+          73,
+          195
+        ],
+        [
+          81,
+          214
+        ],
+        [
+          80,
+          228
+        ],
+        [
+          69,
+          230
+        ],
+        [
+          63,
+          220
+        ]
+      ]
+    },
+    {
+      "name": "foot_R",
+      "bone": "foot.R",
+      "file": "foot_R.png",
+      "pivot_px": [
+        82,
+        232
+      ],
+      "depth": -0.03,
+      "mask_polygon": [
+        [
+          68,
+          221
+        ],
+        [
+          80,
+          221
+        ],
+        [
+          93,
+          228
+        ],
+        [
+          97,
+          234
+        ],
+        [
+          93,
+          239
+        ],
+        [
+          75,
+          238
+        ],
+        [
+          69,
+          232
+        ]
+      ]
+    }
+  ],
   "source_image": "production/assets/characters/prepared/soviet/fyodor.png",
   "preview": {
     "grid_step_px": 50,
     "show_bone_endpoints": true
   },
   "landmark_status": "draft_visual_estimates",
-  "landmark_note": "Approximate landmarks estimated from the coordinate-grid preview; inspect marker overlay and correct before cutout generation. These are not approved final pivots."
+  "landmark_note": "Approximate landmarks estimated from the coordinate-grid preview; inspect marker overlay and correct before cutout generation. These are not approved final pivots.",
+  "notes": "Package 1 polygon masks and pivots are authored as a first visual pass. They clip the original source alpha; no new character artwork is generated. All thigh masks keep remove_from_torso=false so the torso/hip backing is retained. Review contact sheets and neutral renders before motion approval."
 }
