@@ -1,0 +1,346 @@
+{
+  "actor": "matroskin",
+  "source_image": "production/assets/characters/prepared/soviet/matroskin.png",
+  "canvas_px": [
+    200,
+    234
+  ],
+  "coordinate_source": "rig.json (read-only; all derived crop/pivot values live here)",
+  "parts": [
+    {
+      "name": "head",
+      "file": "head.png",
+      "bone": "head",
+      "bbox_px": [
+        61,
+        2,
+        165,
+        103
+      ],
+      "canvas_pivot_px": [
+        115.0,
+        53.0
+      ],
+      "pivot_px": [
+        54.0,
+        51.0
+      ],
+      "depth": -0.05,
+      "mask_generation": "source_alpha_and_polygon_no_padding",
+      "opaque_pixels": 6538
+    },
+    {
+      "name": "torso",
+      "file": "torso.png",
+      "bone": "spine",
+      "bbox_px": [
+        74,
+        88,
+        152,
+        174
+      ],
+      "canvas_pivot_px": [
+        112.0,
+        130.0
+      ],
+      "pivot_px": [
+        38.0,
+        42.0
+      ],
+      "depth": 0.01,
+      "mask_generation": "source_alpha_and_polygon_no_padding",
+      "opaque_pixels": 5397
+    },
+    {
+      "name": "upper_arm_L",
+      "file": "upper_arm_L.png",
+      "bone": "upper_arm.L",
+      "bbox_px": [
+        66,
+        95,
+        91,
+        127
+      ],
+      "canvas_pivot_px": [
+        78.0,
+        111.0
+      ],
+      "pivot_px": [
+        12.0,
+        16.0
+      ],
+      "depth": -0.02,
+      "mask_generation": "source_alpha_and_polygon_no_padding",
+      "opaque_pixels": 363
+    },
+    {
+      "name": "forearm_L",
+      "file": "forearm_L.png",
+      "bone": "forearm.L",
+      "bbox_px": [
+        79,
+        136,
+        98,
+        158
+      ],
+      "canvas_pivot_px": [
+        86.0,
+        146.0
+      ],
+      "pivot_px": [
+        7.0,
+        10.0
+      ],
+      "depth": -0.03,
+      "mask_generation": "source_alpha_and_polygon_no_padding",
+      "opaque_pixels": 201
+    },
+    {
+      "name": "hand_L",
+      "file": "hand_L.png",
+      "bone": "hand.L",
+      "bbox_px": [
+        82,
+        139,
+        102,
+        161
+      ],
+      "canvas_pivot_px": [
+        91.0,
+        149.0
+      ],
+      "pivot_px": [
+        9.0,
+        10.0
+      ],
+      "depth": -0.04,
+      "mask_generation": "source_alpha_and_polygon_no_padding",
+      "opaque_pixels": 319
+    },
+    {
+      "name": "upper_arm_R",
+      "file": "upper_arm_R.png",
+      "bone": "upper_arm.R",
+      "bbox_px": [
+        134,
+        68,
+        179,
+        112
+      ],
+      "canvas_pivot_px": [
+        149.0,
+        96.0
+      ],
+      "pivot_px": [
+        15.0,
+        28.0
+      ],
+      "depth": -0.02,
+      "mask_generation": "source_alpha_and_polygon_no_padding",
+      "opaque_pixels": 819
+    },
+    {
+      "name": "forearm_R",
+      "file": "forearm_R.png",
+      "bone": "forearm.R",
+      "bbox_px": [
+        160,
+        47,
+        185,
+        84
+      ],
+      "canvas_pivot_px": [
+        171.0,
+        66.0
+      ],
+      "pivot_px": [
+        11.0,
+        19.0
+      ],
+      "depth": -0.03,
+      "mask_generation": "source_alpha_and_polygon_no_padding",
+      "opaque_pixels": 472
+    },
+    {
+      "name": "hand_R",
+      "file": "hand_R.png",
+      "bone": "hand.R",
+      "bbox_px": [
+        180,
+        50,
+        195,
+        62
+      ],
+      "canvas_pivot_px": [
+        187.0,
+        55.0
+      ],
+      "pivot_px": [
+        7.0,
+        5.0
+      ],
+      "depth": -0.04,
+      "mask_generation": "source_alpha_and_polygon_no_padding",
+      "opaque_pixels": 81
+    },
+    {
+      "name": "thigh_L",
+      "file": "thigh_L.png",
+      "bone": "thigh.L",
+      "bbox_px": [
+        74,
+        158,
+        109,
+        210
+      ],
+      "canvas_pivot_px": [
+        93.0,
+        180.0
+      ],
+      "pivot_px": [
+        19.0,
+        22.0
+      ],
+      "depth": -0.01,
+      "mask_generation": "source_alpha_and_polygon_no_padding",
+      "opaque_pixels": 950
+    },
+    {
+      "name": "shin_L",
+      "file": "shin_L.png",
+      "bone": "shin.L",
+      "bbox_px": [
+        63,
+        196,
+        91,
+        226
+      ],
+      "canvas_pivot_px": [
+        80.0,
+        213.0
+      ],
+      "pivot_px": [
+        17.0,
+        17.0
+      ],
+      "depth": -0.02,
+      "mask_generation": "source_alpha_and_polygon_no_padding",
+      "opaque_pixels": 424
+    },
+    {
+      "name": "foot_L",
+      "file": "foot_L.png",
+      "bone": "foot.L",
+      "bbox_px": [
+        53,
+        215,
+        81,
+        230
+      ],
+      "canvas_pivot_px": [
+        68.0,
+        224.0
+      ],
+      "pivot_px": [
+        15.0,
+        9.0
+      ],
+      "depth": -0.03,
+      "mask_generation": "source_alpha_and_polygon_no_padding",
+      "opaque_pixels": 101
+    },
+    {
+      "name": "thigh_R",
+      "file": "thigh_R.png",
+      "bone": "thigh.R",
+      "bbox_px": [
+        110,
+        159,
+        144,
+        206
+      ],
+      "canvas_pivot_px": [
+        127.0,
+        180.0
+      ],
+      "pivot_px": [
+        17.0,
+        21.0
+      ],
+      "depth": -0.01,
+      "mask_generation": "source_alpha_and_polygon_no_padding",
+      "opaque_pixels": 1242
+    },
+    {
+      "name": "shin_R",
+      "file": "shin_R.png",
+      "bone": "shin.R",
+      "bbox_px": [
+        115,
+        193,
+        140,
+        229
+      ],
+      "canvas_pivot_px": [
+        127.0,
+        213.0
+      ],
+      "pivot_px": [
+        12.0,
+        20.0
+      ],
+      "depth": -0.02,
+      "mask_generation": "source_alpha_and_polygon_no_padding",
+      "opaque_pixels": 682
+    },
+    {
+      "name": "foot_R",
+      "file": "foot_R.png",
+      "bone": "foot.R",
+      "bbox_px": [
+        119,
+        215,
+        144,
+        234
+      ],
+      "canvas_pivot_px": [
+        132.0,
+        225.0
+      ],
+      "pivot_px": [
+        13.0,
+        10.0
+      ],
+      "depth": -0.03,
+      "mask_generation": "source_alpha_and_polygon_no_padding",
+      "opaque_pixels": 360
+    },
+    {
+      "name": "tail",
+      "file": "tail.png",
+      "bone": "tail",
+      "bbox_px": [
+        2,
+        180,
+        92,
+        227
+      ],
+      "canvas_pivot_px": [
+        54.0,
+        201.0
+      ],
+      "pivot_px": [
+        52.0,
+        21.0
+      ],
+      "depth": 0.03,
+      "mask_generation": "source_alpha_and_polygon_no_padding",
+      "opaque_pixels": 1530
+    }
+  ],
+  "inpaint": {
+    "enabled": false,
+    "masked_source_pixels": 0,
+    "scope": "limb-mask AND torso-mask AND source-alpha"
+  }
+}

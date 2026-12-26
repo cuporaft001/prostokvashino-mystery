@@ -1,0 +1,324 @@
+{
+  "actor": "fyodor",
+  "source_image": "production/assets/characters/prepared/soviet/fyodor.png",
+  "canvas_px": [
+    101,
+    240
+  ],
+  "coordinate_source": "rig.json (read-only; all derived crop/pivot values live here)",
+  "parts": [
+    {
+      "name": "head",
+      "file": "head.png",
+      "bone": "head",
+      "bbox_px": [
+        15,
+        2,
+        84,
+        89
+      ],
+      "canvas_pivot_px": [
+        51.0,
+        52.0
+      ],
+      "pivot_px": [
+        36.0,
+        50.0
+      ],
+      "depth": -0.05,
+      "mask_generation": "source_alpha_and_polygon_no_padding",
+      "opaque_pixels": 4382
+    },
+    {
+      "name": "torso",
+      "file": "torso.png",
+      "bone": "spine",
+      "bbox_px": [
+        24,
+        79,
+        78,
+        165
+      ],
+      "canvas_pivot_px": [
+        51.0,
+        121.0
+      ],
+      "pivot_px": [
+        27.0,
+        42.0
+      ],
+      "depth": 0.01,
+      "mask_generation": "source_alpha_and_polygon_no_padding",
+      "opaque_pixels": 3535
+    },
+    {
+      "name": "upper_arm_L",
+      "file": "upper_arm_L.png",
+      "bone": "upper_arm.L",
+      "bbox_px": [
+        7,
+        91,
+        34,
+        126
+      ],
+      "canvas_pivot_px": [
+        24.0,
+        102.0
+      ],
+      "pivot_px": [
+        17.0,
+        11.0
+      ],
+      "depth": -0.02,
+      "mask_generation": "source_alpha_and_polygon_no_padding",
+      "opaque_pixels": 354
+    },
+    {
+      "name": "forearm_L",
+      "file": "forearm_L.png",
+      "bone": "forearm.L",
+      "bbox_px": [
+        10,
+        118,
+        34,
+        152
+      ],
+      "canvas_pivot_px": [
+        17.0,
+        130.0
+      ],
+      "pivot_px": [
+        7.0,
+        12.0
+      ],
+      "depth": -0.03,
+      "mask_generation": "source_alpha_and_polygon_no_padding",
+      "opaque_pixels": 295
+    },
+    {
+      "name": "hand_L",
+      "file": "hand_L.png",
+      "bone": "hand.L",
+      "bbox_px": [
+        21,
+        137,
+        38,
+        154
+      ],
+      "canvas_pivot_px": [
+        28.0,
+        145.0
+      ],
+      "pivot_px": [
+        7.0,
+        8.0
+      ],
+      "depth": -0.04,
+      "mask_generation": "source_alpha_and_polygon_no_padding",
+      "opaque_pixels": 179
+    },
+    {
+      "name": "upper_arm_R",
+      "file": "upper_arm_R.png",
+      "bone": "upper_arm.R",
+      "bbox_px": [
+        68,
+        90,
+        90,
+        126
+      ],
+      "canvas_pivot_px": [
+        78.0,
+        101.0
+      ],
+      "pivot_px": [
+        10.0,
+        11.0
+      ],
+      "depth": -0.02,
+      "mask_generation": "source_alpha_and_polygon_no_padding",
+      "opaque_pixels": 170
+    },
+    {
+      "name": "forearm_R",
+      "file": "forearm_R.png",
+      "bone": "forearm.R",
+      "bbox_px": [
+        69,
+        121,
+        90,
+        146
+      ],
+      "canvas_pivot_px": [
+        84.0,
+        132.0
+      ],
+      "pivot_px": [
+        15.0,
+        11.0
+      ],
+      "depth": -0.03,
+      "mask_generation": "source_alpha_and_polygon_no_padding",
+      "opaque_pixels": 162
+    },
+    {
+      "name": "hand_R",
+      "file": "hand_R.png",
+      "bone": "hand.R",
+      "bbox_px": [
+        66,
+        136,
+        80,
+        148
+      ],
+      "canvas_pivot_px": [
+        76.0,
+        146.0
+      ],
+      "pivot_px": [
+        10.0,
+        10.0
+      ],
+      "depth": -0.04,
+      "mask_generation": "source_alpha_and_polygon_no_padding",
+      "opaque_pixels": 65
+    },
+    {
+      "name": "thigh_L",
+      "file": "thigh_L.png",
+      "bone": "thigh.L",
+      "bbox_px": [
+        26,
+        155,
+        50,
+        202
+      ],
+      "canvas_pivot_px": [
+        37.0,
+        176.0
+      ],
+      "pivot_px": [
+        11.0,
+        21.0
+      ],
+      "depth": -0.01,
+      "mask_generation": "source_alpha_and_polygon_no_padding",
+      "opaque_pixels": 746
+    },
+    {
+      "name": "shin_L",
+      "file": "shin_L.png",
+      "bone": "shin.L",
+      "bbox_px": [
+        16,
+        193,
+        40,
+        232
+      ],
+      "canvas_pivot_px": [
+        30.0,
+        211.0
+      ],
+      "pivot_px": [
+        14.0,
+        18.0
+      ],
+      "depth": -0.02,
+      "mask_generation": "source_alpha_and_polygon_no_padding",
+      "opaque_pixels": 671
+    },
+    {
+      "name": "foot_L",
+      "file": "foot_L.png",
+      "bone": "foot.L",
+      "bbox_px": [
+        2,
+        220,
+        31,
+        239
+      ],
+      "canvas_pivot_px": [
+        16.0,
+        232.0
+      ],
+      "pivot_px": [
+        14.0,
+        12.0
+      ],
+      "depth": -0.03,
+      "mask_generation": "source_alpha_and_polygon_no_padding",
+      "opaque_pixels": 379
+    },
+    {
+      "name": "thigh_R",
+      "file": "thigh_R.png",
+      "bone": "thigh.R",
+      "bbox_px": [
+        52,
+        155,
+        75,
+        202
+      ],
+      "canvas_pivot_px": [
+        63.0,
+        176.0
+      ],
+      "pivot_px": [
+        11.0,
+        21.0
+      ],
+      "depth": -0.01,
+      "mask_generation": "source_alpha_and_polygon_no_padding",
+      "opaque_pixels": 674
+    },
+    {
+      "name": "shin_R",
+      "file": "shin_R.png",
+      "bone": "shin.R",
+      "bbox_px": [
+        59,
+        193,
+        82,
+        231
+      ],
+      "canvas_pivot_px": [
+        72.0,
+        211.0
+      ],
+      "pivot_px": [
+        13.0,
+        18.0
+      ],
+      "depth": -0.02,
+      "mask_generation": "source_alpha_and_polygon_no_padding",
+      "opaque_pixels": 583
+    },
+    {
+      "name": "foot_R",
+      "file": "foot_R.png",
+      "bone": "foot.R",
+      "bbox_px": [
+        68,
+        221,
+        92,
+        237
+      ],
+      "canvas_pivot_px": [
+        82.0,
+        232.0
+      ],
+      "pivot_px": [
+        14.0,
+        11.0
+      ],
+      "depth": -0.03,
+      "mask_generation": "source_alpha_and_polygon_no_padding",
+      "opaque_pixels": 266
+    }
+  ],
+  "inpaint": {
+    "enabled": false,
+    "masked_source_pixels": 0,
+    "scope": "limb-mask AND torso-mask AND source-alpha"
+  }
+}

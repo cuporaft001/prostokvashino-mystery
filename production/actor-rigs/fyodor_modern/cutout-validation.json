@@ -1,0 +1,133 @@
+{
+  "actor": "fyodor_modern",
+  "rig_type": "2D cut-out sprites with Armature Modifier + full-weight vertex groups",
+  "source_config": "production/assets/characters/rigging/fyodor_modern/rig.json",
+  "canvas_px": [
+    154,
+    299
+  ],
+  "bone_count": 17,
+  "parts": [
+    {
+      "name": "head",
+      "bone": "head",
+      "file": "head.png"
+    },
+    {
+      "name": "torso",
+      "bone": "spine",
+      "file": "torso.png"
+    },
+    {
+      "name": "upper_arm_L",
+      "bone": "upper_arm.L",
+      "file": "upper_arm_L.png"
+    },
+    {
+      "name": "forearm_L",
+      "bone": "forearm.L",
+      "file": "forearm_L.png"
+    },
+    {
+      "name": "hand_L",
+      "bone": "hand.L",
+      "file": "hand_L.png"
+    },
+    {
+      "name": "upper_arm_R",
+      "bone": "upper_arm.R",
+      "file": "upper_arm_R.png"
+    },
+    {
+      "name": "forearm_R",
+      "bone": "forearm.R",
+      "file": "forearm_R.png"
+    },
+    {
+      "name": "hand_R",
+      "bone": "hand.R",
+      "file": "hand_R.png"
+    },
+    {
+      "name": "thigh_L",
+      "bone": "thigh.L",
+      "file": "thigh_L.png"
+    },
+    {
+      "name": "shin_L",
+      "bone": "shin.L",
+      "file": "shin_L.png"
+    },
+    {
+      "name": "foot_L",
+      "bone": "foot.L",
+      "file": "foot_L.png"
+    },
+    {
+      "name": "thigh_R",
+      "bone": "thigh.R",
+      "file": "thigh_R.png"
+    },
+    {
+      "name": "shin_R",
+      "bone": "shin.R",
+      "file": "shin_R.png"
+    },
+    {
+      "name": "foot_R",
+      "bone": "foot.R",
+      "file": "foot_R.png"
+    }
+  ],
+  "face_variant_layers": [
+    "fyodor_modern_face_eyes_open",
+    "fyodor_modern_face_eyes_blink",
+    "fyodor_modern_face_eyes_laugh",
+    "fyodor_modern_face_eyes_sad",
+    "fyodor_modern_face_brows_neutral",
+    "fyodor_modern_face_brows_joy",
+    "fyodor_modern_face_brows_surprise",
+    "fyodor_modern_face_brows_sad",
+    "fyodor_modern_face_mouth_closed",
+    "fyodor_modern_face_mouth_open_a",
+    "fyodor_modern_face_mouth_open_o",
+    "fyodor_modern_face_mouth_smile",
+    "fyodor_modern_face_mouth_sad"
+  ],
+  "face_controls": {
+    "emotion_preset": {
+      "0": "neutral",
+      "1": "joy",
+      "2": "surprise",
+      "3": "sad",
+      "-1": "manual"
+    },
+    "eye_index": {
+      "0": "open",
+      "1": "blink",
+      "2": "laugh",
+      "3": "sad"
+    },
+    "brow_index": {
+      "0": "neutral",
+      "1": "joy",
+      "2": "surprise",
+      "3": "sad"
+    },
+    "mouth_index": {
+      "0": "closed",
+      "1": "open_a",
+      "2": "open_o",
+      "3": "smile",
+      "4": "sad"
+    },
+    "default_emotion_preset": 0
+  },
+  "test_background_rgb": [
+    0.5,
+    0.5,
+    0.5
+  ],
+  "blend_file": "production/actor-rigs/fyodor_modern/fyodor_modern_cutout_rig.blend",
+  "status": "built; neutral canvas placement preserved; requires visual motion review"
+}

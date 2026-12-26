@@ -1,0 +1,48 @@
+{
+  "extractions": [
+    {
+      "actor": "ded_moroz",
+      "source_blend": "production/actor-rigs/ded_moroz/ded_moroz_actor_rig.blend",
+      "packed_image_name": "ded-moroz.png",
+      "canvas_px": [
+        3104,
+        1360
+      ],
+      "packed_image_candidates": [
+        {
+          "name": "ded-moroz.png",
+          "size_px": [
+            3104,
+            1360
+          ]
+        }
+      ],
+      "output": "production/assets/characters/prepared/holiday/ded-moroz.png",
+      "output_bytes": 2881134,
+      "method": "packed_image.save()",
+      "repainted": false
+    },
+    {
+      "actor": "snegurochka",
+      "source_blend": "production/actor-rigs/snegurochka/snegurochka_actor_rig.blend",
+      "packed_image_name": "snegurochka.png",
+      "canvas_px": [
+        3104,
+        1360
+      ],
+      "packed_image_candidates": [
+        {
+          "name": "snegurochka.png",
+          "size_px": [
+            3104,
+            1360
+          ]
+        }
+      ],
+      "output": "production/assets/characters/prepared/holiday/snegurochka.png",
+      "output_bytes": 2664157,
+      "method": "packed_image.save()",
+      "repainted": false
+    }
+  ]
+}

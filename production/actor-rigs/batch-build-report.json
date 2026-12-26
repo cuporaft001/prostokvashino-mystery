@@ -2,92 +2,162 @@
   "actors": [
     {
       "actor": "fyodor",
-      "status": "BLOCKED",
-      "reason": "rig template has no measured bones and/or segmented sprite parts"
-    },
-    {
-      "actor": "matroskin",
-      "status": "BLOCKED",
-      "reason": "rig template has no measured bones and/or segmented sprite parts"
-    },
-    {
-      "actor": "sharik",
       "status": "BUILT",
-      "blend_file": "production/actor-rigs/sharik/sharik_cutout_rig.blend",
-      "bone_count": 19,
-      "part_count": 16,
+      "blend_file": "production/actor-rigs/fyodor/fyodor_cutout_rig.blend",
+      "blend_bytes": 174643,
+      "bone_count": 17,
+      "part_count": 14,
       "face_variant_layers": [
-        "sharik_face_eyes_open",
-        "sharik_face_eyes_blink",
-        "sharik_face_eyes_laugh",
-        "sharik_face_mouth_closed",
-        "sharik_face_mouth_open_a",
-        "sharik_face_mouth_open_o",
-        "sharik_face_mouth_smile"
+        "fyodor_face_eyes_open",
+        "fyodor_face_eyes_blink",
+        "fyodor_face_eyes_laugh",
+        "fyodor_face_eyes_sad",
+        "fyodor_face_brows_neutral",
+        "fyodor_face_brows_joy",
+        "fyodor_face_brows_surprise",
+        "fyodor_face_brows_sad",
+        "fyodor_face_mouth_closed",
+        "fyodor_face_mouth_open_a",
+        "fyodor_face_mouth_open_o",
+        "fyodor_face_mouth_smile",
+        "fyodor_face_mouth_sad"
       ],
       "face_controls": {
         "emotion_preset": {
           "0": "neutral",
           "1": "joy",
           "2": "surprise",
+          "3": "sad",
           "-1": "manual"
         },
         "eye_index": {
           "0": "open",
           "1": "blink",
-          "2": "laugh"
+          "2": "laugh",
+          "3": "sad"
+        },
+        "brow_index": {
+          "0": "neutral",
+          "1": "joy",
+          "2": "surprise",
+          "3": "sad"
         },
         "mouth_index": {
           "0": "closed",
           "1": "open_a",
           "2": "open_o",
-          "3": "smile"
+          "3": "smile",
+          "4": "sad"
         },
         "default_emotion_preset": 0
       }
     },
     {
-      "actor": "pechkin",
-      "status": "BLOCKED",
-      "reason": "rig template has no measured bones and/or segmented sprite parts"
+      "actor": "matroskin",
+      "status": "BUILT",
+      "blend_file": "production/actor-rigs/matroskin/matroskin_cutout_rig.blend",
+      "blend_bytes": 270227,
+      "bone_count": 18,
+      "part_count": 15,
+      "face_variant_layers": [
+        "matroskin_face_eyes_open",
+        "matroskin_face_eyes_blink",
+        "matroskin_face_eyes_laugh",
+        "matroskin_face_eyes_sad",
+        "matroskin_face_brows_neutral",
+        "matroskin_face_brows_joy",
+        "matroskin_face_brows_surprise",
+        "matroskin_face_brows_sad",
+        "matroskin_face_mouth_closed",
+        "matroskin_face_mouth_open_a",
+        "matroskin_face_mouth_open_o",
+        "matroskin_face_mouth_smile",
+        "matroskin_face_mouth_sad"
+      ],
+      "face_controls": {
+        "emotion_preset": {
+          "0": "neutral",
+          "1": "joy",
+          "2": "surprise",
+          "3": "sad",
+          "-1": "manual"
+        },
+        "eye_index": {
+          "0": "open",
+          "1": "blink",
+          "2": "laugh",
+          "3": "sad"
+        },
+        "brow_index": {
+          "0": "neutral",
+          "1": "joy",
+          "2": "surprise",
+          "3": "sad"
+        },
+        "mouth_index": {
+          "0": "closed",
+          "1": "open_a",
+          "2": "open_o",
+          "3": "smile",
+          "4": "sad"
+        },
+        "default_emotion_preset": 0
+      }
     },
     {
       "actor": "fyodor_modern",
-      "status": "BLOCKED",
-      "reason": "rig template has no measured bones and/or segmented sprite parts"
-    },
-    {
-      "actor": "matroskin_modern",
-      "status": "BLOCKED",
-      "reason": "rig template has no measured bones and/or segmented sprite parts"
-    },
-    {
-      "actor": "sharik_modern",
-      "status": "BLOCKED",
-      "reason": "rig template has no measured bones and/or segmented sprite parts"
-    },
-    {
-      "actor": "pechkin_modern",
-      "status": "BLOCKED",
-      "reason": "rig template has no measured bones and/or segmented sprite parts"
-    },
-    {
-      "actor": "kurochkin",
-      "status": "BLOCKED",
-      "reason": "rig template has no measured bones and/or segmented sprite parts"
-    },
-    {
-      "actor": "ded_moroz",
-      "status": "BLOCKED",
-      "reason": "missing rig.json/source registration"
-    },
-    {
-      "actor": "snegurochka",
-      "status": "BLOCKED",
-      "reason": "missing rig.json/source registration"
+      "status": "BUILT",
+      "blend_file": "production/actor-rigs/fyodor_modern/fyodor_modern_cutout_rig.blend",
+      "blend_bytes": 344068,
+      "bone_count": 17,
+      "part_count": 14,
+      "face_variant_layers": [
+        "fyodor_modern_face_eyes_open",
+        "fyodor_modern_face_eyes_blink",
+        "fyodor_modern_face_eyes_laugh",
+        "fyodor_modern_face_eyes_sad",
+        "fyodor_modern_face_brows_neutral",
+        "fyodor_modern_face_brows_joy",
+        "fyodor_modern_face_brows_surprise",
+        "fyodor_modern_face_brows_sad",
+        "fyodor_modern_face_mouth_closed",
+        "fyodor_modern_face_mouth_open_a",
+        "fyodor_modern_face_mouth_open_o",
+        "fyodor_modern_face_mouth_smile",
+        "fyodor_modern_face_mouth_sad"
+      ],
+      "face_controls": {
+        "emotion_preset": {
+          "0": "neutral",
+          "1": "joy",
+          "2": "surprise",
+          "3": "sad",
+          "-1": "manual"
+        },
+        "eye_index": {
+          "0": "open",
+          "1": "blink",
+          "2": "laugh",
+          "3": "sad"
+        },
+        "brow_index": {
+          "0": "neutral",
+          "1": "joy",
+          "2": "surprise",
+          "3": "sad"
+        },
+        "mouth_index": {
+          "0": "closed",
+          "1": "open_a",
+          "2": "open_o",
+          "3": "smile",
+          "4": "sad"
+        },
+        "default_emotion_preset": 0
+      }
     }
   ],
-  "built": 1,
-  "blocked": 10,
+  "built": 3,
+  "blocked": 0,
   "failed": 0
 }
