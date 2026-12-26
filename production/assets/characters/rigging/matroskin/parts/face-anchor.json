@@ -1,0 +1,23 @@
+{
+  "coordinate_space": "head_cutout_canvas",
+  "source_bbox_px": [
+    61,
+    2,
+    165,
+    103
+  ],
+  "canvas_px": [
+    104,
+    101
+  ],
+  "pivot_px": [
+    54.0,
+    51.0
+  ],
+  "shared_by": [
+    "eyes",
+    "brows",
+    "mouth"
+  ],
+  "edge_feather_px": 1.5
+}\n
