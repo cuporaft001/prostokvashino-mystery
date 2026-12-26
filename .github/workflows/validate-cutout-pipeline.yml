@@ -15,7 +15,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: cutout-rig-${{ github.ref }}
+  group: package1-cutout-${{ github.ref }}
   cancel-in-progress: false
 
 permissions:
