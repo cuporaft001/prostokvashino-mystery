@@ -210,6 +210,18 @@
         0.775,
         0.99145
       ]
+    },
+    {
+      "name": "tail",
+      "parent": "pelvis",
+      "head": [
+        0.43,
+        0.8
+      ],
+      "tail": [
+        0.04,
+        0.93
+      ]
     }
   ],
   "parts": [],
@@ -219,5 +231,6 @@
     "show_bone_endpoints": true
   },
   "landmark_status": "draft_visual_estimates",
-  "landmark_note": "Approximate landmarks estimated from the coordinate-grid preview; inspect marker overlay and correct before cutout generation. These are not approved final pivots."
+  "landmark_note": "Approximate landmarks estimated from the coordinate-grid preview; inspect marker overlay and correct before cutout generation. These are not approved final pivots.",
+  "notes": "Dedicated tail bone added as a child of pelvis to animate the isolated tail sprite."
 }
