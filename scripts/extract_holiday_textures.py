@@ -34,33 +34,60 @@ def detect_checkerboard_cutout(rgb):
         print("CHECKERBOARD_REJECT", json.dumps({"stage": stage, **details}, ensure_ascii=False))
         return None
 
-    def estimate_period(profile):
+    def estimate_period(profile, max_period):
         jumps = np.linalg.norm(np.diff(profile, axis=0), axis=1)
         boundaries = np.where(jumps > 10.0)[0] + 1
-        runs = np.diff(np.concatenate(([0], boundaries, [len(profile)])))
-        runs = runs[runs >= 20]
-        if len(runs) < 6:
+        gaps = np.diff(boundaries)
+        gaps = gaps[gaps >= 20]
+        if len(gaps) < 5 or len(boundaries) < 6:
             return None
-        period = float(np.median(runs))
-        if period < 24 or period > min(width, height) / 2:
+        period = float(np.median(gaps))
+        if period < 24 or period > max_period / 2:
             return None
-        return period
+        # Checker grids need not start at pixel (0, 0). Estimate the repeating
+        # boundary phase by the densest cluster of boundary positions modulo period.
+        phases = np.mod(boundaries.astype(np.float32), period)
+        best = None
+        best_count = 0
+        for candidate in phases:
+            delta = np.abs((phases - candidate + period / 2.0) % period - period / 2.0)
+            close = phases[delta <= max(3.0, period * 0.035)]
+            if len(close) > best_count:
+                best_count = len(close)
+                best = float(np.median(close))
+        if best is None or best_count < 5:
+            return None
+        return period, best
 
     # The bottom and left margins are clear of the characters in both source plates.
     bottom_profile = np.median(rgb_f[max(0, height - 8):height, :, :], axis=0)
     left_profile = np.median(rgb_f[:, :min(8, width), :], axis=1)
-    tile_w = estimate_period(bottom_profile)
-    tile_h = estimate_period(left_profile)
-    if tile_w is None or tile_h is None:
-        return reject("period", tile_w=tile_w, tile_h=tile_h)
+    width_grid = estimate_period(bottom_profile, width)
+    height_grid = estimate_period(left_profile, height)
+    if width_grid is None or height_grid is None:
+        return reject("period", width_grid=width_grid, height_grid=height_grid)
+    tile_w, phase_x = width_grid
+    tile_h, phase_y = height_grid
     if abs(tile_w - tile_h) / max(tile_w, tile_h) > 0.22:
-        return reject("non_square_tiles", tile_w=tile_w, tile_h=tile_h)
+        return reject("non_square_tiles", tile_w=tile_w, tile_h=tile_h,
+                      phase_x=phase_x, phase_y=phase_y)
     tile_w_i, tile_h_i = int(round(tile_w)), int(round(tile_h))
+    phase_x_i, phase_y_i = int(round(phase_x)), int(round(phase_y))
 
-    # Sample cell centres across the plate; the character occupies a minority of cells.
+    # Sample actual grid-cell centres, including a possibly partial cell at each edge.
     samples = ([], [])
-    for gy, cy in enumerate(range(tile_h_i // 2, height, tile_h_i)):
-        for gx, cx in enumerate(range(tile_w_i // 2, width, tile_w_i)):
+    min_gy = int(np.floor((0 - phase_y_i) / tile_h_i))
+    max_gy = int(np.floor((height - 1 - phase_y_i) / tile_h_i))
+    min_gx = int(np.floor((0 - phase_x_i) / tile_w_i))
+    max_gx = int(np.floor((width - 1 - phase_x_i) / tile_w_i))
+    for gy in range(min_gy, max_gy + 1):
+        cy = int(round(phase_y_i + (gy + 0.5) * tile_h_i))
+        if not 0 <= cy < height:
+            continue
+        for gx in range(min_gx, max_gx + 1):
+            cx = int(round(phase_x_i + (gx + 0.5) * tile_w_i))
+            if not 0 <= cx < width:
+                continue
             patch = rgb_f[max(0, cy - 3):min(height, cy + 4),
                           max(0, cx - 3):min(width, cx + 4), :]
             if patch.size:
@@ -73,8 +100,8 @@ def detect_checkerboard_cutout(rgb):
     if color_delta < 12.0:
         return reject("similar_checker_colors", color_delta=color_delta, color0=color0.tolist(), color1=color1.tolist())
 
-    y_cells = (np.arange(height) // tile_h_i)[:, None]
-    x_cells = (np.arange(width) // tile_w_i)[None, :]
+    y_cells = np.floor((np.arange(height) - phase_y_i) / tile_h_i).astype(np.int32)[:, None]
+    x_cells = np.floor((np.arange(width) - phase_x_i) / tile_w_i).astype(np.int32)[None, :]
     parity = (y_cells + x_cells) & 1
     expected = np.empty_like(rgb_f)
     expected[parity == 0] = color0
@@ -90,7 +117,7 @@ def detect_checkerboard_cutout(rgb):
     ))
     border_match = float(np.mean(border_distance <= tolerance))
     if border_match < 0.82:
-        return reject("border_validation", tile_px=[tile_w_i, tile_h_i], color0=color0.tolist(), color1=color1.tolist(), border_match=border_match, distance_p50=float(np.median(border_distance)), distance_p90=float(np.percentile(border_distance, 90)))
+        return reject("border_validation", tile_px=[tile_w_i, tile_h_i], phase_px=[phase_x_i, phase_y_i], color0=color0.tolist(), color1=color1.tolist(), border_match=border_match, distance_p50=float(np.median(border_distance)), distance_p90=float(np.percentile(border_distance, 90)))
 
     foreground_seed = (distance > tolerance).astype(np.uint8) * 255
     close_size = max(7, int(round(min(tile_w_i, tile_h_i) * 0.10)) | 1)
@@ -132,12 +159,13 @@ def detect_checkerboard_cutout(rgb):
     silhouette_pixels = int(np.count_nonzero(silhouette))
     silhouette_ratio = silhouette_pixels / float(height * width)
     if silhouette_ratio < 0.005 or silhouette_ratio > 0.55:
-        return reject("silhouette_ratio", silhouette_ratio=silhouette_ratio, main_bbox=[bx, by, bw, bh], selected_contours=len(selected))
+        return reject("silhouette_ratio", silhouette_ratio=silhouette_ratio, main_bbox=[bx, by, bw, bh], selected_contours=len(selected), tile_px=[tile_w_i, tile_h_i], phase_px=[phase_x_i, phase_y_i], color0=color0.tolist(), color1=color1.tolist(), border_match=border_match, foreground_seed_ratio=float(np.mean(foreground_seed > 0)))
 
     alpha = Image.fromarray(silhouette, "L")
     alpha = alpha.filter(ImageFilter.GaussianBlur(radius=1.0))
     return alpha, {
         "tile_px": [tile_w_i, tile_h_i],
+        "grid_phase_px": [phase_x_i, phase_y_i],
         "background_colors_rgb": [
             [int(round(v)) for v in color0],
             [int(round(v)) for v in color1],
