@@ -79,7 +79,10 @@ def extract(actor, blend_path):
         ],
         "output": str(target.relative_to(ROOT)),
         "output_bytes": target.stat().st_size,
-        "method": "packed_image.save() + corner-connected RGB flood fill",\n        "background_tolerance": 25,\n        "edge_feather_px": 1.0,\n        "alpha_extrema": list(alpha_range),\n        "transparent_or_feathered_pixels": transparent_pixels,
+        "method": "packed_image.save() + corner-connected RGB flood fill",
+        "background_tolerance": 25,
+        "edge_feather_px": 1.0,
+        "alpha_extrema": list(alpha_range),\n        "transparent_or_feathered_pixels": transparent_pixels,
         "repainted": False
     }
     print("HOLIDAY_TEXTURE_EXTRACTED", json.dumps(report, ensure_ascii=False))
