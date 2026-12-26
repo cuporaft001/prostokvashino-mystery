@@ -812,6 +812,7 @@ def build_actor(actor):
         "face_controls": ["face_eye.L","face_eye.R","face_brow.L","face_brow.R","face_jaw","face_gaze"],
         "face_properties": ["emotion_preset","eye_index","brow_index","mouth_index","gaze_x"],
         "face_driver_count": face_driver_count,
+        "face_eye_count": len(cfg["face"]["eyes"]),
         "face_drivers_valid": True,
         "emotion_presets": {"0":"neutral","1":"joy","2":"surprise","3":"sad","-1":"manual"},
         "face_parts": len(face_parts["eyes"])*5 + len(face_parts["brows"]) + 4,
