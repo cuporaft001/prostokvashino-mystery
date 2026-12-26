@@ -8,6 +8,9 @@ import json
 import sys
 from pathlib import Path
 import bpy
+import cv2
+import numpy as np
+from PIL import Image, ImageFilter
 
 ROOT = Path(__file__).resolve().parents[1]
 DEST = ROOT / "production/assets/characters/prepared/holiday"
@@ -40,6 +43,31 @@ def extract(actor, blend_path):
     selected.save()
     if not target.is_file() or target.stat().st_size < 10000:
         raise RuntimeError(f"{actor}: PNG export failed or produced a tiny file")
+    # Conservative corner-connected colour key; only edge-connected background pixels.
+    rgba = Image.open(target).convert("RGBA")
+    rgb = np.asarray(rgba)[:, :, :3].copy()
+    h, w = rgb.shape[:2]
+    regions = []
+    for x, y in ((0, 0), (w-1, 0), (0, h-1), (w-1, h-1)):
+        seed = tuple(int(v) for v in rgb[y, x])
+        if max(seed) - min(seed) > 90:
+            continue
+        mask = np.zeros((h+2, w+2), dtype=np.uint8)
+        cv2.floodFill(rgb.copy(), mask, (x, y), (0, 0, 0),
+                      loDiff=(25, 25, 25), upDiff=(25, 25, 25),
+                      flags=4 | cv2.FLOODFILL_MASK_ONLY | (255 << 8))
+        regions.append(mask[1:-1, 1:-1] > 0)
+    if not regions:
+        raise RuntimeError(f"{actor}: no neutral corner background seed; refusing colour key")
+    background = np.logical_or.reduce(regions)
+    alpha = Image.fromarray(np.where(background, 0, 255).astype(np.uint8), "L")
+    alpha = alpha.filter(ImageFilter.GaussianBlur(radius=1.0))
+    keyed = Image.fromarray(np.dstack((rgb, np.asarray(alpha))), "RGBA")
+    keyed.save(target, optimize=True)
+    alpha_range = keyed.getchannel("A").getextrema()
+    transparent_pixels = int(np.count_nonzero(np.asarray(keyed.getchannel("A")) < 255))
+    if alpha_range != (0, 255) or transparent_pixels < 100:
+        raise RuntimeError(f"{actor}: background key produced no usable transparency: {alpha_range}, {transparent_pixels}")
     report = {
         "actor": actor,
         "source_blend": str(blend_path.relative_to(ROOT)),
@@ -51,7 +79,7 @@ def extract(actor, blend_path):
         ],
         "output": str(target.relative_to(ROOT)),
         "output_bytes": target.stat().st_size,
-        "method": "packed_image.save()",
+        "method": "packed_image.save() + corner-connected RGB flood fill",\n        "background_tolerance": 25,\n        "edge_feather_px": 1.0,\n        "alpha_extrema": list(alpha_range),\n        "transparent_or_feathered_pixels": transparent_pixels,
         "repainted": False
     }
     print("HOLIDAY_TEXTURE_EXTRACTED", json.dumps(report, ensure_ascii=False))
