@@ -95,14 +95,45 @@ def build(actor, spec):
     mx, my = spec["mouth_radii"]
     eye_colours = [colour_at(source, p, spec["fallback"]) for p in spec["eye_samples"]]
     mouth_colour = colour_at(source, spec["mouth_sample"], spec["fallback"])
-    # Flat sampled cheek/forehead fills replace the original painted facial marks.
+    # One shared face anchor: every eye/brow/mouth overlay uses this exact head crop,
+    # source bbox and pixel canvas. Feather only the small authored facial masks.
+    from PIL import ImageFilter
+    fill_mask = Image.new("L", head.size, 0)
+    fill_draw = ImageDraw.Draw(fill_mask)
+    for center in spec["eyes"]:
+        cx, cy = local(center, bbox)
+        fill_draw.ellipse((cx-ex-2, cy-ey-2, cx+ex+2, cy+ey+2), fill=255)
+    mcx, mcy = local(spec["mouth"], bbox)
+    fill_draw.ellipse((mcx-mx-2, mcy-my-2, mcx+mx+2, mcy+my+2), fill=255)
+    feathered = fill_mask.filter(ImageFilter.GaussianBlur(radius=1.5))
+    fill_layer = Image.new("RGBA", head.size, (0, 0, 0, 0))
+    fill_pixels = Image.new("RGBA", head.size, (0, 0, 0, 0))
+    fp = fill_pixels.load()
+    # Per-eye cheek/forehead colours are placed on the same anchor canvas.
     for center, colour in zip(spec["eyes"], eye_colours):
         cx, cy = local(center, bbox)
-        draw.ellipse((cx-ex-3, cy-ey-3, cx+ex+3, cy+ey+3), fill=colour)
-    mcx, mcy = local(spec["mouth"], bbox)
-    draw.ellipse((mcx-mx-3, mcy-my-3, mcx+mx+3, mcy+my+3), fill=mouth_colour)
+        patch = Image.new("L", head.size, 0)
+        ImageDraw.Draw(patch).ellipse((cx-ex-2, cy-ey-2, cx+ex+2, cy+ey+2), fill=255)
+        patch = patch.filter(ImageFilter.GaussianBlur(radius=1.5))
+        colour_layer = Image.new("RGBA", head.size, colour)
+        fill_layer = Image.alpha_composite(fill_layer, Image.composite(colour_layer, Image.new("RGBA", head.size), patch))
+    mouth_patch = Image.new("L", head.size, 0)
+    ImageDraw.Draw(mouth_patch).ellipse((mcx-mx-2, mcy-my-2, mcx+mx+2, mcy+my+2), fill=255)
+    mouth_patch = mouth_patch.filter(ImageFilter.GaussianBlur(radius=1.5))
+    mouth_layer = Image.composite(Image.new("RGBA", head.size, mouth_colour),
+                                  Image.new("RGBA", head.size), mouth_patch)
+    fill_layer = Image.alpha_composite(fill_layer, mouth_layer)
+    base = Image.alpha_composite(fill_layer, base)
     base.putalpha(alpha)
     base.save(parts / "head_base.png", optimize=True)
+    (parts / "face-anchor.json").write_text(json.dumps({
+        "coordinate_space": "head_cutout_canvas",
+        "source_bbox_px": bbox,
+        "canvas_px": list(head.size),
+        "pivot_px": head_meta.get("pivot_px"),
+        "shared_by": ["eyes", "brows", "mouth"],
+        "edge_feather_px": 1.5
+    }, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
 
     root = parts / "face_variants"
     for group in ("eyes", "brows", "mouth"):
