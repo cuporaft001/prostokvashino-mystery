@@ -190,9 +190,9 @@ def initialize_face_controls(actor, arm):
         fail(f"{actor}: facial controls require a head bone")
     # Manual indices are used when emotion_preset is -1.
     controls = {
-        "eye_index": (0, 0, 3),
+        "eye_index": (0, 0, 2),
         "brow_index": (0, 0, 3),
-        "mouth_index": (0, 0, 4),
+        "mouth_index": (0, 0, 3),
         "emotion_preset": (0, -1, 3),
     }
     for name, (default, minimum, maximum) in controls.items():
@@ -205,7 +205,6 @@ def initialize_face_controls(actor, arm):
         except (AttributeError, TypeError):
             pass
     head["face_preset_map"] = "0=neutral, 1=joy, 2=surprise, 3=sad; -1=manual indices"
-    head["face_control_help"] = "Set emotion_preset=-1 to use eye_index, brow_index and mouth_index independently."
     return head
 
 
@@ -217,72 +216,47 @@ def add_face_variant_layers(actor, cfg, arm, width, height, scale):
     if head is None:
         fail(f"{actor}: face variants require a head bone")
     initialize_face_controls(actor, arm)
-    manifest_path = RIG_ROOT / actor / "parts" / "manifest.json"
-    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    manifest = json.loads((RIG_ROOT / actor / "parts" / "manifest.json").read_text(encoding="utf-8"))
     meta = next((p for p in manifest.get("parts", []) if p["name"] == "head"), None)
     if not meta:
         fail(f"{actor}: missing head crop metadata")
     bbox = meta["bbox_px"]
     created = []
-    variant_order = {
-        "eyes": ("open", "blink", "laugh", "sad"),
-        "brows": ("neutral", "joy", "surprise", "sad"),
-        "mouth": ("closed", "open_a", "open_o", "smile", "sad"),
-    }
-    group_controls = {
-        "eyes": "eye_index",
-        "brows": "brow_index",
-        "mouth": "mouth_index",
-    }
-    preset_names = ("neutral", "joy", "surprise", "sad")
-    for group_name, prop_name in group_controls.items():
+    variant_order = {"eyes": ("open", "blink", "laugh"), "mouth": ("closed", "open_a", "open_o", "smile")}
+    preset_index = {"eyes": {"neutral": 0, "joy": 2, "surprise": 0}, "mouth": {"neutral": 0, "joy": 3, "surprise": 2}}
+    for group_name, prop_name in (("eyes", "eye_index"), ("mouth", "mouth_index")):
         folder = face_dir / group_name
-        if not folder.is_dir():
-            # Legacy pilot Sharik predates the independent brow atlas. New package
-            # builds enforce all three groups in build_rig_batch.py.
-            if group_name == "brows":
-                continue
-            fail(f"{actor}: missing {group_name} face-variant directory")
         files_by_name = {path.stem: path for path in folder.glob("*.png")}
-        ordered_names = [name for name in variant_order[group_name] if name in files_by_name]
-        minimum = 3 if group_name == "eyes" else (4 if group_name == "mouth" else 4)
-        if len(ordered_names) < minimum:
-            fail(f"{actor}: incomplete {group_name} variants; found {ordered_names}")
-        preset_targets = {
-            "eyes": (0, 2, 0, ordered_names.index("sad") if "sad" in ordered_names else 1),
-            "brows": (0, 1, 2, 3),
-            "mouth": (0, 3, 2, ordered_names.index("sad") if "sad" in ordered_names else 2),
-        }[group_name]
-        for index, variant_name in enumerate(ordered_names):
-            image_path = files_by_name[variant_name]
-            part = {
-                "name": f"face_{group_name}_{variant_name}",
-                "file": str(image_path.relative_to(RIG_ROOT / actor / "parts")),
-                "bone": "head",
-                "pivot_px": meta["pivot_px"],
-                "bbox_px": bbox,
-                "depth": -0.071,
-            }
+        files = [files_by_name[name] for name in variant_order[group_name] if name in files_by_name]
+        if not files:
+            fail(f"{actor}: no {group_name} variants found")
+        if len(files) != len(variant_order[group_name]):
+            fail(f"{actor}: incomplete {group_name} variants; expected {variant_order[group_name]}")
+        for index, image_path in enumerate(files):
+            part = {"name": f"face_{group_name}_{image_path.stem}",
+                    "file": str(image_path.relative_to(RIG_ROOT / actor / "parts")),
+                    "bone": "head", "pivot_px": meta["pivot_px"], "bbox_px": bbox, "depth": -0.071}
             obj = make_sprite(actor, part, arm, width, height, scale)
             obj.name = actor + "_" + part["name"]
-            conditions = [
-                f"(emotion_preset == {preset} and {index} != {preset_targets[preset]})"
-                for preset in range(4)
-            ]
-            conditions.append(f"(emotion_preset < 0 and {prop_name} != {index})")
-            expression = "(" + " or ".join(conditions) + ")"
-            # Drive render and viewport visibility from the same head-bone properties;
-            # otherwise all alternative face textures would stack in the Blender viewport.
-            for visibility_prop in ("hide_render", "hide_viewport"):
-                driver = obj.driver_add(visibility_prop).driver
-                driver.type = "SCRIPTED"
-                for variable_name in (prop_name, "emotion_preset"):
-                    variable = driver.variables.new()
-                    variable.name = variable_name
-                    variable.type = "SINGLE_PROP"
-                    variable.targets[0].id = arm
-                    variable.targets[0].data_path = f'pose.bones["head"]["{variable_name}"]'
-                driver.expression = expression
+            driver = obj.driver_add("hide_render").driver
+            driver.type = "SCRIPTED"
+            variable = driver.variables.new()
+            variable.name = prop_name
+            variable.type = "SINGLE_PROP"
+            variable.targets[0].id = arm
+            variable.targets[0].data_path = f'pose.bones["head"]["{prop_name}"]'
+            preset_var = driver.variables.new()
+            preset_var.name = "emotion_preset"
+            preset_var.type = "SINGLE_PROP"
+            preset_var.targets[0].id = arm
+            preset_var.targets[0].data_path = 'pose.bones["head"]["emotion_preset"]'
+            ni = preset_index[group_name]["neutral"]
+            ji = preset_index[group_name]["joy"]
+            si = preset_index[group_name]["surprise"]
+            driver.expression = (f"((emotion_preset == 0 and {index} != {ni}) or "
+                                 f"(emotion_preset == 1 and {index} != {ji}) or "
+                                 f"(emotion_preset == 2 and {index} != {si}) or "
+                                 f"(emotion_preset < 0 and {prop_name} != {index}))")
             created.append(obj.name)
     return created
 
@@ -336,9 +310,7 @@ def build(actor):
     scene.view_settings.gamma = 1.0
     scene.render.image_settings.color_mode = "RGBA"
     scene.camera.data.lens = 50
-    preview_dir = RIG_ROOT / "previews"
-    preview_dir.mkdir(parents=True, exist_ok=True)
-    scene.render.filepath = str((preview_dir / f"{actor}-neutral.png"))
+    scene.render.filepath = str((RIG_ROOT / "previews" / f"{actor}-neutral.png"))
     bpy.context.view_layer.update()
     bpy.ops.render.render(write_still=True)
 
@@ -369,7 +341,7 @@ def build(actor):
         "bone_count": len(cfg["bones"]),
         "parts": [{"name": p["name"], "bone": p["bone"], "file": p["file"]} for p in cfg["parts"]],
         "face_variant_layers": face_layers,
-        "face_controls": ({"emotion_preset": {"0": "neutral", "1": "joy", "2": "surprise", "3": "sad", "-1": "manual"}, "eye_index": {"0": "open", "1": "blink", "2": "laugh", "3": "sad"}, "brow_index": {"0": "neutral", "1": "joy", "2": "surprise", "3": "sad"}, "mouth_index": {"0": "closed", "1": "open_a", "2": "open_o", "3": "smile", "4": "sad"}, "default_emotion_preset": 0} if face_layers else None),
+        "face_controls": ({"emotion_preset": {"0": "neutral", "1": "joy", "2": "surprise", "-1": "manual"}, "eye_index": {"0": "open", "1": "blink", "2": "laugh"}, "mouth_index": {"0": "closed", "1": "open_a", "2": "open_o", "3": "smile"}, "default_emotion_preset": 0} if face_layers else None),
         "test_background_rgb": [0.5, 0.5, 0.5],
         "blend_file": str(blend.relative_to(ROOT)),
         "status": "built; neutral canvas placement preserved; requires visual motion review"

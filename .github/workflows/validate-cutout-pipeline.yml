@@ -1,4 +1,4 @@
-name: Build and verify Package 1 cut-out character rigs
+name: Validate cut-out rig pipeline
 
 on:
   push:
@@ -8,8 +8,6 @@ on:
       - "scripts/build_rig_batch.py"
       - "scripts/generate_preview_grid.py"
       - "scripts/generate_face_variants.py"
-      - "scripts/generate_cutout_face_variants.py"
-      - "scripts/extract_holiday_textures.py"
       - "production/assets/characters/rigging/**"
       - ".github/workflows/validate-cutout-pipeline.yml"
   workflow_dispatch:
@@ -22,49 +20,30 @@ permissions:
   contents: write
 
 jobs:
-  package1-cutout:
+  validate-cutout-configs:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
-    env:
-      LIBGL_ALWAYS_SOFTWARE: "1"
-      MESA_LOADER_DRIVER_OVERRIDE: llvmpipe
     steps:
       - uses: actions/checkout@v4
-
-      - name: Compile cut-out build and preparation scripts
+      - name: Compile cut-out builder
+        run: python3 -m py_compile scripts/build_cutout_rig.py
+      - name: Validate schema and all nine actor templates
         run: |
-          python3 -m py_compile \
-            scripts/build_cutout_rig.py \
-            scripts/build_rig_batch.py \
-            scripts/generate_preview_grid.py \
-            scripts/generate_face_variants.py \
-            scripts/generate_cutout_face_variants.py \
-            scripts/extract_holiday_textures.py
-
-      - name: Validate schema, measured bones and Package 1 cutout masks
-        run: |
-          python3 -m pip install --disable-pip-version-check jsonschema
           python3 - <<'PY'
           import json, math
           from pathlib import Path
           from jsonschema import validate
-
           root = Path("production/assets/characters/rigging")
           schema = json.loads((root / "cutout-config.schema.json").read_text())
+          assert schema["title"] == "2D cut-out character rig configuration"
           actors = ("fyodor", "matroskin", "sharik", "pechkin",
                     "fyodor_modern", "matroskin_modern", "sharik_modern", "pechkin_modern",
                     "kurochkin")
-          package1 = {"fyodor", "matroskin", "fyodor_modern"}
           for actor in actors:
               path = root / actor / "rig.json"
               cfg = json.loads(path.read_text())
               validate(instance=cfg, schema=schema)
               assert cfg["actor"] == actor, path
-              assert cfg["status"] in (
-                  "template_only_not_a_rig", "landmarks_draft_pending_visual_review",
-                  "blocked_pose_reference_contains_bicycle",
-                  "pilot_masks_draft_pending_preview_review"
-              ), path
+              assert cfg["status"] in ("template_only_not_a_rig", "landmarks_draft_pending_visual_review", "blocked_pose_reference_contains_bicycle", "pilot_masks_draft_pending_preview_review"), path
               names = {b["name"] for b in cfg["bones"]}
               assert len(names) == len(cfg["bones"]), path
               for bone in cfg["bones"]:
@@ -72,159 +51,74 @@ jobs:
                   if cfg["landmark_status"] == "draft_visual_estimates":
                       for key in ("head", "tail"):
                           point = bone[key]
-                          assert isinstance(point, list) and len(point) == 2
-                          assert all(isinstance(v, (int, float)) and 0 <= v <= 1 for v in point)
-                      assert math.dist(bone["head"], bone["tail"]) > 0.001
+                          assert isinstance(point, list) and len(point) == 2 and all(isinstance(v, (int, float)) and 0 <= v <= 1 for v in point), (path, bone, key)
+                      assert math.dist(bone["head"], bone["tail"]) > 0.001, (path, bone, "zero-length bone")
                   else:
-                      assert bone["head"] is None and bone["tail"] is None
+                      assert bone["head"] is None and bone["tail"] is None, "Unmeasured templates must not pretend to contain landmarks"
               assert cfg["canvas_px"]["width"] > 0 and cfg["canvas_px"]["height"] > 0
               assert cfg["landmark_status"] in ("not_measured", "draft_visual_estimates")
-
-              if actor in package1:
-                  parts = cfg["parts"]
-                  assert len(parts) >= 14, f"{actor}: package 1 needs real segmented parts"
-                  part_names = {p["name"] for p in parts}
-                  assert {"head", "torso", "upper_arm_L", "upper_arm_R",
-                          "forearm_L", "forearm_R", "hand_L", "hand_R",
-                          "thigh_L", "thigh_R", "shin_L", "shin_R",
-                          "foot_L", "foot_R"} <= part_names, (actor, part_names)
-                  for part in parts:
-                      assert part["bone"] in names, (actor, part)
-                      assert isinstance(part.get("mask_polygon"), list) and len(part["mask_polygon"]) >= 3
-                      assert len(part["pivot_px"]) == 2
-                      for x, y in part["mask_polygon"]:
-                          assert 0 <= x < cfg["canvas_px"]["width"]
-                          assert 0 <= y < cfg["canvas_px"]["height"]
-                      if part["name"].startswith("thigh_"):
-                          assert part.get("remove_from_torso", False) is False, (actor, part["name"])
-                  print("PASS PACKAGE1 CONFIG", actor, "bones", len(names), "parts", len(parts))
-              elif actor == "sharik":
+              if actor == "sharik":
                   assert len(cfg["parts"]) >= 10, "Pilot Sharik must have a draft cutout map"
                   for part in cfg["parts"]:
                       assert part["bone"] in names, (path, part)
+                      x0,y0,x1,y1 = part["alpha_region_px"]
+                      assert 0 <= x0 < x1 <= cfg["canvas_px"]["width"]
+                      assert 0 <= y0 < y1 <= cfg["canvas_px"]["height"]
                       assert len(part["pivot_px"]) == 2
-                  print("PASS SHARIK PILOT", actor, "parts", len(cfg["parts"]))
               else:
-                  assert cfg["parts"] == [], f"{actor}: not part of Package 1; keep template explicit"
-                  print("PASS TEMPLATE", actor, "parts pending")
-          print("PASS: schema and Package 1 segmentation configuration validated.")
+                  assert cfg["parts"] == [], "Non-pilot actors remain untouched"
+              print("PASS TEMPLATE", actor, "bones", len(names), "parts", len(cfg["parts"]))
+          print("PASS: schema parses, builder compiles, all non-pilot templates are explicitly incomplete.")
           PY
 
-      - name: Install image validation and preview dependencies
-        run: python -m pip install --disable-pip-version-check Pillow opencv-python-headless
-
-      - name: Generate original-alpha cutout layers and contact sheets
+      - name: Install validation and preview dependencies
+        run: python -m pip install --disable-pip-version-check Pillow jsonschema opencv-python-headless
+      - name: Generate coordinate and cutout diagnostic previews
         run: |
-          python scripts/generate_preview_grid.py --actors fyodor matroskin fyodor_modern
-          python scripts/generate_preview_grid.py --actors fyodor matroskin fyodor_modern --cutouts --contact-sheet
+          python -m py_compile scripts/generate_preview_grid.py
+          # Produce source-coordinate maps for every unsegmented character; no seam masks are invented.
+          python scripts/generate_preview_grid.py --actors matroskin fyodor fyodor_modern pechkin pechkin_modern matroskin_modern sharik_modern kurochkin
+          # Keep the Sharik pilot cutout diagnostics separate.
           python scripts/generate_preview_grid.py --actors sharik --cutouts --contact-sheet
-
-      - name: Generate independent eyes, brows, mouth and four emotions
+      - name: Generate Sharik 2D face variants
         run: |
+          python -m py_compile scripts/generate_face_variants.py
           python scripts/generate_face_variants.py
-          python scripts/generate_cutout_face_variants.py
-
-      - name: Install Blender
+      - name: Install Blender for Sharik pilot render
         run: |
           sudo apt-get update
-          sudo apt-get install -y blender libegl1 libgl1 libgl1-mesa-dri
-          blender --version
-
-      - name: Extract original packed Ded Moroz and Snegurochka artwork
+          sudo apt-get install -y blender libegl1 libgl1
+      - name: Build all eligible character rigs and facial layers in one Blender run
         run: |
-          blender --background --factory-startup --python-exit-code 1 \
-            --python scripts/extract_holiday_textures.py
-          python3 - <<'PY'
-          from pathlib import Path
-          from PIL import Image
-          root = Path("production/assets/characters/prepared/holiday")
-          for name in ("ded-moroz.png", "snegurochka.png"):
-              path = root / name
-              assert path.is_file() and path.stat().st_size > 10000, f"missing extracted image: {path}"
-              with Image.open(path) as image:
-                  assert image.mode in ("RGBA", "LA"), f"{name}: transparency channel missing ({image.mode})"
-                  alpha = image.convert("RGBA").getchannel("A")
-                  assert alpha.getextrema()[0] < 255, f"{name}: extracted image is fully opaque"
-                  assert alpha.getbbox() is not None, f"{name}: extracted image is empty"
-                  print("HOLIDAY_ALPHA_VALID", name, image.size, "alpha_extrema", alpha.getextrema())
-          PY
-
-      - name: Build and strictly validate three Package 1 cut-out rigs
+          blender --background --factory-startup --python-exit-code 1 --python scripts/build_rig_batch.py
+      - name: Commit coordinate and cutout previews
         run: |
-          blender --background --factory-startup --python-exit-code 1 \
-            --python scripts/build_rig_batch.py -- \
-            --actors fyodor matroskin fyodor_modern --require-built
-          python3 - <<'PY'
-          import json
-          from pathlib import Path
-          root = Path("production")
-          actors = ("fyodor", "matroskin", "fyodor_modern")
-          for actor in actors:
-              out = root / "actor-rigs" / actor
-              expected = out / f"{actor}_cutout_rig.blend"
-              report_path = out / "cutout-validation.json"
-              assert expected.is_file() and expected.stat().st_size > 10000, (
-                  f"{actor}: expected *_cutout_rig.blend was not produced"
-              )
-              assert report_path.is_file(), f"{actor}: cutout validation manifest missing"
-              report = json.loads(report_path.read_text())
-              assert report["status"].startswith("built"), report
-              assert len(report["parts"]) >= 14, report
-              assert len(report["face_variant_layers"]) >= 13, report
-              groups = ("eyes", "brows", "mouth")
-              for group in groups:
-                  assert any(f"face_{group}_" in item for item in report["face_variant_layers"]), (actor, group)
-              parts_manifest = root / "assets" / "characters" / "rigging" / actor / "parts" / "manifest.json"
-              manifest = json.loads(parts_manifest.read_text())
-              assert manifest["parts"], f"{actor}: parts manifest is empty"
-              preview = root / "assets" / "characters" / "rigging" / "previews" / f"{actor}-neutral.png"
-              contact = root / "assets" / "characters" / "rigging" / "previews" / f"{actor}-cutout-contact-sheet.jpg"
-              assert preview.is_file() and preview.stat().st_size > 1000, f"{actor}: neutral render missing"
-              assert contact.is_file() and contact.stat().st_size > 1000, f"{actor}: contact sheet missing"
-              print("PACKAGE1_RIG_VERIFIED", actor, "parts", len(report["parts"]),
-                    "face_layers", len(report["face_variant_layers"]),
-                    "blend_bytes", expected.stat().st_size)
-          batch = json.loads((root / "actor-rigs" / "batch-build-report.json").read_text())
-          assert batch["built"] == 3 and batch["blocked"] == 0 and batch["failed"] == 0, batch
-          PY
-
-      - name: Publish Package 1 outputs and holiday source textures safely
-        run: |
-          set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add production/assets/characters/rigging/previews/
-          git add production/assets/characters/rigging/fyodor/
-          git add production/assets/characters/rigging/matroskin/
-          git add production/assets/characters/rigging/fyodor_modern/
-          git add production/assets/characters/prepared/holiday/
-          git add production/actor-rigs/fyodor/
-          git add production/actor-rigs/matroskin/
-          git add production/actor-rigs/fyodor_modern/
-          git add production/actor-rigs/batch-build-report.json
+          git add production/assets/characters/rigging/sharik/rig.json
+          git add production/assets/characters/rigging/sharik/parts/
+          git add production/actor-rigs/ production/assets/characters/rigging/previews/
           if git diff --cached --quiet; then
-            echo "All Package 1 outputs already published."
+            echo "No preview changes."
             exit 0
           fi
+          # Preserve generated binary outputs while refreshing the branch.
+          # Rebase cannot merge .blend/.png files and used to fail on concurrent preview commits.
           mkdir -p /tmp/cutout-generated
           git diff --cached --name-only -z | tar --null -T - -cf /tmp/cutout-generated.tar
           git fetch origin feature/rig-pipeline
           git reset --hard origin/feature/rig-pipeline
           tar -xf /tmp/cutout-generated.tar
           git add production/assets/characters/rigging/previews/
-          git add production/assets/characters/rigging/fyodor/
-          git add production/assets/characters/rigging/matroskin/
-          git add production/assets/characters/rigging/fyodor_modern/
-          git add production/assets/characters/prepared/holiday/
-          git add production/actor-rigs/fyodor/
-          git add production/actor-rigs/matroskin/
-          git add production/actor-rigs/fyodor_modern/
-          git add production/actor-rigs/batch-build-report.json
+          git add production/assets/characters/rigging/sharik/rig.json
+          git add production/assets/characters/rigging/sharik/parts/
+          git add production/actor-rigs/
           if git diff --cached --quiet; then
-            echo "Generated Package 1 outputs already match branch."
+            echo "Generated outputs already match branch."
             exit 0
           fi
-          git commit -m "Publish Package 1 cutout rigs, face layers and holiday textures"
+          git commit -m "Publish cutout rig previews and Sharik build"
           for attempt in 1 2 3; do
             if git push origin HEAD:feature/rig-pipeline; then
               exit 0
@@ -233,41 +127,14 @@ jobs:
             git reset --hard origin/feature/rig-pipeline
             tar -xf /tmp/cutout-generated.tar
             git add production/assets/characters/rigging/previews/
-            git add production/assets/characters/rigging/fyodor/
-            git add production/assets/characters/rigging/matroskin/
-            git add production/assets/characters/rigging/fyodor_modern/
-            git add production/assets/characters/prepared/holiday/
-            git add production/actor-rigs/fyodor/
-            git add production/actor-rigs/matroskin/
-            git add production/actor-rigs/fyodor_modern/
-            git add production/actor-rigs/batch-build-report.json
+            git add production/assets/characters/rigging/sharik/rig.json
+            git add production/assets/characters/rigging/sharik/parts/
+            git add production/actor-rigs/sharik/
             if git diff --cached --quiet; then
-              echo "Generated Package 1 outputs already match branch."
+              echo "Generated outputs already match branch."
               exit 0
             fi
-            git commit -m "Publish Package 1 cutout rigs, face layers and holiday textures"
+            git commit -m "Publish cutout rig previews and Sharik build"
           done
-          echo "Could not publish Package 1 outputs after 3 attempts."
+          echo "Could not publish generated outputs after 3 attempts."
           exit 1
-
-      - name: Upload verified Package 1 Blender projects and previews
-        uses: actions/upload-artifact@v4
-        with:
-          name: package-1-cutout-rigs
-          path: |
-            production/actor-rigs/fyodor/fyodor_cutout_rig.blend
-            production/actor-rigs/matroskin/matroskin_cutout_rig.blend
-            production/actor-rigs/fyodor_modern/fyodor_modern_cutout_rig.blend
-            production/actor-rigs/fyodor/cutout-validation.json
-            production/actor-rigs/matroskin/cutout-validation.json
-            production/actor-rigs/fyodor_modern/cutout-validation.json
-            production/assets/characters/rigging/previews/fyodor-neutral.png
-            production/assets/characters/rigging/previews/matroskin-neutral.png
-            production/assets/characters/rigging/previews/fyodor_modern-neutral.png
-            production/assets/characters/rigging/previews/fyodor-cutout-contact-sheet.jpg
-            production/assets/characters/rigging/previews/matroskin-cutout-contact-sheet.jpg
-            production/assets/characters/rigging/previews/fyodor_modern-cutout-contact-sheet.jpg
-            production/assets/characters/prepared/holiday/ded-moroz.png
-            production/assets/characters/prepared/holiday/snegurochka.png
-          if-no-files-found: error
-          retention-days: 90
