@@ -143,24 +143,24 @@
       "name": "thigh.L",
       "parent": "pelvis",
       "head": [
-        0.48701,
-        0.58528
+        0.33,
+        0.64
       ],
       "tail": [
-        0.37662,
-        0.78595
+        0.24,
+        0.82
       ]
     },
     {
       "name": "shin.L",
       "parent": "thigh.L",
       "head": [
-        0.37662,
-        0.78595
+        0.24,
+        0.82
       ],
       "tail": [
-        0.35714,
-        0.95318
+        0.25,
+        0.94
       ]
     },
     {
@@ -179,24 +179,24 @@
       "name": "thigh.R",
       "parent": "pelvis",
       "head": [
-        0.48701,
-        0.58528
+        0.49,
+        0.64
       ],
       "tail": [
-        0.61039,
-        0.78595
+        0.5,
+        0.82
       ]
     },
     {
       "name": "shin.R",
       "parent": "thigh.R",
       "head": [
-        0.61039,
-        0.78595
+        0.5,
+        0.82
       ],
       "tail": [
-        0.66234,
-        0.95318
+        0.54,
+        0.94
       ]
     },
     {
@@ -682,38 +682,46 @@
       "bone": "thigh.L",
       "file": "thigh_L.png",
       "pivot_px": [
-        67,
-        190
+        35,
+        205
       ],
       "depth": -0.01,
       "mask_polygon": [
         [
-          59,
-          165
+          22,
+          190
         ],
         [
-          79,
-          170
+          43,
+          190
         ],
         [
-          77,
-          207
+          45,
+          205
         ],
         [
-          72,
-          236
+          44,
+          225
         ],
         [
-          61,
-          241
+          44,
+          242
         ],
         [
-          54,
-          228
+          37,
+          249
         ],
         [
-          56,
-          194
+          27,
+          243
+        ],
+        [
+          23,
+          223
+        ],
+        [
+          22,
+          205
         ]
       ],
       "remove_from_torso": false
@@ -723,34 +731,38 @@
       "bone": "shin.L",
       "file": "shin_L.png",
       "pivot_px": [
-        62,
-        253
+        37,
+        260
       ],
       "depth": -0.02,
       "mask_polygon": [
         [
-          55,
-          229
+          25,
+          240
         ],
         [
-          72,
-          233
+          44,
+          242
         ],
         [
-          72,
-          270
+          46,
+          260
         ],
         [
-          63,
-          280
-        ],
-        [
-          54,
+          46,
           278
         ],
         [
-          50,
-          264
+          39,
+          284
+        ],
+        [
+          30,
+          280
+        ],
+        [
+          25,
+          261
         ]
       ]
     },
@@ -803,42 +815,50 @@
       "bone": "thigh.R",
       "file": "thigh_R.png",
       "pivot_px": [
-        111,
-        190
+        61,
+        208
       ],
       "depth": -0.01,
       "mask_polygon": [
         [
-          98,
-          166
+          47,
+          190
         ],
         [
-          119,
-          169
+          66,
+          191
         ],
         [
-          127,
-          195
+          72,
+          208
         ],
         [
-          128,
-          217
+          78,
+          226
         ],
         [
-          120,
-          239
+          85,
+          243
         ],
         [
-          105,
-          241
+          84,
+          251
         ],
         [
-          98,
-          223
+          74,
+          255
         ],
         [
-          96,
-          198
+          64,
+          243
+        ],
+        [
+          56,
+          225
+        ],
+        [
+          50,
+          209
         ]
       ],
       "remove_from_torso": false
@@ -848,38 +868,38 @@
       "bone": "shin.R",
       "file": "shin_R.png",
       "pivot_px": [
-        115,
-        255
+        79,
+        259
       ],
       "depth": -0.02,
       "mask_polygon": [
         [
-          104,
-          232
+          67,
+          240
         ],
         [
-          119,
-          235
+          83,
+          244
         ],
         [
-          126,
+          90,
           260
         ],
         [
-          125,
+          90,
           278
         ],
         [
-          117,
-          284
+          83,
+          283
         ],
         [
-          108,
-          279
+          74,
+          278
         ],
         [
-          102,
-          262
+          68,
+          260
         ]
       ]
     },
@@ -931,5 +951,5 @@
   },
   "landmark_status": "draft_visual_estimates",
   "landmark_note": "Approximate landmarks estimated from the coordinate-grid preview; inspect marker overlay and correct before cutout generation. These are not approved final pivots.",
-  "notes": "Package 1 polygon masks and pivots are authored as a first visual pass. They clip the original source alpha; no new character artwork is generated. All thigh masks keep remove_from_torso=false so the torso/hip backing is retained. Review contact sheets and neutral renders before motion approval. Right upper-arm pivot positioned inside the actual clipped alpha bbox after CI crop validation. Right thigh and shin masks/pivots were shifted to the visible right-leg silhouette after CI alpha clipping showed the first polygon only touched a narrow edge."
+  "notes": "Package 1 polygon masks and pivots are authored as a first visual pass. They clip the original source alpha; no new character artwork is generated. All thigh masks keep remove_from_torso=false so the torso/hip backing is retained. Review contact sheets and neutral renders before motion approval. Right upper-arm pivot positioned inside the actual clipped alpha bbox after CI crop validation. Right thigh and shin masks/pivots were shifted to the visible right-leg silhouette after CI alpha clipping showed the first polygon only touched a narrow edge. Lower-body alpha-run diagnostics established the actual left/right leg x-ranges. Both thigh/shin masks and their bone landmarks were re-authored to those source-alpha coordinates."
 }
