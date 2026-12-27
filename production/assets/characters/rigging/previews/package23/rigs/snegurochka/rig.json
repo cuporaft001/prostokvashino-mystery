@@ -1,0 +1,383 @@
+{
+ "actor": "snegurochka",
+ "canvas": [
+  453,
+  892
+ ],
+ "bones": [
+  {
+   "name": "torso",
+   "parent": null,
+   "head": [
+    0.5077221753963476,
+    0.6345272727272727
+   ],
+   "tail": [
+    0.5077221753963476,
+    0.8923818181818182
+   ]
+  },
+  {
+   "name": "head",
+   "parent": "torso",
+   "head": [
+    0.3532019265502709,
+    0.2029090909090909
+   ],
+   "tail": [
+    0.37527369054786275,
+    0.3318363636363636
+   ]
+  },
+  {
+   "name": "hat",
+   "parent": "head",
+   "head": [
+    0.33111226168974517,
+    0.05717272727272727
+   ],
+   "tail": [
+    0.3532019265502709,
+    -0.0213
+   ]
+  },
+  {
+   "name": "braid",
+   "parent": "head",
+   "head": [
+    0.5960271322496488,
+    0.2589636363636364
+   ],
+   "tail": [
+    0.9271393939393938,
+    0.5784727272727272
+   ]
+  },
+  {
+   "name": "upper_arm.L",
+   "parent": "torso",
+   "head": [
+    0.19868167770419426,
+    0.39909999999999995
+   ],
+   "tail": [
+    0.022071763997591812,
+    0.5
+   ]
+  },
+  {
+   "name": "cuff.L",
+   "parent": "upper_arm.L",
+   "head": [
+    0.06621529199277544,
+    0.5055999999999999
+   ],
+   "tail": [
+    0.0,
+    0.5448454545454546
+   ]
+  },
+  {
+   "name": "hand.L",
+   "parent": "cuff.L",
+   "head": [
+    -0.01102693156732892,
+    0.5448454545454546
+   ],
+   "tail": [
+    -0.06623319285570942,
+    0.5728727272727272
+   ]
+  },
+  {
+   "name": "upper_arm.R",
+   "parent": "torso",
+   "head": [
+    0.7064038531005418,
+    0.44394545454545453
+   ],
+   "tail": [
+    0.8388523379490268,
+    0.6009
+   ]
+  },
+  {
+   "name": "cuff.R",
+   "parent": "upper_arm.R",
+   "head": [
+    0.8167805739514349,
+    0.6009
+   ],
+   "tail": [
+    0.9271393939393938,
+    0.6401363636363635
+   ]
+  },
+  {
+   "name": "hand.R",
+   "parent": "cuff.R",
+   "head": [
+    0.9050855308047362,
+    0.6681636363636363
+   ],
+   "tail": [
+    0.9713008227975116,
+    0.713
+   ]
+  },
+  {
+   "name": "boot.L",
+   "parent": "torso",
+   "head": [
+    0.28698663455749546,
+    0.909190909090909
+   ],
+   "tail": [
+    0.22075344170178607,
+    0.9820636363636364
+   ]
+  },
+  {
+   "name": "boot.R",
+   "parent": "torso",
+   "head": [
+    0.7064038531005418,
+    0.909190909090909
+   ],
+   "tail": [
+    0.8167805739514349,
+    0.9820636363636364
+   ]
+  }
+ ],
+ "parts": [
+  {
+   "name": "torso",
+   "file": "torso.png",
+   "bone": "torso",
+   "bbox_px": [
+    51,
+    275,
+    437,
+    828
+   ],
+   "pivot_px": [
+    229.99814545454544,
+    565.9983272727272
+   ],
+   "depth": -0.008
+  },
+  {
+   "name": "head",
+   "file": "head.png",
+   "bone": "head",
+   "bbox_px": [
+    150,
+    39,
+    366,
+    304
+   ],
+   "pivot_px": [
+    160.00047272727272,
+    180.9949090909091
+   ],
+   "depth": -0.024
+  },
+  {
+   "name": "hat",
+   "file": "hat.png",
+   "bone": "hat",
+   "bbox_px": [
+    150,
+    0,
+    327,
+    174
+   ],
+   "pivot_px": [
+    149.99385454545455,
+    50.99807272727273
+   ],
+   "depth": -0.036000000000000004
+  },
+  {
+   "name": "braid",
+   "file": "braid.png",
+   "bone": "braid",
+   "bbox_px": [
+    229,
+    147,
+    442,
+    542
+   ],
+   "pivot_px": [
+    270.0002909090909,
+    230.99556363636364
+   ],
+   "depth": -0.032
+  },
+  {
+   "name": "upper_arm.L",
+   "file": "upper_arm.L.png",
+   "bone": "upper_arm.L",
+   "bbox_px": [
+    0,
+    333,
+    181,
+    496
+   ],
+   "pivot_px": [
+    90.0028,
+    355.99719999999996
+   ],
+   "depth": -0.016
+  },
+  {
+   "name": "cuff.L",
+   "file": "cuff.L.png",
+   "bone": "cuff.L",
+   "bbox_px": [
+    0,
+    402,
+    105,
+    496
+   ],
+   "pivot_px": [
+    29.995527272727273,
+    450.99519999999995
+   ],
+   "depth": -0.024
+  },
+  {
+   "name": "hand.L",
+   "file": "hand.L.png",
+   "bone": "hand.L",
+   "bbox_px": [
+    0,
+    436,
+    74,
+    496
+   ],
+   "pivot_px": [
+    -4.9952000000000005,
+    486.0021454545455
+   ],
+   "depth": -0.028
+  },
+  {
+   "name": "upper_arm.R",
+   "file": "upper_arm.R.png",
+   "bone": "upper_arm.R",
+   "bbox_px": [
+    239,
+    295,
+    390,
+    577
+   ],
+   "pivot_px": [
+    320.00094545454544,
+    395.99934545454545
+   ],
+   "depth": -0.016
+  },
+  {
+   "name": "cuff.R",
+   "file": "cuff.R.png",
+   "bone": "cuff.R",
+   "bbox_px": [
+    320,
+    496,
+    453,
+    617
+   ],
+   "pivot_px": [
+    370.0016,
+    536.0028
+   ],
+   "depth": -0.024
+  },
+  {
+   "name": "hand.R",
+   "file": "hand.R.png",
+   "bone": "hand.R",
+   "bbox_px": [
+    349,
+    560,
+    451,
+    664
+   ],
+   "pivot_px": [
+    410.0037454545455,
+    596.0019636363636
+   ],
+   "depth": -0.028
+  },
+  {
+   "name": "boot.L",
+   "file": "boot.L.png",
+   "bone": "boot.L",
+   "bbox_px": [
+    67,
+    766,
+    223,
+    892
+   ],
+   "pivot_px": [
+    130.00494545454544,
+    810.9982909090909
+   ],
+   "depth": -0.02
+  },
+  {
+   "name": "boot.R",
+   "file": "boot.R.png",
+   "bone": "boot.R",
+   "bbox_px": [
+    216,
+    766,
+    389,
+    888
+   ],
+   "pivot_px": [
+    320.00094545454544,
+    810.9982909090909
+   ],
+   "depth": -0.02
+  }
+ ],
+ "faces": {
+  "head_bbox": [
+   150,
+   39,
+   366,
+   304
+  ],
+  "depth": -0.025,
+  "generated": [
+   "eyes/closed",
+   "sclera under moved pupils",
+   "skin under moved brows",
+   "mouth/closed",
+   "mouth/smile",
+   "mouth/open"
+  ],
+  "from_source_pixels": [
+   "pupils",
+   "brow strokes",
+   "mouth/original",
+   "mouth/talk"
+  ]
+ },
+ "limitations": [
+  "Single frontal pose only; no side/back views supplied.",
+  "The coat hides most of the legs; only boots are independently segmented.",
+  "The braid, hat, and sleeve cuffs are separate draft layers; verify seams in the rendered pose tests.",
+  "Facial variants are generated overlays, not original animation cels."
+ ],
+ "checks": {
+  "unassigned_before_nearest_pct": 7.31,
+  "mask_type": "alpha_and_polygons",
+  "generated_underlay_px": {
+   "torso": 58701
+  }
+ }
+}
