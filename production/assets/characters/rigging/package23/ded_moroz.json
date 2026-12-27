@@ -233,7 +233,7 @@
       ]
     ],
     [
-      "sleeve.L",
+      "upper_arm.L",
       "torso",
       [
         159.38,
@@ -285,7 +285,7 @@
     ],
     [
       "hand.L",
-      "sleeve.L",
+      "upper_arm.L",
       [
         81.25,
         477.08
@@ -327,7 +327,7 @@
       ]
     ],
     [
-      "sleeve.R",
+      "upper_arm.R",
       "torso",
       [
         513.54,
@@ -375,7 +375,7 @@
     ],
     [
       "hand.R",
-      "sleeve.R",
+      "upper_arm.R",
       [
         544.79,
         477.08
