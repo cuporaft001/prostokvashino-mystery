@@ -11,6 +11,10 @@ on:
       - ".github/workflows/build-package23-rigs.yml"
   workflow_dispatch:
 
+concurrency:
+  group: package23-rigs-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: write
 
