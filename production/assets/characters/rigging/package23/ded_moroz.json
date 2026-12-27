@@ -651,5 +651,7 @@
     1363,
     1083
   ],
-  "map_scale": 1.04166667
+  "map_scale": 1.04166667,
+  "annotation_revision": "draft-1",
+  "review_note": "First-pass hand-authored polygons based on the supplied coordinate map; generated renders must be visually checked before acceptance."
 }
