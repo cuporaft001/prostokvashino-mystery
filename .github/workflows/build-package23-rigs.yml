@@ -8,6 +8,7 @@ on:
       - "scripts/package23_build.py"
       - "scripts/package23_review_maps.py"
       - "scripts/build_cutout_rig.py"
+      - "scripts/integrate_package23.py"
       - ".github/workflows/build-package23-rigs.yml"
   workflow_dispatch:
 
@@ -75,11 +76,13 @@ jobs:
               raise SystemExit("Missing combined review sheet")
           print("PASS: all eight rigs segmented, saved, reopened, and rendered.")
           PY
+      - name: Integrate rigs into production actor folders and enforce visual QA
+        run: python scripts/integrate_package23.py
       - name: Commit generated rigs and review renders to feature branch
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add production/assets/characters/rigging/previews/package23
+          git add production/assets/characters/rigging/previews/package23 production/actor-rigs
           if git diff --cached --quiet; then
             echo "No generated changes to commit."
           else
@@ -91,5 +94,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: package23-eight-character-rigs
-          path: production/assets/characters/rigging/previews/package23/
+          path: |
+            production/assets/characters/rigging/previews/package23/
+            production/actor-rigs/package23-cutout-qa.json
           if-no-files-found: error
