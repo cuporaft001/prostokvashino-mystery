@@ -1,0 +1,189 @@
+#!/usr/bin/env python3
+"""Quality-gate and integrate Package 2-3 cutout rigs into production actor folders."""
+import json
+import shutil
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parents[1]
+OUT = ROOT / "production/assets/characters/rigging/previews/package23"
+ACTOR_ROOT = ROOT / "production/actor-rigs"
+MANIFEST = ACTOR_ROOT / "actor-rig-manifest.json"
+
+# Package IDs -> canonical actor directory IDs already used by the production project.
+ACTOR_MAP = {
+    "soviet_sharik": "sharik",
+    "modern_sharik": "sharik_modern",
+    "modern_matroskin": "matroskin_modern",
+    "modern_pechkin": "pechkin_modern",
+    "kurochkin": "kurochkin",
+    "soviet_pechkin": "pechkin",
+    "ded_moroz": "ded_moroz",
+    "snegurochka": "snegurochka",
+}
+FACE_VARIANTS = {
+    "eyes": ["open", "closed", "look_left", "look_up", "look_right"],
+    "brows": ["neutral", "up", "frown", "sad"],
+    "mouth": ["original", "closed", "smile", "open", "talk"],
+}
+EXPECTED = list(ACTOR_MAP)
+
+
+def fail(message):
+    raise SystemExit("PACKAGE23_INTEGRATION_ERROR: " + message)
+
+
+def changed_ratio(a_path, b_path, roi=None):
+    a = Image.open(a_path).convert("RGB")
+    b = Image.open(b_path).convert("RGB")
+    if a.size != b.size:
+        fail(f"Render dimensions differ: {a_path.name} vs {b_path.name}")
+    if roi is not None:
+        a = a.crop(roi)
+        b = b.crop(roi)
+    aa, bb = np.asarray(a).astype(np.int16), np.asarray(b).astype(np.int16)
+    d = np.abs(aa - bb)
+    return float(np.any(d > 12, axis=2).mean()), float(d.mean())
+
+
+def face_roi(image_path, canvas, bbox):
+    # Same camera/framing compensation used by package23_build.sheets().
+    w, h = canvas
+    x0, y0, x1, y1 = bbox
+    with Image.open(image_path) as im:
+        scale = im.width / (w * 1.3)
+        box = (
+            max(0, int((x0 + 0.15 * w) * scale)),
+            max(0, int((y0 + 0.15 * h) * scale)),
+            min(im.width, int((x1 + 0.15 * w) * scale)),
+            min(im.height, int((y1 + 0.15 * h) * scale)),
+        )
+    if box[2] <= box[0] or box[3] <= box[1]:
+        fail(f"Invalid face render crop for {image_path}")
+    return box
+
+
+def main():
+    for mode in ("segment", "blender"):
+        status_path = OUT / f"status-{mode}.json"
+        if not status_path.is_file():
+            fail(f"Missing {status_path.name}")
+        status = json.loads(status_path.read_text())
+        bad = {k: v for k, v in status.items() if not str(v).startswith("built")}
+        missing = sorted(set(EXPECTED) - set(status))
+        if bad or missing:
+            fail(f"{mode} status: failures={bad}, missing={missing}")
+
+    manifest = json.loads(MANIFEST.read_text())
+    manifest_actors = {a["actor"]: a for a in manifest["actors"]}
+    report = {"status": "passed", "actors": []}
+
+    for actor, canonical in ACTOR_MAP.items():
+        src = OUT / "rigs" / actor
+        cfg_path, check_path = src / "rig.json", src / "blend-check.json"
+        blend_path = src / f"{actor}.blend"
+        if not all(p.is_file() and p.stat().st_size for p in (cfg_path, check_path, blend_path)):
+            fail(f"{actor}: missing rig.json, blend-check.json, or .blend")
+        cfg = json.loads(cfg_path.read_text())
+        check = json.loads(check_path.read_text())
+        if not check.get("reopened") or not check.get("meshes") or not check.get("bones"):
+            fail(f"{actor}: Blender reopen/mesh/bone check failed")
+        if len(cfg.get("bones", [])) < 5 or len(cfg.get("parts", [])) < 5:
+            fail(f"{actor}: suspiciously incomplete skeleton or cutout parts")
+        for group, names in FACE_VARIANTS.items():
+            for name in names:
+                p = src / "parts" / "face" / group / f"{name}.png"
+                if not p.is_file() or p.stat().st_size == 0:
+                    fail(f"{actor}: missing face variant {group}/{name}.png")
+        renders = src / "renders"
+        for name in ("pose_neutral", "pose_arms_up", "pose_torso_turn",
+                     "face_neutral", "face_blink", "face_look_left",
+                     "face_look_right", "face_joy", "face_sad", "face_surprise"):
+            if not (renders / f"{name}.png").is_file():
+                fail(f"{actor}: missing required render {name}.png")
+
+        canvas = cfg["canvas"]
+        bbox = cfg["faces"]["head_bbox"]
+        roi = face_roi(renders / "face_neutral.png", canvas, bbox)
+        face_metrics = {}
+        for name in ("blink", "joy", "sad", "surprise"):
+            ratio, mae = changed_ratio(renders / "face_neutral.png",
+                                       renders / f"face_{name}.png", roi)
+            face_metrics[f"neutral_vs_{name}"] = {"changed_ratio": round(ratio, 5), "mae": round(mae, 3)}
+            if ratio < 0.001:
+                fail(f"{actor}: {name} expression is visually indistinguishable from neutral ({ratio:.5%})")
+        gaze_ratio, gaze_mae = changed_ratio(renders / "face_look_left.png",
+                                             renders / "face_look_right.png", roi)
+        face_metrics["look_left_vs_right"] = {
+            "changed_ratio": round(gaze_ratio, 5), "mae": round(gaze_mae, 3)
+        }
+        if gaze_ratio < 0.001:
+            fail(f"{actor}: left/right gaze variants are visually indistinguishable ({gaze_ratio:.5%})")
+
+        pose_metrics = {}
+        for name in ("arms_up", "torso_turn"):
+            ratio, mae = changed_ratio(renders / "pose_neutral.png",
+                                       renders / f"pose_{name}.png")
+            pose_metrics[f"neutral_vs_{name}"] = {"changed_ratio": round(ratio, 5), "mae": round(mae, 3)}
+            if ratio < 0.003:
+                fail(f"{actor}: {name} pose is visually indistinguishable from neutral ({ratio:.5%})")
+        for optional in ("legs_bent", "tail", "bicycle"):
+            p = renders / f"pose_{optional}.png"
+            if p.is_file():
+                ratio, mae = changed_ratio(renders / "pose_neutral.png", p)
+                pose_metrics[f"neutral_vs_{optional}"] = {
+                    "changed_ratio": round(ratio, 5), "mae": round(mae, 3)
+                }
+
+        target_folder = ACTOR_ROOT / canonical / "package23_cutout"
+        if not (ACTOR_ROOT / canonical).is_dir():
+            fail(f"Missing canonical production actor folder: {canonical}")
+        target_folder.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(blend_path, target_folder / "rig.blend")
+        shutil.copy2(cfg_path, target_folder / "rig.json")
+        shutil.copy2(check_path, target_folder / "blend-check.json")
+        shutil.copy2(src / "map.jpg", target_folder / "map.jpg")
+        shutil.copytree(src / "parts", target_folder / "parts", dirs_exist_ok=True)
+        shutil.copytree(renders, target_folder / "renders", dirs_exist_ok=True)
+
+        actor_entry = manifest_actors.get(canonical)
+        if actor_entry is None:
+            fail(f"{canonical} is absent from actor-rig-manifest.json")
+        actor_entry["package23_cutout"] = {
+            "blend_file": str((target_folder / "rig.blend").relative_to(ROOT)),
+            "rig_json": str((target_folder / "rig.json").relative_to(ROOT)),
+            "version": "package23",
+            "bone_count": len(cfg["bones"]),
+            "part_count": len(cfg["parts"]),
+            "face_variants": {k: len(v) for k, v in FACE_VARIANTS.items()},
+            "visual_qa": "passed",
+        }
+        report["actors"].append({
+            "package_actor": actor,
+            "production_actor": canonical,
+            "bone_count": len(cfg["bones"]),
+            "part_count": len(cfg["parts"]),
+            "face_metrics": face_metrics,
+            "pose_metrics": pose_metrics,
+            "integrated_folder": str((target_folder).relative_to(ROOT)),
+        })
+
+    manifest["status"] = "generated_with_package23_cutout_integration"
+    manifest["missing_actors"] = []
+    manifest["note"] = (
+        "Package 2-3 cutout rigs are integrated as versioned package23_cutout assets for the eight listed actors. "
+        "The prior actor rig files are preserved. package23_cutout visual QA checks generated expression and pose "
+        "renders; final artistic acceptance of seams and extreme deformations remains a manual review."
+    )
+    MANIFEST.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n")
+    (ACTOR_ROOT / "package23-cutout-qa.json").write_text(
+        json.dumps(report, ensure_ascii=False, indent=2) + "\n"
+    )
+    print(json.dumps({"status": report["status"], "integrated": len(report["actors"]),
+                      "actors": [x["production_actor"] for x in report["actors"]]}, ensure_ascii=False))
+
+
+if __name__ == "__main__":
+    main()
