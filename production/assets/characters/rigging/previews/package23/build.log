@@ -4,8 +4,8 @@ exit=0
 
 
 $ /usr/bin/python /home/runner/work/prostokvashino-mystery/prostokvashino-mystery/scripts/package23_build.py segment
-exit=1
-{"soviet_sharik": "built, needs visual review", "modern_sharik": "built, needs visual review", "modern_matroskin": "built, needs visual review", "modern_pechkin": "built, needs visual review", "kurochkin": "built, needs visual review", "soviet_pechkin": "built, needs visual review", "ded_moroz": "MISSING annotation", "snegurochka": "MISSING annotation"}
+exit=0
+{"soviet_sharik": "built, needs visual review", "modern_sharik": "built, needs visual review", "modern_matroskin": "built, needs visual review", "modern_pechkin": "built, needs visual review", "kurochkin": "built, needs visual review", "soviet_pechkin": "built, needs visual review", "ded_moroz": "built, needs visual review", "snegurochka": "built, needs visual review"}
 
 
 $ sudo apt-get update -qq
@@ -55,22 +55,26 @@ No user sessions are running outdated binaries.
 No VM guests are running outdated hypervisor (qemu) binaries on this host.
 
 $ blender --background --factory-startup --python-exit-code 1 --python
-exit=1
-ssets/characters/rigging/previews/package23/rigs/soviet_pechkin/renders/face_blink.png'
-36:04.442  render           | Saved: '/home/runner/work/prostokvashino-mystery/prostokvashino-mystery/production/assets/characters/rigging/previews/package23/rigs/soviet_pechkin/renders/face_look_left.png'
-36:28.551  render           | Saved: '/home/runner/work/prostokvashino-mystery/prostokvashino-mystery/production/assets/characters/rigging/previews/package23/rigs/soviet_pechkin/renders/face_look_right.png'
-36:52.672  render           | Saved: '/home/runner/work/prostokvashino-mystery/prostokvashino-mystery/production/assets/characters/rigging/previews/package23/rigs/soviet_pechkin/renders/face_talk.png'
-36:52.680  blend            | Read blend: "/home/runner/work/prostokvashino-mystery/prostokvashino-mystery/production/assets/characters/rigging/previews/package23/rigs/soviet_pechkin/soviet_pechkin.blend"
-Blender 5.0.1
+exit=0
+png'
+05:28.706  render           | Saved: '/home/runner/work/prostokvashino-mystery/prostokvashino-mystery/production/assets/characters/rigging/previews/package23/rigs/snegurochka/renders/face_look_left.png'
+05:31.564  render           | Saved: '/home/runner/work/prostokvashino-mystery/prostokvashino-mystery/production/assets/characters/rigging/previews/package23/rigs/snegurochka/renders/face_look_right.png'
+05:34.245  render           | Saved: '/home/runner/work/prostokvashino-mystery/prostokvashino-mystery/production/assets/characters/rigging/previews/package23/rigs/snegurochka/renders/face_talk.png'
+05:34.252  blend            | Read blend: "/home/runner/work/prostokvashino-mystery/prostokvashino-mystery/production/assets/characters/rigging/previews/package23/rigs/snegurochka/snegurochka.blend"
 Info: Saved as "soviet_sharik.blend"
 Info: Saved as "modern_sharik.blend"
 Info: Saved as "modern_matroskin.blend"
 Info: Saved as "modern_pechkin.blend"
 Info: Saved as "kurochkin.blend"
 Info: Saved as "soviet_pechkin.blend"
-{"soviet_sharik": "built, needs visual review", "modern_sharik": "built, needs visual review", "modern_matroskin": "built, needs visual review", "modern_pechkin": "built, needs visual review", "kurochkin": "built, needs visual review", "soviet_pechkin": "built, needs visual review", "ded_moroz": "MISSING annotation", "snegurochka": "MISSING annotation"}
+Info: Saved as "ded_moroz.blend"
+Info: Saved as "snegurochka.blend"
+{"soviet_sharik": "built, needs visual review", "modern_sharik": "built, needs visual review", "modern_matroskin": "built, needs visual review", "modern_pechkin": "built, needs visual review", "kurochkin": "built, needs visual review", "soviet_pechkin": "built, needs visual review", "ded_moroz": "built, needs visual review", "snegurochka": "built, needs visual review"}
+Blender 5.0.1
 
-/home/runner/work/prostokvashino-mystery/prostokvashino-mystery/scripts/package23_build.py:268: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+Blender quit
+
+/home/runner/work/prostokvashino-mystery/prostokvashino-mystery/scripts/package23_build.py:293: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
   scene.world.use_nodes = True
 
 $ /usr/bin/python /home/runner/work/prostokvashino-mystery/prostokvashino-mystery/scripts/package23_build.py sheets
