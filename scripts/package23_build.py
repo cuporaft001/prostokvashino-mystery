@@ -133,9 +133,15 @@ def face_layers(actor, face, rgba, head_mask, parts, k, folder):
         cv2.ellipse(m, (s(e[0]), s(e[1])), (s(e[2]) + grow, s(e[3]) + grow), 0, 0, 360, 255, -1)
         return m
 
+    hsv = cv2.cvtColor(rgb, cv2.COLOR_RGB2HSV)
+
     def ring_colour(e):
         ring = (ellipse(e, 5) > 0) & (ellipse(e, 1) == 0) & head_mask & (rgb.sum(2) > 200)
-        return [int(v) for v in np.median(rgb[ring], axis=0)] if ring.any() else [200, 170, 140]
+        # Prefer actual warm skin pixels around the feature. This avoids sampling
+        # Santa's white beard/moustache as the fill colour for mouth variants.
+        skin = ring & (hsv[:, :, 0] <= 28) & (hsv[:, :, 1] >= 18) & (hsv[:, :, 1] <= 190) & (hsv[:, :, 2] >= 100)
+        sample = rgb[skin] if skin.sum() >= 3 else rgb[ring]
+        return [int(v) for v in np.median(sample, axis=0)] if len(sample) else [200, 170, 140]
 
     def save(group, name, image, area):
         layer = np.zeros((h, w, 4), np.uint8)
@@ -160,31 +166,42 @@ def face_layers(actor, face, rgba, head_mask, parts, k, folder):
             sclera = (ellipse(e) > 0) & (pm == 0) & (rgb.sum(2) > 500)
             white = np.median(rgb[sclera], axis=0) if sclera.any() else [240, 240, 235]
             image[pm > 0] = white
-            shift = np.float32([[1, 0, dx * s(p[2] * 0.5)], [0, 1, dy * s(p[2] * 0.6)]])
+            # Move pupils far enough to read in the final actor shot, while
+            # clipping them to the sclera ellipse so they cannot leave the eye.
+            shift = np.float32([[1, 0, dx * max(2, s(p[2] * 0.95))], [0, 1, dy * max(2, s(p[2] * 0.9))]])
             moved = cv2.warpAffine(rgb, shift, (w, h))
             mm = cv2.warpAffine(pm, shift, (w, h)) & ellipse(e)
             image[mm > 127] = moved[mm > 127]
         save("eyes", name, image, area)
 
     brows = face["brows"]
-    dark = np.zeros((h, w), np.uint8)
+    brow_area = np.zeros((h, w), np.uint8)
     for e in brows:
-        inside = ellipse(e) > 0
-        dark[inside & (rgb.sum(2) < 330)] = 255
-    wipe = cv2.dilate(dark, np.ones((3, 3), np.uint8))
-    base = cv2.inpaint(rgb, wipe, 4, cv2.INPAINT_TELEA)
+        brow_area = np.maximum(brow_area, ellipse(e, 2))
+    wipe = cv2.dilate(brow_area, np.ones((3, 3), np.uint8))
+    base = cv2.inpaint(rgb, wipe, 5, cv2.INPAINT_TELEA)
     mid = np.mean([e[0] for e in brows])
     save("brows", "neutral", rgb, np.zeros_like(wipe))
-    for name, (lift, tilt) in {"up": (-9, 0), "frown": (4, 18), "sad": (0, -18)}.items():
+    brow_styles = {
+        "up": (-0.25, -0.75, -0.25),
+        "frown": (-0.10, 0.42, 0.18),
+        "sad": (0.35, -0.42, -0.30),
+    }
+    for name, (outer_delta, inner_delta, arch_delta) in brow_styles.items():
         image, area = base.copy(), wipe.copy()
-        for i, e in enumerate(brows):
-            side = -1 if (e[0] < mid or len(brows) == 1) else 1
-            m = cv2.getRotationMatrix2D((e[0] / k, e[1] / k), side * tilt, 1.0)
-            m[1, 2] += lift / k
-            stroke = cv2.warpAffine(dark & ellipse(e), m, (w, h))
-            moved = cv2.warpAffine(rgb, m, (w, h))
-            image[stroke > 127] = moved[stroke > 127]
-            area |= stroke
+        for e in brows:
+            cx, cy, rx, ry = s(e[0]), s(e[1]), max(3, s(e[2])), max(2, s(e[3]))
+            side = -1 if e[0] < mid else 1
+            outer = (cx - rx * 0.78, cy + ry * outer_delta)
+            inner = (cx + rx * 0.78, cy + ry * inner_delta)
+            if side > 0:
+                outer, inner = (cx + rx * 0.78, cy + ry * outer_delta), (cx - rx * 0.78, cy + ry * inner_delta)
+            apex = (cx, cy + ry * arch_delta)
+            points = np.array([[round(outer[0]), round(outer[1])],
+                               [round(apex[0]), round(apex[1])],
+                               [round(inner[0]), round(inner[1])]], np.int32)
+            cv2.polylines(image, [points], False, ink, max(2, s(3)), cv2.LINE_AA)
+            area = np.maximum(area, ellipse(e, 2))
         save("brows", name, image, area)
 
     e = face["mouth"]
