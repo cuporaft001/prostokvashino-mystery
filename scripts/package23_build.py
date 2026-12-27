@@ -168,7 +168,7 @@ def face_layers(actor, face, rgba, head_mask, parts, k, folder):
             image[pm > 0] = white
             # Move pupils far enough to read in the final actor shot, while
             # clipping them to the sclera ellipse so they cannot leave the eye.
-            shift = np.float32([[1, 0, dx * max(2, s(p[2] * 0.95))], [0, 1, dy * max(2, s(p[2] * 0.9))]])
+            shift = np.float32([[1, 0, dx * max(2, s(p[2] * 1.25))], [0, 1, dy * max(2, s(p[2] * 1.15))]])
             moved = cv2.warpAffine(rgb, shift, (w, h))
             mm = cv2.warpAffine(pm, shift, (w, h)) & ellipse(e)
             image[mm > 127] = moved[mm > 127]
