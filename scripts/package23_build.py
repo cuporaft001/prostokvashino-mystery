@@ -263,6 +263,14 @@ def blender(actor):
     scene.render.engine = "BLENDER_EEVEE_NEXT" if "BLENDER_EEVEE_NEXT" in engines else "BLENDER_EEVEE"
     factor = 520 / max(w, h)
     scene.render.resolution_x, scene.render.resolution_y = round(w * factor * 1.3), round(h * factor * 1.3)
+    # Review renders are diagnostic, not delivery masters. Keep the source art and
+    # saved rig at native resolution; reduce software-Eevee cost for CI previews.
+    scene.render.resolution_percentage = 60
+    eevee = getattr(scene, "eevee", None)
+    if eevee is not None:
+        for sample_property in ("taa_render_samples", "taa_samples"):
+            if hasattr(eevee, sample_property):
+                setattr(eevee, sample_property, 8)
     scene.view_settings.view_transform = "Standard"
     scene.world = bpy.data.worlds.new("bg")
     scene.world.use_nodes = True
