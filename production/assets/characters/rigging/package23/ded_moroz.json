@@ -593,49 +593,49 @@
   "face": {
     "eyes": [
       [
-        288.94,
-        121.66,
-        20.27,
-        28.39
+        305,
+        127,
+        18,
+        20
       ],
       [
-        370.05,
-        121.66,
-        20.27,
-        28.39
+        361,
+        126,
+        18,
+        20
       ]
     ],
     "pupils": [
       [
-        290.97,
-        123.69,
-        10.14
+        306,
+        126,
+        9
       ],
       [
-        372.08,
-        123.69,
-        10.14
+        361,
+        125,
+        9
       ]
     ],
     "brows": [
       [
-        294.01,
-        83.13,
-        28.39,
-        10.14
+        306,
+        102,
+        25,
+        10
       ],
       [
-        370.05,
-        83.13,
-        28.39,
-        10.14
+        376,
+        95,
+        25,
+        10
       ]
     ],
     "mouth": [
-      334.57,
-      187.55,
-      18.25,
-      12.17
+      340,
+      177,
+      20,
+      12
     ]
   },
   "limitations": [
@@ -653,5 +653,5 @@
   ],
   "map_scale": 1.01382488,
   "annotation_revision": "draft-1",
-  "review_note": "Coordinates rebased to the exact alpha crop reported by the source-map pipeline; masks remain first-pass estimates pending render review."
+  "review_note": "Face anchors corrected against the extracted head cutout at source-pixel scale; remaining facial artwork is a generated overlay and still requires visual acceptance."
 }
