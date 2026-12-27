@@ -1,0 +1,89 @@
+name: Build and validate all eight Package 2-3 cutout rigs
+
+on:
+  push:
+    branches: [feature/rig-pipeline]
+    paths:
+      - "production/assets/characters/rigging/package23/**"
+      - "scripts/package23_build.py"
+      - "scripts/package23_review_maps.py"
+      - "scripts/build_cutout_rig.py"
+      - ".github/workflows/build-package23-rigs.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-eight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      LIBGL_ALWAYS_SOFTWARE: "1"
+      MESA_LOADER_DRIVER_OVERRIDE: llvmpipe
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feature/rig-pipeline
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install image and rig dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender libegl1 libgl1 libgl1-mesa-dri
+          python -m pip install --upgrade pip
+          python -m pip install pillow numpy opencv-python-headless
+          blender --version
+      - name: Generate review maps from untouched source plates
+        run: python scripts/package23_review_maps.py
+      - name: Segment all eight actors from annotated masks
+        run: python scripts/package23_build.py segment
+      - name: Build Blender rigs and render pose and face tests
+        run: blender --background --factory-startup --python scripts/package23_build.py -- blender
+      - name: Generate per-actor and combined review sheets
+        run: python scripts/package23_build.py sheets
+      - name: Enforce eight-actor completeness
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          root = Path("production/assets/characters/rigging/previews/package23")
+          expected = ["soviet_sharik", "modern_sharik", "modern_matroskin", "modern_pechkin",
+                      "kurochkin", "soviet_pechkin", "ded_moroz", "snegurochka"]
+          for mode in ("segment", "blender"):
+              status = json.loads((root / f"status-{mode}.json").read_text())
+              bad = {k:v for k,v in status.items() if not v.startswith("built")}
+              missing = sorted(set(expected) - set(status))
+              if bad or missing:
+                  raise SystemExit(f"{mode}: failures={bad}, missing={missing}")
+          for actor in expected:
+              folder = root / "rigs" / actor
+              for rel in ("rig.json", "map.jpg", "blend-check.json", f"{actor}.blend"):
+                  p = folder / rel
+                  if not p.is_file() or p.stat().st_size == 0:
+                      raise SystemExit(f"{actor}: missing/empty {rel}")
+              check = json.loads((folder / "blend-check.json").read_text())
+              if not check.get("reopened") or not check.get("meshes") or not check.get("bones"):
+                  raise SystemExit(f"{actor}: Blender reopen/mesh/bone validation failed")
+          if not (root / "contact-all.jpg").is_file():
+              raise SystemExit("Missing combined review sheet")
+          print("PASS: all eight rigs segmented, saved, reopened, and rendered.")
+          PY
+      - name: Commit generated rigs and review renders to feature branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add production/assets/characters/rigging/previews/package23
+          if git diff --cached --quiet; then
+            echo "No generated changes to commit."
+          else
+            git commit -m "Build eight Package 2-3 cutout rigs and review renders"
+            git push origin HEAD:feature/rig-pipeline
+          fi
+      - name: Upload complete eight-actor rig package
+        uses: actions/upload-artifact@v4
+        with:
+          name: package23-eight-character-rigs
+          path: production/assets/characters/rigging/previews/package23/
+          if-no-files-found: error
