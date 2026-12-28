@@ -14,22 +14,18 @@ PREP = ROOT / "production/assets/characters/prepared"
 sys.path.insert(0, str(ROOT / "scripts"))
 ACTORS = ["soviet_sharik", "modern_sharik", "modern_matroskin", "modern_pechkin",
           "kurochkin", "soviet_pechkin", "ded_moroz", "snegurochka"]
-EMOTIONS = {"neutral": (0, 0, 0), "joy": (6, 1, 2), "surprise": (7, 1, 3), "sad": (5, 3, 1), "annoyed": (0, 2, 1)}
-# Santa's moustache and beard visually hide small mouth-only changes. For him,
-# joy uses a laughing blink and sadness uses a downward gaze so both states read
-# at the small final render size without falsifying the underlying artwork.
-EMOTION_OVERRIDES = {
-    "ded_moroz": {
-        "neutral": (0, 0, 0),
-        "joy": (6, 1, 2),
-        "surprise": (7, 1, 3),
-        "sad": (5, 3, 1),
-        "annoyed": (0, 2, 1),
-    }
+EMOTIONS = {
+    "neutral": (0, 0, 0), "joy": (0, 1, 2), "surprise": (7, 1, 3),
+    "sad": (5, 3, 5), "annoyed": (0, 2, 5), "fear": (7, 4, 6),
+    "curious": (2, 1, 2), "laugh": (8, 1, 7), "concerned": (9, 4, 5),
+    "speaking": (0, 0, 4),
 }
-VARIANTS = {"eyes": ["open", "closed", "look_left", "look_up", "look_right", "look_down", "happy", "wide"],
-            "brows": ["neutral", "up", "frown", "sad"],
-            "mouth": ["original", "closed", "smile", "open", "talk"]}
+EMOTION_OVERRIDES = {"ded_moroz": dict(EMOTIONS), "snegurochka": dict(EMOTIONS)}
+VARIANTS = {
+    "eyes": ["open", "closed", "look_left", "look_up", "look_right", "look_down", "happy", "wide", "squint", "worried"],
+    "brows": ["neutral", "up", "frown", "sad", "inner_up"],
+    "mouth": ["original", "closed", "smile", "open", "talk", "frown", "round", "grin"],
+}
 
 
 def segment(actor):
@@ -180,7 +176,7 @@ def face_layers(actor, face, rgba, head_mask, parts, k, folder):
             image[pm > 0] = white
             # Move pupils far enough to read in the final actor shot, while
             # clipping them to the sclera ellipse so they cannot leave the eye.
-            shift = np.float32([[1, 0, dx * max(2, s(p[2] * 1.25))], [0, 1, dy * max(2, s(p[2] * 1.15))]])
+            shift = np.float32([[1, 0, dx * max(2, s(p[2] * 2.35))], [0, 1, dy * max(2, s(p[2] * 2.0))]])
             moved = cv2.warpAffine(rgb, shift, (w, h))
             mm = cv2.warpAffine(pm, shift, (w, h)) & ellipse(e)
             image[mm > 127] = moved[mm > 127]
@@ -202,6 +198,25 @@ def face_layers(actor, face, rgba, head_mask, parts, k, folder):
         cv2.line(happy, (cx - rx, cy + int(ry * 0.15)),
                  (cx - rx - max(1, s(2)), cy - int(ry * 0.2)), ink, max(1, s(2)), cv2.LINE_AA)
     save("eyes", "happy", happy, area)
+    squint = rgb.copy()
+    for e in eyes:
+        cx, cy = s(e[0]), s(e[1])
+        rx, ry = max(3, s(e[2])), max(2, s(e[3]))
+        squint[ellipse(e, 2) > 0] = ring_colour(e)
+        cv2.ellipse(squint, (cx, cy + int(ry * .28)), (rx, max(2, int(ry * .42))),
+                    0, 8, 172, ink, max(2, s(3)), cv2.LINE_AA)
+    save("eyes", "squint", squint, area)
+
+    worried = rgb.copy()
+    for e, p in zip(eyes, pupils):
+        cx, cy = s(e[0]), s(e[1])
+        rx, ry = max(3, s(e[2])), max(3, s(e[3] * 1.14))
+        cv2.ellipse(worried, (cx, cy), (rx, ry), 0, 0, 360, (244, 241, 232), -1, cv2.LINE_AA)
+        pr = max(2, s(p[2] * .82))
+        cv2.ellipse(worried, (s(p[0]), s(p[1] - p[2] * .25)), (pr, pr), 0, 0, 360, (35,31,32), -1, cv2.LINE_AA)
+        cv2.ellipse(worried, (cx, cy), (rx, ry), 0, 0, 360, ink, max(1, s(2)), cv2.LINE_AA)
+    save("eyes", "worried", worried, area)
+
 
     wide = rgb.copy()
     for e, p in zip(eyes, pupils):
@@ -236,6 +251,7 @@ def face_layers(actor, face, rgba, head_mask, parts, k, folder):
         "up": (-0.55, -1.35, -0.55),
         "frown": (-0.12, 0.78, 0.30),
         "sad": (0.72, -0.62, -0.48),
+        "inner_up": (0.18, -1.55, -0.88),
     }
     for name, (outer_delta, inner_delta, arch_delta) in brow_styles.items():
         image, area = base.copy(), wipe.copy()
@@ -261,26 +277,29 @@ def face_layers(actor, face, rgba, head_mask, parts, k, folder):
     blank[area > 0] = skin
     cx, cy, rx, ry = s(e[0]), s(e[1]), s(e[2]), s(e[3])
     save("mouth", "original", rgb, np.zeros_like(area))
-    for name in ("closed", "smile", "open"):
+    for name in ("closed", "smile", "open", "talk", "frown", "round", "grin"):
         image = blank.copy()
         if name == "closed":
-            cv2.line(image, (cx - int(rx * 0.6), cy), (cx + int(rx * 0.6), cy), ink, thick, cv2.LINE_AA)
-        elif name == "smile":
-            cv2.ellipse(image, (cx, cy - ry // 4),
-                        (max(3, int(rx * 0.88)), max(2, int(ry * 0.82))),
-                        0, 8, 172, ink, max(thick, s(3)), cv2.LINE_AA)
+            cv2.line(image, (cx-int(rx*.62),cy), (cx+int(rx*.62),cy), ink, thick, cv2.LINE_AA)
+        elif name in ("smile","frown"):
+            start,end=(8,172) if name=="smile" else (188,352)
+            arc_y=cy-ry//4 if name=="smile" else cy+ry//4
+            cv2.ellipse(image,(cx,arc_y),(max(3,int(rx*.88)),max(2,int(ry*.82))),
+                        0,start,end,ink,max(thick,s(3)),cv2.LINE_AA)
+        elif name=="round":
+            rr=(max(3,int(rx*.34)),max(3,int(ry*1.05)))
+            cv2.ellipse(image,(cx,cy),rr,0,0,360,(74,12,18),-1,cv2.LINE_AA)
+            cv2.ellipse(image,(cx,cy),rr,0,0,360,ink,max(1,s(2)),cv2.LINE_AA)
         else:
-            cv2.ellipse(image, (cx, cy), (max(3, int(rx * 0.56)), max(3, int(ry * 0.82))),
-                        0, 0, 360, (92, 18, 24), -1, cv2.LINE_AA)
-            cv2.ellipse(image, (cx, cy), (max(3, int(rx * 0.56)), max(3, int(ry * 0.82))),
-                        0, 0, 360, ink, max(1, s(2)), cv2.LINE_AA)
-        save("mouth", name, image, area)
-    squash = np.float32([[1, 0, 0], [0, 0.55, cy * 0.45]])
-    talk = blank.copy()
-    moved = cv2.warpAffine(rgb, squash, (w, h))
-    mm = cv2.warpAffine(area, squash, (w, h)) > 127
-    talk[mm] = moved[mm]
-    save("mouth", "talk", talk, area)
+            wf=.82 if name=="grin" else (.72 if name=="talk" else .54)
+            hf=.62 if name=="grin" else (.92 if name=="talk" else .82)
+            rr=(max(3,int(rx*wf)),max(3,int(ry*hf)))
+            cv2.ellipse(image,(cx,cy),rr,0,0,360,(78,12,20),-1,cv2.LINE_AA)
+            if name in ("grin","talk"):
+                cv2.ellipse(image,(cx,cy-int(ry*.28)),(max(2,int(rx*wf*.7)),max(2,int(ry*.18))),
+                            0,180,360,(224,215,198),-1,cv2.LINE_AA)
+            cv2.ellipse(image,(cx,cy),rr,0,0,360,ink,max(1,s(2)),cv2.LINE_AA)
+        save("mouth",name,image,area)
     return {"head_bbox": head["bbox_px"], "depth": head["depth"] - 0.001,
             "generated": ["eyes/closed", "eyes/happy", "eyes/wide", "sclera under moved pupils", "skin under moved brows", "mouth/closed", "mouth/smile", "mouth/open"],
             "from_source_pixels": ["pupils", "brow strokes", "mouth/original", "mouth/talk"]}
@@ -293,7 +312,9 @@ POSES = {
     "arms_out": {"upper_arm.L": 0.35, "upper_arm.R": -0.35},
     "arms_up": {"upper_arm.L": 0.9, "forearm.L": 0.4, "upper_arm.R": -0.9, "forearm.R": -0.4},
     "torso_turn": {"torso": 0.1, "head": -0.12},
-    "legs_bent": {"thigh.L": 0.3, "shin.L": -0.45, "thigh.R": -0.3, "shin.R": 0.45},
+    "legs_bent": {"thigh.L": 0.72, "shin.L": -1.05, "thigh.R": -0.72, "shin.R": 1.05},
+    "walk": {"thigh.L": -0.62, "shin.L": 0.82, "thigh.R": 0.62, "shin.R": -0.82},
+    "crouch": {"thigh.L": 0.95, "shin.L": -1.25, "thigh.R": -0.95, "shin.R": 1.25},
     "tail": {"tail.base": 0.35, "tail.tip": 0.5},
     "prop": {"box": 0.2, "hat": 0.15, "cap": 0.15, "bag": 0.2, "staff": 0.2},
     "bicycle": {"bicycle.front_wheel": 0.5, "bicycle.rear_wheel": 0.5, "bicycle.handlebar": 0.15, "bicycle.crank": 1.0},
@@ -317,7 +338,7 @@ def blender(actor):
         head[prop] = -1 if prop == "emotion" else 0
         max_value = (len(VARIANTS[prop]) - 1) if prop in VARIANTS else (len(emotion_map) - 1)
         head.id_properties_ui(prop).update(min=-1 if prop == "emotion" else 0, max=max_value)
-    head["help"] = "emotion: -1 manual, 0 neutral, 1 joy, 2 surprise, 3 sad, 4 annoyed; eye_index 5=look_down"
+    head["help"] = "emotion: -1 manual, 0 neutral, 1 joy, 2 surprise, 3 sad, 4 annoyed, 5 fear, 6 curious, 7 laugh, 8 concerned, 9 speaking"
     faces = cfg["faces"]
     # Santa's beard and Snow Maiden's hat/braid otherwise hide valid face layers.
     face_occluders = {
@@ -394,7 +415,8 @@ def blender(actor):
     for name, face in {"blink": (1, 0, 0, -1), "look_left": (2, 0, 0, -1),
                        "look_right": (4, 0, 0, -1), "look_down": (5, 0, 0, -1),
                        "happy": (6, 0, 0, -1), "wide": (7, 0, 0, -1),
-                       "talk": (0, 0, 4, -1)}.items():
+                       "squint": (8, 0, 0, -1), "worried": (9, 0, 0, -1),
+                       "look_up": (3, 0, 0, -1), "talk": (0, 0, 4, -1)}.items():
         shot("face_" + name, {}, face)
     for pb in arm.pose.bones:
         pb.rotation_euler = (0, 0, 0)

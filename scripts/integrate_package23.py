@@ -24,9 +24,9 @@ ACTOR_MAP = {
     "snegurochka": "snegurochka",
 }
 FACE_VARIANTS = {
-    "eyes": ["open", "closed", "look_left", "look_up", "look_right", "look_down", "happy", "wide"],
-    "brows": ["neutral", "up", "frown", "sad"],
-    "mouth": ["original", "closed", "smile", "open", "talk"],
+    "eyes": ["open", "closed", "look_left", "look_up", "look_right", "look_down", "happy", "wide", "squint", "worried"],
+    "brows": ["neutral", "up", "frown", "sad", "inner_up"],
+    "mouth": ["original", "closed", "smile", "open", "talk", "frown", "round", "grin"],
 }
 EXPECTED = list(ACTOR_MAP)
 
@@ -107,7 +107,8 @@ def main():
         for name in ("pose_neutral", "pose_head_tilt", "pose_arms_up", "pose_torso_turn",
                      "face_neutral", "face_blink", "face_happy", "face_wide",
                      "face_look_left", "face_look_right", "face_look_down",
-                     "face_joy", "face_sad", "face_surprise"):
+                     "face_joy", "face_sad", "face_surprise", "face_fear", "face_curious", "face_laugh",
+                     "face_concerned", "face_speaking", "face_look_up", "face_squint", "face_worried"):
             if not (renders / f"{name}.png").is_file():
                 fail(f"{actor}: missing required render {name}.png")
 
@@ -137,7 +138,7 @@ def main():
         if down_ratio < 0.002:
             fail(f"{actor}: downward gaze is too weak ({down_ratio:.5%})")
 
-        for name, threshold in (("happy", 0.003), ("wide", 0.005)):
+        for name, threshold in (("happy", 0.003), ("wide", 0.005), ("squint", 0.004), ("worried", 0.004)):
             ratio, mae = changed_ratio(renders / "face_neutral.png",
                                        renders / f"face_{name}.png", roi)
             face_metrics[f"neutral_vs_{name}_eyes"] = {
@@ -145,6 +146,16 @@ def main():
             }
             if ratio < threshold:
                 fail(f"{actor}: {name} eye shape is too weak ({ratio:.5%} < {threshold:.2%})")
+
+        for expression, threshold in (("fear", 0.004), ("curious", 0.004), ("laugh", 0.004),
+                                      ("concerned", 0.004), ("speaking", 0.003)):
+            ratio, mae = changed_ratio(renders / "face_neutral.png",
+                                       renders / f"face_{expression}.png", roi)
+            face_metrics[f"neutral_vs_{expression}"] = {
+                "changed_ratio": round(ratio, 5), "mae": round(mae, 3)
+            }
+            if ratio < threshold:
+                fail(f"{actor}: {expression} expression is too weak ({ratio:.5%} < {threshold:.2%})")
 
         pose_metrics = {}
         for name in ("head_tilt", "arms_up", "torso_turn"):
@@ -160,6 +171,17 @@ def main():
                 pose_metrics[f"neutral_vs_{optional}"] = {
                     "changed_ratio": round(ratio, 5), "mae": round(mae, 3)
                 }
+
+        if {"thigh.L", "thigh.R", "shin.L", "shin.R"}.issubset(bone_names):
+            leg_pose = renders / "pose_legs_bent.png"
+            if not leg_pose.is_file():
+                fail(f"{actor}: missing legs_bent render for full-body rig")
+            ratio, mae = changed_ratio(renders / "pose_neutral.png", leg_pose)
+            pose_metrics["neutral_vs_legs_bent"] = {
+                "changed_ratio": round(ratio, 5), "mae": round(mae, 3)
+            }
+            if ratio < 0.006:
+                fail(f"{actor}: leg bend is too weak ({ratio:.5%} < 0.60%)")
 
         target_folder = ACTOR_ROOT / canonical / "package23_cutout"
         if not (ACTOR_ROOT / canonical).is_dir():

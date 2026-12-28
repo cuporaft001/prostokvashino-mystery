@@ -13,6 +13,7 @@ on:
   push:
     paths:
       - 'scripts/build_story_film.py'
+      - 'scripts/build_hooded_presenter.py'
       - '.github/workflows/build-story-film.yml'
       - 'docs/full-documentary-script.md'
       - 'production/assets/locations/**'
@@ -25,13 +26,20 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Install rendering and image dependencies
+        timeout-minutes: 12
         run: |
-          sudo apt-get update
-          sudo apt-get install -y ffmpeg fonts-dejavu-core
-          python3 -m pip install --upgrade pip
-          python3 -m pip install pillow cairosvg rembg[cpu]
+          sudo apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 update
+          sudo DEBIAN_FRONTEND=noninteractive apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 install --no-install-recommends -y ffmpeg fonts-dejavu-core blender libegl1 libgl1 libgl1-mesa-dri
+          python3 -m pip install --retries 3 --timeout 30 --upgrade pip
+          python3 -m pip install --retries 3 --timeout 30 pillow cairosvg rembg[cpu]
+          blender --version
       - name: Validate pipeline scripts
-        run: python3 -m py_compile scripts/build_story_film.py scripts/prepare_characters.py scripts/fish_tts.py
+        run: python3 -m py_compile scripts/build_story_film.py scripts/build_hooded_presenter.py scripts/prepare_characters.py scripts/fish_tts.py
+      - name: Build original 3D hooded presenter with rig and talking animation
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+          MESA_LOADER_DRIVER_OVERRIDE: llvmpipe
+        run: blender --background --factory-startup --python scripts/build_hooded_presenter.py
       - name: Prepare original character cutouts
         env:
           ORIGINALS_DOWNLOAD_URL: ${{ secrets.ORIGINALS_DOWNLOAD_URL }}
@@ -78,6 +86,7 @@ jobs:
           name: prostokvashino-screenplay-driven-film
           path: |
             build/story-film/
+            build/hooded-presenter/
             build/film/prostokvashino-story-film.mp4
             build/film/film-metadata.json
             build/audio/narration-ru.mp3

@@ -154,6 +154,9 @@ def assemble():
     audio=ROOT/"build/audio/narration-ru.mp3"
     if not audio.exists(): raise RuntimeError("Fish Audio narration is missing; run the narration stage after visual preparation.")
     scenes=json.loads((WORK/"scene-manifest.json").read_text(encoding="utf-8"))["scenes"]
+    presenter_frames = sorted((ROOT/"build/hooded-presenter/frames").glob("frame_*.png"))
+    if len(presenter_frames) != 96:
+        raise RuntimeError(f"Expected 96 rendered presenter frames, found {len(presenter_frames)}")
     probe=json.loads(subprocess.check_output(["ffprobe","-v","error","-show_entries","format=duration","-of","json",str(audio)]))
     total=float(probe["format"]["duration"])
     weights=[max(12,s["narration_words"]) for s in scenes]
@@ -169,8 +172,18 @@ def assemble():
         actor_y="H-h+sin(t*3.8)*5"
         zoom="min(zoom+0.00012,1.055)" if i%2==0 else "1.045"
         cam_x="iw/2-(iw/zoom/2)" if i%2==0 else "(iw-iw/zoom)*on/999999"
-        vf=f"[0:v]scale=2000:1125:force_original_aspect_ratio=increase,crop=2000:1125[bg];[1:v]format=rgba[fg];[bg][fg]overlay=x='{actor_x}':y='{actor_y}':shortest=1,zoompan=z='{zoom}':x='{cam_x}':y='ih/2-(ih/zoom/2)':d=1:s=1920x1080:fps=24,format=yuv420p[v]"
-        run(["ffmpeg","-hide_banner","-loglevel","error","-y","-loop","1","-i",str(bg),"-loop","1","-i",str(cast),"-t",f"{dur:.4f}","-filter_complex",vf,"-map","[v]","-r","24","-an","-c:v","libx264","-preset","veryfast","-crf","20",str(dst)])
+        host_pattern = ROOT / "build/hooded-presenter/frames/frame_%04d.png"
+        vf = (
+            f"[0:v]scale=2000:1125:force_original_aspect_ratio=increase,crop=2000:1125,"
+            f"zoompan=z='{zoom}':x='{cam_x}':y='ih/2-(ih/zoom/2)':d=1:s=1920x1080:fps=24[bg];"
+            f"[1:v]format=rgba[fg];[bg][fg]overlay=x='{actor_x}':y='{actor_y}':shortest=1[base];"
+            f"[2:v]format=rgba[host];[base][host]overlay=x=1280:y=120:shortest=1,format=yuv420p[v]"
+        )
+        run(["ffmpeg","-hide_banner","-loglevel","error","-y",
+             "-loop","1","-i",str(bg),"-loop","1","-i",str(cast),
+             "-framerate","24","-stream_loop","-1","-i",str(host_pattern),
+             "-t",f"{dur:.4f}","-filter_complex",vf,"-map","[v]","-r","24",
+             "-an","-c:v","libx264","-preset","veryfast","-crf","20",str(dst)])
         rows.append(f"file '{dst.resolve()}'")
     concat.write_text("\n".join(rows)+"\n",encoding="utf-8")
     silent=WORK/"visual-master.mp4"
