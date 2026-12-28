@@ -6,22 +6,23 @@
       "production_actor": "sharik",
       "bone_count": 19,
       "part_count": 19,
+      "helper_bones": [],
       "face_metrics": {
         "neutral_vs_blink": {
           "changed_ratio": 0.0324,
           "mae": 1.694
         },
         "neutral_vs_joy": {
-          "changed_ratio": 0.05815,
-          "mae": 3.95
+          "changed_ratio": 0.09253,
+          "mae": 5.764
         },
         "neutral_vs_sad": {
-          "changed_ratio": 0.05822,
-          "mae": 3.973
+          "changed_ratio": 0.07803,
+          "mae": 5.674
         },
         "neutral_vs_surprise": {
-          "changed_ratio": 0.07746,
-          "mae": 4.708
+          "changed_ratio": 0.09041,
+          "mae": 5.513
         },
         "look_left_vs_right": {
           "changed_ratio": 0.01372,
@@ -30,9 +31,21 @@
         "neutral_vs_look_down": {
           "changed_ratio": 0.01769,
           "mae": 1.538
+        },
+        "neutral_vs_happy_eyes": {
+          "changed_ratio": 0.03275,
+          "mae": 1.636
+        },
+        "neutral_vs_wide_eyes": {
+          "changed_ratio": 0.02943,
+          "mae": 2.477
         }
       },
       "pose_metrics": {
+        "neutral_vs_head_tilt": {
+          "changed_ratio": 0.06081,
+          "mae": 3.231
+        },
         "neutral_vs_arms_up": {
           "changed_ratio": 0.07552,
           "mae": 4.312
@@ -57,22 +70,23 @@
       "production_actor": "sharik_modern",
       "bone_count": 19,
       "part_count": 19,
+      "helper_bones": [],
       "face_metrics": {
         "neutral_vs_blink": {
           "changed_ratio": 0.05666,
           "mae": 3.675
         },
         "neutral_vs_joy": {
-          "changed_ratio": 0.07766,
-          "mae": 4.679
+          "changed_ratio": 0.13758,
+          "mae": 8.637
         },
         "neutral_vs_sad": {
-          "changed_ratio": 0.07994,
-          "mae": 4.455
+          "changed_ratio": 0.10274,
+          "mae": 6.123
         },
         "neutral_vs_surprise": {
-          "changed_ratio": 0.1112,
-          "mae": 8.051
+          "changed_ratio": 0.14344,
+          "mae": 10.412
         },
         "look_left_vs_right": {
           "changed_ratio": 0.01921,
@@ -81,9 +95,21 @@
         "neutral_vs_look_down": {
           "changed_ratio": 0.02149,
           "mae": 1.557
+        },
+        "neutral_vs_happy_eyes": {
+          "changed_ratio": 0.05698,
+          "mae": 3.414
+        },
+        "neutral_vs_wide_eyes": {
+          "changed_ratio": 0.04884,
+          "mae": 2.857
         }
       },
       "pose_metrics": {
+        "neutral_vs_head_tilt": {
+          "changed_ratio": 0.06853,
+          "mae": 4.057
+        },
         "neutral_vs_arms_up": {
           "changed_ratio": 0.07356,
           "mae": 4.002
@@ -108,22 +134,23 @@
       "production_actor": "matroskin_modern",
       "bone_count": 17,
       "part_count": 17,
+      "helper_bones": [],
       "face_metrics": {
         "neutral_vs_blink": {
           "changed_ratio": 0.05633,
           "mae": 4.202
         },
         "neutral_vs_joy": {
-          "changed_ratio": 0.0515,
-          "mae": 3.604
+          "changed_ratio": 0.10909,
+          "mae": 8.064
         },
         "neutral_vs_sad": {
-          "changed_ratio": 0.04996,
-          "mae": 3.384
+          "changed_ratio": 0.07514,
+          "mae": 5.873
         },
         "neutral_vs_surprise": {
-          "changed_ratio": 0.08391,
-          "mae": 7.456
+          "changed_ratio": 0.10041,
+          "mae": 6.92
         },
         "look_left_vs_right": {
           "changed_ratio": 0.02942,
@@ -132,9 +159,21 @@
         "neutral_vs_look_down": {
           "changed_ratio": 0.02324,
           "mae": 2.428
+        },
+        "neutral_vs_happy_eyes": {
+          "changed_ratio": 0.05633,
+          "mae": 4.218
+        },
+        "neutral_vs_wide_eyes": {
+          "changed_ratio": 0.049,
+          "mae": 3.809
         }
       },
       "pose_metrics": {
+        "neutral_vs_head_tilt": {
+          "changed_ratio": 0.0472,
+          "mae": 3.102
+        },
         "neutral_vs_arms_up": {
           "changed_ratio": 0.07135,
           "mae": 4.639
@@ -159,22 +198,23 @@
       "production_actor": "pechkin_modern",
       "bone_count": 13,
       "part_count": 13,
+      "helper_bones": [],
       "face_metrics": {
         "neutral_vs_blink": {
           "changed_ratio": 0.03126,
           "mae": 1.305
         },
         "neutral_vs_joy": {
-          "changed_ratio": 0.06273,
-          "mae": 3.045
+          "changed_ratio": 0.09683,
+          "mae": 5.05
         },
         "neutral_vs_sad": {
-          "changed_ratio": 0.06448,
-          "mae": 3.052
+          "changed_ratio": 0.07913,
+          "mae": 3.949
         },
         "neutral_vs_surprise": {
-          "changed_ratio": 0.07913,
-          "mae": 4.11
+          "changed_ratio": 0.0953,
+          "mae": 4.48
         },
         "look_left_vs_right": {
           "changed_ratio": 0.01377,
@@ -183,9 +223,21 @@
         "neutral_vs_look_down": {
           "changed_ratio": 0.01224,
           "mae": 0.659
+        },
+        "neutral_vs_happy_eyes": {
+          "changed_ratio": 0.03169,
+          "mae": 1.283
+        },
+        "neutral_vs_wide_eyes": {
+          "changed_ratio": 0.0306,
+          "mae": 1.393
         }
       },
       "pose_metrics": {
+        "neutral_vs_head_tilt": {
+          "changed_ratio": 0.03486,
+          "mae": 1.69
+        },
         "neutral_vs_arms_up": {
           "changed_ratio": 0.13569,
           "mae": 6.02
@@ -204,24 +256,27 @@
     {
       "package_actor": "kurochkin",
       "production_actor": "kurochkin",
-      "bone_count": 5,
+      "bone_count": 6,
       "part_count": 5,
+      "helper_bones": [
+        "neck"
+      ],
       "face_metrics": {
         "neutral_vs_blink": {
           "changed_ratio": 0.00854,
           "mae": 0.475
         },
         "neutral_vs_joy": {
-          "changed_ratio": 0.01912,
-          "mae": 1.313
+          "changed_ratio": 0.02843,
+          "mae": 1.899
         },
         "neutral_vs_sad": {
-          "changed_ratio": 0.0178,
-          "mae": 1.223
+          "changed_ratio": 0.02157,
+          "mae": 1.444
         },
         "neutral_vs_surprise": {
-          "changed_ratio": 0.02168,
-          "mae": 1.659
+          "changed_ratio": 0.03065,
+          "mae": 2.461
         },
         "look_left_vs_right": {
           "changed_ratio": 0.00269,
@@ -230,9 +285,21 @@
         "neutral_vs_look_down": {
           "changed_ratio": 0.00221,
           "mae": 0.126
+        },
+        "neutral_vs_happy_eyes": {
+          "changed_ratio": 0.0089,
+          "mae": 0.488
+        },
+        "neutral_vs_wide_eyes": {
+          "changed_ratio": 0.0089,
+          "mae": 0.455
         }
       },
       "pose_metrics": {
+        "neutral_vs_head_tilt": {
+          "changed_ratio": 0.06082,
+          "mae": 4.455
+        },
         "neutral_vs_arms_up": {
           "changed_ratio": 0.14498,
           "mae": 7.226
@@ -240,6 +307,10 @@
         "neutral_vs_torso_turn": {
           "changed_ratio": 0.23422,
           "mae": 12.983
+        },
+        "neutral_vs_neck_tilt": {
+          "changed_ratio": 0.07174,
+          "mae": 5.746
         }
       },
       "integrated_folder": "production/actor-rigs/kurochkin/package23_cutout"
@@ -249,22 +320,28 @@
       "production_actor": "pechkin",
       "bone_count": 20,
       "part_count": 16,
+      "helper_bones": [
+        "bicycle.crank",
+        "bicycle.pedal.L",
+        "bicycle.pedal.R",
+        "bicycle.root"
+      ],
       "face_metrics": {
         "neutral_vs_blink": {
           "changed_ratio": 0.01866,
           "mae": 0.721
         },
         "neutral_vs_joy": {
-          "changed_ratio": 0.03674,
-          "mae": 1.818
+          "changed_ratio": 0.05855,
+          "mae": 2.74
         },
         "neutral_vs_sad": {
-          "changed_ratio": 0.03588,
-          "mae": 1.72
+          "changed_ratio": 0.04592,
+          "mae": 2.053
         },
         "neutral_vs_surprise": {
-          "changed_ratio": 0.04162,
-          "mae": 2.128
+          "changed_ratio": 0.05884,
+          "mae": 2.958
         },
         "look_left_vs_right": {
           "changed_ratio": 0.00746,
@@ -273,9 +350,21 @@
         "neutral_vs_look_down": {
           "changed_ratio": 0.00402,
           "mae": 0.169
+        },
+        "neutral_vs_happy_eyes": {
+          "changed_ratio": 0.0178,
+          "mae": 0.701
+        },
+        "neutral_vs_wide_eyes": {
+          "changed_ratio": 0.0155,
+          "mae": 0.554
         }
       },
       "pose_metrics": {
+        "neutral_vs_head_tilt": {
+          "changed_ratio": 0.01678,
+          "mae": 0.98
+        },
         "neutral_vs_arms_up": {
           "changed_ratio": 0.03873,
           "mae": 1.914
@@ -300,33 +389,46 @@
       "production_actor": "ded_moroz",
       "bone_count": 11,
       "part_count": 11,
+      "helper_bones": [],
       "face_metrics": {
         "neutral_vs_blink": {
-          "changed_ratio": 0.01338,
-          "mae": 0.877
+          "changed_ratio": 0.02043,
+          "mae": 1.361
         },
         "neutral_vs_joy": {
-          "changed_ratio": 0.01362,
-          "mae": 0.888
+          "changed_ratio": 0.046,
+          "mae": 3.078
         },
         "neutral_vs_sad": {
-          "changed_ratio": 0.00645,
-          "mae": 0.432
+          "changed_ratio": 0.03405,
+          "mae": 2.365
         },
         "neutral_vs_surprise": {
-          "changed_ratio": 0.00382,
-          "mae": 0.222
+          "changed_ratio": 0.04803,
+          "mae": 3.23
         },
         "look_left_vs_right": {
-          "changed_ratio": 0.00789,
-          "mae": 0.461
+          "changed_ratio": 0.01135,
+          "mae": 0.698
         },
         "neutral_vs_look_down": {
-          "changed_ratio": 0.00621,
-          "mae": 0.421
+          "changed_ratio": 0.00884,
+          "mae": 0.607
+        },
+        "neutral_vs_happy_eyes": {
+          "changed_ratio": 0.02234,
+          "mae": 1.464
+        },
+        "neutral_vs_wide_eyes": {
+          "changed_ratio": 0.02449,
+          "mae": 1.569
         }
       },
       "pose_metrics": {
+        "neutral_vs_head_tilt": {
+          "changed_ratio": 0.04842,
+          "mae": 3.896
+        },
         "neutral_vs_arms_up": {
           "changed_ratio": 0.09986,
           "mae": 7.206
@@ -343,33 +445,46 @@
       "production_actor": "snegurochka",
       "bone_count": 12,
       "part_count": 12,
+      "helper_bones": [],
       "face_metrics": {
         "neutral_vs_blink": {
-          "changed_ratio": 0.01344,
-          "mae": 0.816
+          "changed_ratio": 0.02961,
+          "mae": 1.915
         },
         "neutral_vs_joy": {
-          "changed_ratio": 0.01073,
-          "mae": 0.468
+          "changed_ratio": 0.05549,
+          "mae": 3.249
         },
         "neutral_vs_sad": {
-          "changed_ratio": 0.0103,
-          "mae": 0.384
+          "changed_ratio": 0.0369,
+          "mae": 1.728
         },
         "neutral_vs_surprise": {
-          "changed_ratio": 0.01588,
-          "mae": 0.644
+          "changed_ratio": 0.06093,
+          "mae": 3.735
         },
         "look_left_vs_right": {
-          "changed_ratio": 0.00701,
-          "mae": 0.35
+          "changed_ratio": 0.01487,
+          "mae": 0.707
         },
         "neutral_vs_look_down": {
-          "changed_ratio": 0.00629,
-          "mae": 0.305
+          "changed_ratio": 0.01287,
+          "mae": 0.676
+        },
+        "neutral_vs_happy_eyes": {
+          "changed_ratio": 0.02918,
+          "mae": 1.994
+        },
+        "neutral_vs_wide_eyes": {
+          "changed_ratio": 0.03576,
+          "mae": 2.376
         }
       },
       "pose_metrics": {
+        "neutral_vs_head_tilt": {
+          "changed_ratio": 0.10142,
+          "mae": 6.563
+        },
         "neutral_vs_arms_up": {
           "changed_ratio": 0.06817,
           "mae": 3.666

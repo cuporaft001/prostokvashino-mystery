@@ -73,8 +73,9 @@
         "version": "package23",
         "bone_count": 11,
         "part_count": 11,
+        "helper_bones": [],
         "face_variants": {
-          "eyes": 6,
+          "eyes": 8,
           "brows": 4,
           "mouth": 5
         },
@@ -286,10 +287,13 @@
         "blend_file": "production/actor-rigs/kurochkin/package23_cutout/rig.blend",
         "rig_json": "production/actor-rigs/kurochkin/package23_cutout/rig.json",
         "version": "package23",
-        "bone_count": 5,
+        "bone_count": 6,
         "part_count": 5,
+        "helper_bones": [
+          "neck"
+        ],
         "face_variants": {
-          "eyes": 6,
+          "eyes": 8,
           "brows": 4,
           "mouth": 5
         },
@@ -439,8 +443,9 @@
         "version": "package23",
         "bone_count": 17,
         "part_count": 17,
+        "helper_bones": [],
         "face_variants": {
-          "eyes": 6,
+          "eyes": 8,
           "brows": 4,
           "mouth": 5
         },
@@ -518,8 +523,14 @@
         "version": "package23",
         "bone_count": 20,
         "part_count": 16,
+        "helper_bones": [
+          "bicycle.crank",
+          "bicycle.pedal.L",
+          "bicycle.pedal.R",
+          "bicycle.root"
+        ],
         "face_variants": {
-          "eyes": 6,
+          "eyes": 8,
           "brows": 4,
           "mouth": 5
         },
@@ -597,8 +608,9 @@
         "version": "package23",
         "bone_count": 13,
         "part_count": 13,
+        "helper_bones": [],
         "face_variants": {
-          "eyes": 6,
+          "eyes": 8,
           "brows": 4,
           "mouth": 5
         },
@@ -679,8 +691,9 @@
         "version": "package23",
         "bone_count": 19,
         "part_count": 19,
+        "helper_bones": [],
         "face_variants": {
-          "eyes": 6,
+          "eyes": 8,
           "brows": 4,
           "mouth": 5
         },
@@ -761,8 +774,9 @@
         "version": "package23",
         "bone_count": 19,
         "part_count": 19,
+        "helper_bones": [],
         "face_variants": {
-          "eyes": 6,
+          "eyes": 8,
           "brows": 4,
           "mouth": 5
         },
@@ -842,8 +856,9 @@
         "version": "package23",
         "bone_count": 12,
         "part_count": 12,
+        "helper_bones": [],
         "face_variants": {
-          "eyes": 6,
+          "eyes": 8,
           "brows": 4,
           "mouth": 5
         },

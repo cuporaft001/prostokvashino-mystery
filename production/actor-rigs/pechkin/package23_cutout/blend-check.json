@@ -22,9 +22,10 @@
   "bicycle.pedal.L",
   "bicycle.pedal.R"
  ],
- "meshes": 31,
+ "meshes": 33,
  "poses_rendered": [
   "neutral",
+  "head_tilt",
   "arms_out",
   "arms_up",
   "torso_turn",
@@ -32,5 +33,5 @@
   "prop",
   "bicycle"
  ],
- "blend_bytes": 472403
+ "blend_bytes": 476979
 }

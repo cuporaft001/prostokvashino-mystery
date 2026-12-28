@@ -12,10 +12,11 @@
  "poses_rendered": [
   "neutral",
   "head_tilt",
+  "neck_tilt",
   "arms_out",
   "arms_up",
   "torso_turn",
   "prop"
  ],
- "blend_bytes": 386869
+ "blend_bytes": 386828
 }
