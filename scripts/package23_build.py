@@ -289,6 +289,7 @@ def face_layers(actor, face, rgba, head_mask, parts, k, folder):
 POSES = {
     "neutral": {},
     "head_tilt": {"head": 0.22},
+    "neck_tilt": {"neck": -0.18},
     "arms_out": {"upper_arm.L": 0.35, "upper_arm.R": -0.35},
     "arms_up": {"upper_arm.L": 0.9, "forearm.L": 0.4, "upper_arm.R": -0.9, "forearm.R": -0.4},
     "torso_turn": {"torso": 0.1, "head": -0.12},
