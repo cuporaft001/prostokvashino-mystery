@@ -7,7 +7,7 @@
   "upper_arm.L",
   "upper_arm.R"
  ],
- "meshes": 19,
+ "meshes": 20,
  "poses_rendered": [
   "neutral",
   "arms_out",
@@ -15,5 +15,5 @@
   "torso_turn",
   "prop"
  ],
- "blend_bytes": 378831
+ "blend_bytes": 381495
 }

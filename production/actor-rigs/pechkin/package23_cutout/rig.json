@@ -1,0 +1,542 @@
+{
+ "actor": "soviet_pechkin",
+ "canvas": [
+  623,
+  492
+ ],
+ "bones": [
+  {
+   "name": "pelvis",
+   "parent": null,
+   "head": [
+    0.6818181818181819,
+    0.6906873614190687
+   ],
+   "tail": [
+    0.6818181818181819,
+    0.8806263858093126
+   ]
+  },
+  {
+   "name": "torso",
+   "parent": "pelvis",
+   "head": [
+    0.7000000000000001,
+    0.6906873614190687
+   ],
+   "tail": [
+    0.7090909090909091,
+    0.3108093126385809
+   ]
+  },
+  {
+   "name": "head",
+   "parent": "torso",
+   "head": [
+    0.6818181818181819,
+    0.2705192165558019
+   ],
+   "tail": [
+    0.6772727272727272,
+    0.06906873614190688
+   ]
+  },
+  {
+   "name": "upper_arm.L",
+   "parent": "torso",
+   "head": [
+    0.6954545454545454,
+    0.3568551367331855
+   ],
+   "tail": [
+    0.6136363636363636,
+    0.4834811529933481
+   ]
+  },
+  {
+   "name": "forearm.L",
+   "parent": "upper_arm.L",
+   "head": [
+    0.6136363636363636,
+    0.4834811529933481
+   ],
+   "tail": [
+    0.5363636363636364,
+    0.3568551367331855
+   ]
+  },
+  {
+   "name": "hand.L",
+   "parent": "forearm.L",
+   "head": [
+    0.5363636363636364,
+    0.35109940872136
+   ],
+   "tail": [
+    0.5236363636363637,
+    0.1899390243902439
+   ]
+  },
+  {
+   "name": "forearm.R",
+   "parent": "torso",
+   "head": [
+    0.6818181818181819,
+    0.5410384331116038
+   ],
+   "tail": [
+    0.5709090909090909,
+    0.633130081300813
+   ]
+  },
+  {
+   "name": "hand.R",
+   "parent": "forearm.R",
+   "head": [
+    0.5681818181818182,
+    0.633130081300813
+   ],
+   "tail": [
+    0.49818181818181817,
+    0.633130081300813
+   ]
+  },
+  {
+   "name": "bag",
+   "parent": "torso",
+   "head": [
+    0.7727272727272728,
+    0.5352827050997783
+   ],
+   "tail": [
+    0.7454545454545455,
+    0.713710273466371
+   ]
+  },
+  {
+   "name": "shin.L",
+   "parent": "pelvis",
+   "head": [
+    0.6072727272727273,
+    0.8806263858093126
+   ],
+   "tail": [
+    0.6,
+    0.9381836659275684
+   ]
+  },
+  {
+   "name": "foot.L",
+   "parent": "shin.L",
+   "head": [
+    0.6,
+    0.934730229120473
+   ],
+   "tail": [
+    0.5363636363636364,
+    0.9669623059866962
+   ]
+  },
+  {
+   "name": "foot.R",
+   "parent": "pelvis",
+   "head": [
+    0.6863636363636364,
+    0.9094050258684405
+   ],
+   "tail": [
+    0.7272727272727273,
+    0.9784737620103474
+   ]
+  },
+  {
+   "name": "bicycle.frame",
+   "parent": "bicycle.root",
+   "head": [
+    0.5818181818181819,
+    0.8058019216555802
+   ],
+   "tail": [
+    0.7818181818181819,
+    0.7597560975609756
+   ]
+  },
+  {
+   "name": "bicycle.handlebar",
+   "parent": "bicycle.frame",
+   "head": [
+    0.47727272727272735,
+    0.6273743532889875
+   ],
+   "tail": [
+    0.4727272727272727,
+    0.531829268292683
+   ]
+  },
+  {
+   "name": "bicycle.front_wheel",
+   "parent": "bicycle.frame",
+   "head": [
+    0.4090909090909091,
+    0.854150036954915
+   ],
+   "tail": [
+    0.4090909090909091,
+    0.7045011086474501
+   ]
+  },
+  {
+   "name": "bicycle.rear_wheel",
+   "parent": "bicycle.frame",
+   "head": [
+    0.8054545454545454,
+    0.8403362897265336
+   ],
+   "tail": [
+    0.8054545454545454,
+    0.6906873614190687
+   ]
+  },
+  {
+   "name": "bicycle.root",
+   "parent": null,
+   "head": [
+    0.6,
+    0.9899852180339985
+   ],
+   "tail": [
+    0.6,
+    0.8978935698447893
+   ]
+  },
+  {
+   "name": "bicycle.crank",
+   "parent": "bicycle.frame",
+   "head": [
+    0.6045454545454545,
+    0.8345805617147081
+   ],
+   "tail": [
+    0.6045454545454545,
+    0.8806263858093126
+   ]
+  },
+  {
+   "name": "bicycle.pedal.L",
+   "parent": "bicycle.crank",
+   "head": [
+    0.6045454545454545,
+    0.8806263858093126
+   ],
+   "tail": [
+    0.6318181818181818,
+    0.8806263858093126
+   ]
+  },
+  {
+   "name": "bicycle.pedal.R",
+   "parent": "bicycle.crank",
+   "head": [
+    0.6045454545454545,
+    0.7885347376201034
+   ],
+   "tail": [
+    0.6318181818181818,
+    0.7885347376201034
+   ]
+  }
+ ],
+ "parts": [
+  {
+   "name": "pelvis",
+   "file": "pelvis.png",
+   "bone": "pelvis",
+   "bbox_px": [
+    354,
+    305,
+    486,
+    447
+   ],
+   "pivot_px": [
+    424.7727272727273,
+    339.8181818181818
+   ],
+   "depth": -0.02
+  },
+  {
+   "name": "torso",
+   "file": "torso.png",
+   "bone": "torso",
+   "bbox_px": [
+    396,
+    124,
+    506,
+    347
+   ],
+   "pivot_px": [
+    436.1,
+    339.8181818181818
+   ],
+   "depth": -0.024
+  },
+  {
+   "name": "head",
+   "file": "head.png",
+   "bone": "head",
+   "bbox_px": [
+    359,
+    7,
+    463,
+    141
+   ],
+   "pivot_px": [
+    424.7727272727273,
+    133.09545454545454
+   ],
+   "depth": -0.032
+  },
+  {
+   "name": "upper_arm.L",
+   "file": "upper_arm.L.png",
+   "bone": "upper_arm.L",
+   "bbox_px": [
+    378,
+    164,
+    449,
+    256
+   ],
+   "pivot_px": [
+    433.2681818181818,
+    175.57272727272726
+   ],
+   "depth": -0.036000000000000004
+  },
+  {
+   "name": "forearm.L",
+   "file": "forearm.L.png",
+   "bone": "forearm.L",
+   "bbox_px": [
+    313,
+    166,
+    409,
+    256
+   ],
+   "pivot_px": [
+    382.29545454545456,
+    237.87272727272727
+   ],
+   "depth": -0.04
+  },
+  {
+   "name": "hand.L",
+   "file": "hand.L.png",
+   "bone": "hand.L",
+   "bbox_px": [
+    308,
+    88,
+    345,
+    179
+   ],
+   "pivot_px": [
+    334.1545454545455,
+    172.7409090909091
+   ],
+   "depth": -0.044
+  },
+  {
+   "name": "forearm.R",
+   "file": "forearm.R.png",
+   "bone": "forearm.R",
+   "bbox_px": [
+    347,
+    253,
+    451,
+    346
+   ],
+   "pivot_px": [
+    424.7727272727273,
+    266.1909090909091
+   ],
+   "depth": -0.036000000000000004
+  },
+  {
+   "name": "hand.R",
+   "file": "hand.R.png",
+   "bone": "hand.R",
+   "bbox_px": [
+    304,
+    296,
+    364,
+    336
+   ],
+   "pivot_px": [
+    353.97727272727275,
+    311.5
+   ],
+   "depth": -0.044
+  },
+  {
+   "name": "bag",
+   "file": "bag.png",
+   "bone": "bag",
+   "bbox_px": [
+    403,
+    218,
+    531,
+    384
+   ],
+   "pivot_px": [
+    481.40909090909093,
+    263.3590909090909
+   ],
+   "depth": -0.04
+  },
+  {
+   "name": "shin.L",
+   "file": "shin.L.png",
+   "bone": "shin.L",
+   "bbox_px": [
+    360,
+    426,
+    398,
+    471
+   ],
+   "pivot_px": [
+    378.3309090909091,
+    433.2681818181818
+   ],
+   "depth": -0.012
+  },
+  {
+   "name": "foot.L",
+   "file": "foot.L.png",
+   "bone": "foot.L",
+   "bbox_px": [
+    326,
+    451,
+    401,
+    492
+   ],
+   "pivot_px": [
+    373.8,
+    459.8872727272727
+   ],
+   "depth": -0.016
+  },
+  {
+   "name": "foot.R",
+   "file": "foot.R.png",
+   "bone": "foot.R",
+   "bbox_px": [
+    396,
+    440,
+    464,
+    492
+   ],
+   "pivot_px": [
+    427.6045454545455,
+    447.42727272727274
+   ],
+   "depth": -0.016
+  },
+  {
+   "name": "bicycle.frame",
+   "file": "bicycle.frame.png",
+   "bone": "bicycle.frame",
+   "bbox_px": [
+    223,
+    314,
+    563,
+    440
+   ],
+   "pivot_px": [
+    362.4727272727273,
+    396.45454545454544
+   ],
+   "depth": -0.008
+  },
+  {
+   "name": "bicycle.handlebar",
+   "file": "bicycle.handlebar.png",
+   "bone": "bicycle.handlebar",
+   "bbox_px": [
+    242,
+    255,
+    347,
+    336
+   ],
+   "pivot_px": [
+    297.3409090909091,
+    308.66818181818184
+   ],
+   "depth": -0.028
+  },
+  {
+   "name": "bicycle.front_wheel",
+   "file": "bicycle.front_wheel.png",
+   "bone": "bicycle.front_wheel",
+   "bbox_px": [
+    198,
+    343,
+    312,
+    492
+   ],
+   "pivot_px": [
+    254.86363636363637,
+    420.2418181818182
+   ],
+   "depth": -0.0
+  },
+  {
+   "name": "bicycle.rear_wheel",
+   "file": "bicycle.rear_wheel.png",
+   "bone": "bicycle.rear_wheel",
+   "bbox_px": [
+    432,
+    338,
+    573,
+    489
+   ],
+   "pivot_px": [
+    501.79818181818183,
+    413.44545454545454
+   ],
+   "depth": -0.0
+  }
+ ],
+ "faces": {
+  "head_bbox": [
+   359,
+   7,
+   463,
+   141
+  ],
+  "depth": -0.033,
+  "generated": [
+   "eyes/closed",
+   "sclera under moved pupils",
+   "skin under moved brows",
+   "mouth/closed",
+   "mouth/smile",
+   "mouth/open"
+  ],
+  "from_source_pixels": [
+   "pupils",
+   "brow strokes",
+   "mouth/original",
+   "mouth/talk"
+  ]
+ },
+ "limitations": [
+  "Scene source: every mask is a hand contour, not alpha",
+  "Crank and pedals are not visible in the source: bones only, no art",
+  "Wheels are cropped by the image bottom and the rear wheel is partly hidden by coat and bag",
+  "Front wheel is drawn as an ellipse: in-plane rotation is only valid for small tests",
+  "Background may remain between spokes where the fence shows through"
+ ],
+ "checks": {
+  "unassigned_before_nearest_pct": null,
+  "mask_type": "hand_contour",
+  "generated_underlay_px": {}
+ }
+}

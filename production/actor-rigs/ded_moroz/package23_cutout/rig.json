@@ -1,0 +1,355 @@
+{
+ "actor": "ded_moroz",
+ "canvas": [
+  580,
+  1085
+ ],
+ "bones": [
+  {
+   "name": "torso",
+   "parent": null,
+   "head": [
+    0.5430952194357367,
+    0.5622090909090908
+   ],
+   "tail": [
+    0.5430952194357367,
+    0.8295
+   ]
+  },
+  {
+   "name": "head",
+   "parent": "torso",
+   "head": [
+    0.5430952194357367,
+    0.14746363636363638
+   ],
+   "tail": [
+    0.5430952194357367,
+    0.27649999999999997
+   ]
+  },
+  {
+   "name": "hat",
+   "parent": "head",
+   "head": [
+    0.5086235109717868,
+    0.06451818181818181
+   ],
+   "tail": [
+    0.5603395768025078,
+    0.004609090909090909
+   ]
+  },
+  {
+   "name": "beard",
+   "parent": "head",
+   "head": [
+    0.5603395768025078,
+    0.2350272727272727
+   ],
+   "tail": [
+    0.5603395768025078,
+    0.4055272727272727
+   ]
+  },
+  {
+   "name": "upper_arm.L",
+   "parent": "torso",
+   "head": [
+    0.267253526645768,
+    0.3548454545454545
+   ],
+   "tail": [
+    0.1465600313479624,
+    0.4608272727272727
+   ]
+  },
+  {
+   "name": "hand.L",
+   "parent": "upper_arm.L",
+   "head": [
+    0.1379378526645768,
+    0.44699999999999995
+   ],
+   "tail": [
+    0.11207131661442006,
+    0.4930909090909091
+   ]
+  },
+  {
+   "name": "upper_arm.R",
+   "parent": "torso",
+   "head": [
+    0.8534426332288401,
+    0.3594545454545454
+   ],
+   "tail": [
+    0.9568917711598744,
+    0.4608272727272727
+   ]
+  },
+  {
+   "name": "hand.R",
+   "parent": "upper_arm.R",
+   "head": [
+    0.9051757053291536,
+    0.44699999999999995
+   ],
+   "tail": [
+    0.9741361285266457,
+    0.47926363636363645
+   ]
+  },
+  {
+   "name": "boot.L",
+   "parent": "torso",
+   "head": [
+    0.3620804858934169,
+    0.9124454545454546
+   ],
+   "tail": [
+    0.3017252351097178,
+    0.9769545454545454
+   ]
+  },
+  {
+   "name": "boot.R",
+   "parent": "torso",
+   "head": [
+    0.6982774294670846,
+    0.9124454545454546
+   ],
+   "tail": [
+    0.7844992163009404,
+    0.9769545454545454
+   ]
+  },
+  {
+   "name": "staff",
+   "parent": "hand.L",
+   "head": [
+    0.12067648902821314,
+    0.4608272727272727
+   ],
+   "tail": [
+    0.11207131661442006,
+    0.09216363636363635
+   ]
+  }
+ ],
+ "parts": [
+  {
+   "name": "torso",
+   "file": "torso.png",
+   "bone": "torso",
+   "bbox_px": [
+    52,
+    300,
+    573,
+    962
+   ],
+   "pivot_px": [
+    314.9952272727273,
+    609.9968636363635
+   ],
+   "depth": -0.008
+  },
+  {
+   "name": "head",
+   "file": "head.png",
+   "bone": "head",
+   "bbox_px": [
+    167,
+    5,
+    480,
+    331
+   ],
+   "pivot_px": [
+    314.9952272727273,
+    159.99804545454546
+   ],
+   "depth": -0.024
+  },
+  {
+   "name": "hat",
+   "file": "hat.png",
+   "bone": "hat",
+   "bbox_px": [
+    198,
+    0,
+    386,
+    125
+   ],
+   "pivot_px": [
+    295.00163636363635,
+    70.00222727272727
+   ],
+   "depth": -0.036000000000000004
+  },
+  {
+   "name": "beard",
+   "file": "beard.png",
+   "bone": "beard",
+   "bbox_px": [
+    210,
+    145,
+    440,
+    466
+   ],
+   "pivot_px": [
+    324.9969545454545,
+    255.00459090909087
+   ],
+   "depth": -0.032
+  },
+  {
+   "name": "upper_arm.L",
+   "file": "upper_arm.L.png",
+   "bone": "upper_arm.L",
+   "bbox_px": [
+    61,
+    270,
+    255,
+    555
+   ],
+   "pivot_px": [
+    155.00704545454545,
+    385.00731818181816
+   ],
+   "depth": -0.016
+  },
+  {
+   "name": "hand.L",
+   "file": "hand.L.png",
+   "bone": "hand.L",
+   "bbox_px": [
+    61,
+    420,
+    151,
+    575
+   ],
+   "pivot_px": [
+    80.00395454545455,
+    484.99499999999995
+   ],
+   "depth": -0.024
+  },
+  {
+   "name": "upper_arm.R",
+   "file": "upper_arm.R.png",
+   "bone": "upper_arm.R",
+   "bbox_px": [
+    410,
+    262,
+    580,
+    555
+   ],
+   "pivot_px": [
+    494.99672727272724,
+    390.00818181818175
+   ],
+   "depth": -0.016
+  },
+  {
+   "name": "hand.R",
+   "file": "hand.R.png",
+   "bone": "hand.R",
+   "bbox_px": [
+    465,
+    420,
+    578,
+    552
+   ],
+   "pivot_px": [
+    525.0019090909091,
+    484.99499999999995
+   ],
+   "depth": -0.024
+  },
+  {
+   "name": "boot.L",
+   "file": "boot.L.png",
+   "bone": "boot.L",
+   "bbox_px": [
+    67,
+    920,
+    297,
+    1084
+   ],
+   "pivot_px": [
+    210.00668181818182,
+    990.0033181818181
+   ],
+   "depth": -0.02
+  },
+  {
+   "name": "boot.R",
+   "file": "boot.R.png",
+   "bone": "boot.R",
+   "bbox_px": [
+    291,
+    920,
+    530,
+    1085
+   ],
+   "pivot_px": [
+    405.0009090909091,
+    990.0033181818181
+   ],
+   "depth": -0.02
+  },
+  {
+   "name": "staff",
+   "file": "staff.png",
+   "bone": "staff",
+   "bbox_px": [
+    0,
+    55,
+    138,
+    521
+   ],
+   "pivot_px": [
+    69.99236363636362,
+    499.9975909090909
+   ],
+   "depth": -0.048
+  }
+ ],
+ "faces": {
+  "head_bbox": [
+   167,
+   5,
+   480,
+   331
+  ],
+  "depth": -0.025,
+  "generated": [
+   "eyes/closed",
+   "sclera under moved pupils",
+   "skin under moved brows",
+   "mouth/closed",
+   "mouth/smile",
+   "mouth/open"
+  ],
+  "from_source_pixels": [
+   "pupils",
+   "brow strokes",
+   "mouth/original",
+   "mouth/talk"
+  ]
+ },
+ "limitations": [
+  "Single frontal pose only; no side/back views supplied.",
+  "Arms and hands are partially occluded by the staff and robe; cutouts are conservative draft masks.",
+  "Legs are mostly hidden under the robe; only boots are independently segmented.",
+  "Facial variants are generated overlays, not original animation cels."
+ ],
+ "checks": {
+  "unassigned_before_nearest_pct": 4.89,
+  "mask_type": "alpha_and_polygons",
+  "generated_underlay_px": {
+   "torso": 65263
+  }
+ }
+}

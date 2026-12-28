@@ -1,0 +1,28 @@
+{
+ "reopened": true,
+ "bones": [
+  "pelvis",
+  "torso",
+  "head",
+  "cap",
+  "upper_arm.L",
+  "forearm.L",
+  "hand.L",
+  "box",
+  "hand.R",
+  "shin.L",
+  "foot.L",
+  "shin.R",
+  "foot.R"
+ ],
+ "meshes": 28,
+ "poses_rendered": [
+  "neutral",
+  "arms_out",
+  "arms_up",
+  "torso_turn",
+  "legs_bent",
+  "prop"
+ ],
+ "blend_bytes": 367951
+}

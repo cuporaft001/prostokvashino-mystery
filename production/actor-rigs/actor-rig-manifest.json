@@ -66,7 +66,20 @@
           "warm_recovery"
         ]
       },
-      "validation": "source artwork retained; skeletal body mesh and face overlay controls generated; visual review required"
+      "validation": "source artwork retained; skeletal body mesh and face overlay controls generated; visual review required",
+      "package23_cutout": {
+        "blend_file": "production/actor-rigs/ded_moroz/package23_cutout/rig.blend",
+        "rig_json": "production/actor-rigs/ded_moroz/package23_cutout/rig.json",
+        "version": "package23",
+        "bone_count": 11,
+        "part_count": 11,
+        "face_variants": {
+          "eyes": 6,
+          "brows": 4,
+          "mouth": 5
+        },
+        "visual_qa": "passed"
+      }
     },
     {
       "actor": "fyodor",
@@ -268,7 +281,20 @@
           "warm_recovery"
         ]
       },
-      "validation": "source artwork retained; skeletal body mesh and face overlay controls generated; visual review required"
+      "validation": "source artwork retained; skeletal body mesh and face overlay controls generated; visual review required",
+      "package23_cutout": {
+        "blend_file": "production/actor-rigs/kurochkin/package23_cutout/rig.blend",
+        "rig_json": "production/actor-rigs/kurochkin/package23_cutout/rig.json",
+        "version": "package23",
+        "bone_count": 5,
+        "part_count": 5,
+        "face_variants": {
+          "eyes": 6,
+          "brows": 4,
+          "mouth": 5
+        },
+        "visual_qa": "passed"
+      }
     },
     {
       "actor": "matroskin",
@@ -406,7 +432,20 @@
           "warm_recovery"
         ]
       },
-      "validation": "source artwork retained; skeletal body mesh and face overlay controls generated; visual review required"
+      "validation": "source artwork retained; skeletal body mesh and face overlay controls generated; visual review required",
+      "package23_cutout": {
+        "blend_file": "production/actor-rigs/matroskin_modern/package23_cutout/rig.blend",
+        "rig_json": "production/actor-rigs/matroskin_modern/package23_cutout/rig.json",
+        "version": "package23",
+        "bone_count": 17,
+        "part_count": 17,
+        "face_variants": {
+          "eyes": 6,
+          "brows": 4,
+          "mouth": 5
+        },
+        "visual_qa": "passed"
+      }
     },
     {
       "actor": "pechkin",
@@ -472,7 +511,20 @@
           "warm_recovery"
         ]
       },
-      "validation": "source artwork retained; skeletal body mesh and face overlay controls generated; visual review required"
+      "validation": "source artwork retained; skeletal body mesh and face overlay controls generated; visual review required",
+      "package23_cutout": {
+        "blend_file": "production/actor-rigs/pechkin/package23_cutout/rig.blend",
+        "rig_json": "production/actor-rigs/pechkin/package23_cutout/rig.json",
+        "version": "package23",
+        "bone_count": 20,
+        "part_count": 16,
+        "face_variants": {
+          "eyes": 6,
+          "brows": 4,
+          "mouth": 5
+        },
+        "visual_qa": "passed"
+      }
     },
     {
       "actor": "pechkin_modern",
@@ -538,7 +590,20 @@
           "warm_recovery"
         ]
       },
-      "validation": "source artwork retained; skeletal body mesh and face overlay controls generated; visual review required"
+      "validation": "source artwork retained; skeletal body mesh and face overlay controls generated; visual review required",
+      "package23_cutout": {
+        "blend_file": "production/actor-rigs/pechkin_modern/package23_cutout/rig.blend",
+        "rig_json": "production/actor-rigs/pechkin_modern/package23_cutout/rig.json",
+        "version": "package23",
+        "bone_count": 13,
+        "part_count": 13,
+        "face_variants": {
+          "eyes": 6,
+          "brows": 4,
+          "mouth": 5
+        },
+        "visual_qa": "passed"
+      }
     },
     {
       "actor": "sharik",
@@ -607,7 +672,20 @@
           "warm_recovery"
         ]
       },
-      "validation": "source artwork retained; skeletal body mesh and face overlay controls generated; visual review required"
+      "validation": "source artwork retained; skeletal body mesh and face overlay controls generated; visual review required",
+      "package23_cutout": {
+        "blend_file": "production/actor-rigs/sharik/package23_cutout/rig.blend",
+        "rig_json": "production/actor-rigs/sharik/package23_cutout/rig.json",
+        "version": "package23",
+        "bone_count": 19,
+        "part_count": 19,
+        "face_variants": {
+          "eyes": 6,
+          "brows": 4,
+          "mouth": 5
+        },
+        "visual_qa": "passed"
+      }
     },
     {
       "actor": "sharik_modern",
@@ -676,7 +754,20 @@
           "warm_recovery"
         ]
       },
-      "validation": "source artwork retained; skeletal body mesh and face overlay controls generated; visual review required"
+      "validation": "source artwork retained; skeletal body mesh and face overlay controls generated; visual review required",
+      "package23_cutout": {
+        "blend_file": "production/actor-rigs/sharik_modern/package23_cutout/rig.blend",
+        "rig_json": "production/actor-rigs/sharik_modern/package23_cutout/rig.json",
+        "version": "package23",
+        "bone_count": 19,
+        "part_count": 19,
+        "face_variants": {
+          "eyes": 6,
+          "brows": 4,
+          "mouth": 5
+        },
+        "visual_qa": "passed"
+      }
     },
     {
       "actor": "snegurochka",
@@ -744,10 +835,23 @@
           "warm_recovery"
         ]
       },
-      "validation": "source artwork retained; skeletal body mesh and face overlay controls generated; visual review required"
+      "validation": "source artwork retained; skeletal body mesh and face overlay controls generated; visual review required",
+      "package23_cutout": {
+        "blend_file": "production/actor-rigs/snegurochka/package23_cutout/rig.blend",
+        "rig_json": "production/actor-rigs/snegurochka/package23_cutout/rig.json",
+        "version": "package23",
+        "bone_count": 12,
+        "part_count": 12,
+        "face_variants": {
+          "eyes": 6,
+          "brows": 4,
+          "mouth": 5
+        },
+        "visual_qa": "passed"
+      }
     }
   ],
-  "status": "generated",
+  "status": "generated_with_package23_cutout_integration",
   "expected_actors": [
     "fyodor",
     "matroskin",
@@ -765,5 +869,5 @@
   "last_build_requested": [
     "snegurochka"
   ],
-  "note": "Current artwork is a single textured mesh with skeletal deformation; independent limb cutout layers are not yet present. Visual review and layer-separation work are required before production use."
+  "note": "Package 2-3 cutout rigs are integrated as versioned package23_cutout assets for the eight listed actors. The prior actor rig files are preserved. package23_cutout visual QA checks generated expression and pose renders; final artistic acceptance of seams and extreme deformations remains a manual review."
 }

@@ -14,7 +14,7 @@
   "boot.L",
   "boot.R"
  ],
- "meshes": 26,
+ "meshes": 27,
  "poses_rendered": [
   "neutral",
   "arms_out",
@@ -22,5 +22,5 @@
   "torso_turn",
   "prop"
  ],
- "blend_bytes": 872340
+ "blend_bytes": 879514
 }
