@@ -1,138 +1,119 @@
 {
-  "status": "fish_audio_dynamic_russian_cast",
-  "policy": "Select distinct public Fish Audio voices tagged Russian and licensed=true. Do not clone or imitate original cartoon actors.",
+  "status": "fixed_fish_audio_reference_cast",
+  "provider": "Fish Audio API",
+  "policy": "Use the user-provided reference_id values exactly. Do not search for substitute voices or clone actors. Keep the hooded presenter on FISH_REFERENCE_ID.",
   "roles": [
     {
-      "role": "hooded_presenter",
-      "gender": "male",
-      "age": [
-        "middle_aged",
-        "old"
-      ],
-      "tags": [
-        "narration",
-        "deep",
-        "serious",
-        "authoritative"
-      ],
-      "sample": "В каждой истории есть начало. Но иногда главное скрывается не в начале, а в том, что осталось за кадром.",
-      "direction": "Низкий ровный баритон, сдержанная загадочность, чёткие паузы."
-    },
-    {
-      "role": "fyodor",
-      "gender": "male",
-      "age": [
-        "young"
-      ],
-      "tags": [
-        "young",
-        "thoughtful",
-        "warm",
-        "conversational"
-      ],
-      "sample": "Я не хочу, чтобы всё это осталось ещё одной загадкой. Мы должны разобраться вместе.",
-      "direction": "Молодой естественный голос, искренность, лёгкая тревога."
-    },
-    {
-      "role": "matroskin",
-      "gender": "male",
-      "age": [
-        "middle_aged",
-        "old"
-      ],
-      "tags": [
-        "calm",
-        "dry",
-        "confident",
-        "low"
-      ],
-      "sample": "Давайте без догадок. Сначала проверим факты, потом будем делать выводы.",
-      "direction": "Сдержанный средний-низкий тембр, сухая ирония, точная дикция."
-    },
-    {
-      "role": "sharik",
-      "gender": "male",
-      "age": [
-        "young",
-        "middle_aged"
-      ],
-      "tags": [
-        "friendly",
-        "energetic",
-        "curious",
-        "conversational"
-      ],
-      "sample": "А вдруг это не совпадение? Я могу проверить прямо сейчас!",
-      "direction": "Живой дружелюбный голос, любопытство и быстрая реакция."
-    },
-    {
-      "role": "pechkin",
-      "gender": "male",
-      "age": [
-        "middle_aged",
-        "old"
-      ],
-      "tags": [
-        "raspy",
-        "serious",
-        "grumpy",
-        "authoritative"
-      ],
-      "sample": "Я, между прочим, человек при исполнении. И вопросы у меня имеются.",
-      "direction": "Мужской голос с фактурой, официальная сухость и лёгкое ворчание."
-    },
-    {
-      "role": "kurochkin",
-      "gender": "male",
-      "age": [
-        "middle_aged",
-        "old"
-      ],
-      "tags": [
-        "low",
-        "reserved",
-        "serious",
-        "dramatic"
-      ],
-      "sample": "Некоторые письма лучше было не доставлять. Но теперь уже поздно.",
-      "direction": "Собранный мужской тембр, настороженность, низкая эмоциональная температура."
-    },
-    {
       "role": "ded_moroz",
-      "gender": "male",
-      "age": [
-        "old",
-        "middle_aged"
-      ],
-      "tags": [
-        "deep",
-        "warm",
-        "wise",
-        "calm"
-      ],
+      "label": "Дед Мороз",
+      "reference_id": "fae6fa8fee9343049eecc1a1ffcb2acb",
       "sample": "Чудо не появляется из пустоты. Иногда за ним стоит целая жизнь.",
       "direction": "Низкий зрелый тембр, тепло и спокойный авторитет."
     },
     {
       "role": "snegurochka",
-      "gender": "female",
-      "age": [
-        "young",
-        "middle_aged"
-      ],
-      "tags": [
-        "gentle",
-        "warm",
-        "clear",
-        "friendly"
-      ],
+      "label": "Снегурочка",
+      "reference_id": "2eb9b052af124e0c9b2572df8d09a25b",
       "sample": "Даже самая долгая зима заканчивается. Важно только не потерять надежду.",
       "direction": "Мягкий светлый тембр, ясная дикция, сочувствие без слащавости."
+    },
+    {
+      "role": "sharik_soviet",
+      "label": "Шарик — советский",
+      "reference_id": "305b9e20971b46d986ec4d799e9de154",
+      "sample": "А вдруг это не совпадение? Я могу проверить прямо сейчас!",
+      "direction": "Живой дружелюбный голос, любопытство и быстрая реакция."
+    },
+    {
+      "role": "sharik_modern",
+      "label": "Шарик — современный",
+      "reference_id": "305b9e20971b46d986ec4d799e9de154",
+      "sample": "А вдруг это не совпадение? Я могу проверить прямо сейчас!",
+      "direction": "Живой дружелюбный голос, любопытство и быстрая реакция."
+    },
+    {
+      "role": "pechkin_modern",
+      "label": "Печкин — современный",
+      "reference_id": "bccc9000da09470f9cd815f2b0abc153",
+      "sample": "Я, между прочим, человек при исполнении. И вопросы у меня имеются.",
+      "direction": "Фактурный голос, официальная сухость и лёгкое ворчание."
+    },
+    {
+      "role": "pechkin_soviet",
+      "label": "Печкин — советский",
+      "reference_id": "cc7bd490fac14e4391dd3789f8e829b4",
+      "sample": "Я, между прочим, человек при исполнении. И вопросы у меня имеются.",
+      "direction": "Фактурный голос, официальная сухость и лёгкое ворчание."
+    },
+    {
+      "role": "matroskin_soviet",
+      "label": "Матроскин — советский",
+      "reference_id": "a459f00c3d2f436dab2df2dae67bd6df",
+      "sample": "Давайте без догадок. Сначала проверим факты, потом будем делать выводы.",
+      "direction": "Сдержанный средний-низкий тембр, сухая ирония, точная дикция."
+    },
+    {
+      "role": "matroskin_modern",
+      "label": "Матроскин — современный",
+      "reference_id": "2ad256e4dce8415285be18722703287a",
+      "sample": "Давайте без догадок. Сначала проверим факты, потом будем делать выводы.",
+      "direction": "Сдержанный средний-низкий тембр, сухая ирония, точная дикция."
+    },
+    {
+      "role": "fyodor_soviet",
+      "label": "Дядя Фёдор — советский",
+      "reference_id": "2f5e2a0e3b20424686d7b7e9f79c7ed1",
+      "sample": "Я не хочу, чтобы всё это осталось ещё одной загадкой. Мы должны разобраться вместе.",
+      "direction": "Молодой естественный голос, искренность, лёгкая тревога."
+    },
+    {
+      "role": "fyodor_modern",
+      "label": "Дядя Фёдор — современный",
+      "reference_id": "2f5e2a0e3b20424686d7b7e9f79c7ed1",
+      "sample": "Я не хочу, чтобы всё это осталось ещё одной загадкой. Мы должны разобраться вместе.",
+      "direction": "Молодой естественный голос, искренность, лёгкая тревога."
+    }
+  ],
+  "emotion_presets": [
+    {
+      "name": "neutral",
+      "tag": "[neutral, natural conversational delivery]",
+      "description": "Естественная нейтральная реплика."
+    },
+    {
+      "name": "joy",
+      "tag": "[happy, warmly excited, smiling voice]",
+      "description": "Радость и воодушевление."
+    },
+    {
+      "name": "sadness",
+      "tag": "[sad, subdued, with a slight tremble]",
+      "description": "Грусть и сдержанная печаль."
+    },
+    {
+      "name": "anger",
+      "tag": "[angry, firm, controlled intensity]",
+      "description": "Раздражение и твёрдость без крика."
+    },
+    {
+      "name": "fear",
+      "tag": "[worried, tense, cautious, with short pauses]",
+      "description": "Тревога и настороженность."
+    },
+    {
+      "name": "surprise",
+      "tag": "[surprised, quick intake of breath, rising intonation]",
+      "description": "Удивление и эмоциональная реакция."
+    },
+    {
+      "name": "whisper",
+      "tag": "[whispering, intimate, suspenseful]",
+      "description": "Шёпот для напряжённых сцен."
     }
   ],
   "notes": [
-    "Voice IDs are resolved at build time from the authenticated Fish Audio public voice catalogue.",
-    "Only voices with the public Russian language tag and licensed=true are eligible.",
-    "If the API key lacks models:read or the catalogue has too few licensed Russian profiles, the build records that limitation and still generates the main narration with FISH_REFERENCE_ID."
+    "Sharik Soviet/modern share the exact same reference_id, as supplied by the user.",
+    "Fyodor Soviet/modern share the exact same reference_id, as supplied by the user.",
+    "Character emotion auditions are generated as separate files. The current screenplay film assembler still uses the narrator track only until character dialogue is explicitly integrated into scene timelines."
   ]
 }
