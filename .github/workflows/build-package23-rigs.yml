@@ -34,13 +34,17 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Install image and rig dependencies
+      - name: Install Blender and OpenGL runtime
+        timeout-minutes: 8
         run: |
-          sudo apt-get update
-          sudo apt-get install -y blender libegl1 libgl1 libgl1-mesa-dri
-          python -m pip install --upgrade pip
-          python -m pip install pillow numpy opencv-python-headless
+          sudo apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 update
+          sudo DEBIAN_FRONTEND=noninteractive apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 install --no-install-recommends -y blender libegl1 libgl1 libgl1-mesa-dri
           blender --version
+      - name: Install Python image-processing dependencies
+        timeout-minutes: 5
+        run: |
+          python -m pip install --retries 3 --timeout 30 --upgrade pip
+          python -m pip install --retries 3 --timeout 30 pillow numpy opencv-python-headless
       - name: Generate review maps from untouched source plates
         run: python scripts/package23_review_maps.py
       - name: Segment all eight actors from annotated masks
