@@ -19,7 +19,7 @@
   },
   {
    "name": "head",
-   "parent": "torso",
+   "parent": "neck",
    "head": [
     0.5090909090909091,
     0.4271028037383177
@@ -63,6 +63,18 @@
    "tail": [
     0.8363636363636363,
     0.9318606627017841
+   ]
+  },
+  {
+   "name": "neck",
+   "parent": "torso",
+   "head": [
+    0.5090909090909091,
+    0.6018266779949023
+   ],
+   "tail": [
+    0.5090909090909091,
+    0.4271028037383177
    ]
   }
  ],
@@ -158,6 +170,8 @@
   "depth": -0.017,
   "generated": [
    "eyes/closed",
+   "eyes/happy",
+   "eyes/wide",
    "sclera under moved pupils",
    "skin under moved brows",
    "mouth/closed",

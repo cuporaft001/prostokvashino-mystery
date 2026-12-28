@@ -56,11 +56,11 @@ No VM guests are running outdated hypervisor (qemu) binaries on this host.
 
 $ blender --background --factory-startup --python-exit-code 1 --python
 exit=0
-png'
-05:28.706  render           | Saved: '/home/runner/work/prostokvashino-mystery/prostokvashino-mystery/production/assets/characters/rigging/previews/package23/rigs/snegurochka/renders/face_look_left.png'
-05:31.564  render           | Saved: '/home/runner/work/prostokvashino-mystery/prostokvashino-mystery/production/assets/characters/rigging/previews/package23/rigs/snegurochka/renders/face_look_right.png'
-05:34.245  render           | Saved: '/home/runner/work/prostokvashino-mystery/prostokvashino-mystery/production/assets/characters/rigging/previews/package23/rigs/snegurochka/renders/face_talk.png'
-05:34.252  blend            | Read blend: "/home/runner/work/prostokvashino-mystery/prostokvashino-mystery/production/assets/characters/rigging/previews/package23/rigs/snegurochka/snegurochka.blend"
+look_down.png'
+06:15.629  render           | Saved: '/home/runner/work/prostokvashino-mystery/prostokvashino-mystery/production/assets/characters/rigging/previews/package23/rigs/snegurochka/renders/face_happy.png'
+06:18.065  render           | Saved: '/home/runner/work/prostokvashino-mystery/prostokvashino-mystery/production/assets/characters/rigging/previews/package23/rigs/snegurochka/renders/face_wide.png'
+06:20.506  render           | Saved: '/home/runner/work/prostokvashino-mystery/prostokvashino-mystery/production/assets/characters/rigging/previews/package23/rigs/snegurochka/renders/face_talk.png'
+06:20.513  blend            | Read blend: "/home/runner/work/prostokvashino-mystery/prostokvashino-mystery/production/assets/characters/rigging/previews/package23/rigs/snegurochka/snegurochka.blend"
 Info: Saved as "soviet_sharik.blend"
 Info: Saved as "modern_sharik.blend"
 Info: Saved as "modern_matroskin.blend"
@@ -74,7 +74,7 @@ Blender 5.0.1
 
 Blender quit
 
-/home/runner/work/prostokvashino-mystery/prostokvashino-mystery/scripts/package23_build.py:293: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+/home/runner/work/prostokvashino-mystery/prostokvashino-mystery/scripts/package23_build.py:362: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
   scene.world.use_nodes = True
 
 $ /usr/bin/python /home/runner/work/prostokvashino-mystery/prostokvashino-mystery/scripts/package23_build.py sheets

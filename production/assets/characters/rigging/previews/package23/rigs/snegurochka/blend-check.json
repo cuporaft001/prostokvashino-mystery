@@ -14,13 +14,14 @@
   "boot.L",
   "boot.R"
  ],
- "meshes": 27,
+ "meshes": 29,
  "poses_rendered": [
   "neutral",
+  "head_tilt",
   "arms_out",
   "arms_up",
   "torso_turn",
   "prop"
  ],
- "blend_bytes": 879514
+ "blend_bytes": 888561
 }

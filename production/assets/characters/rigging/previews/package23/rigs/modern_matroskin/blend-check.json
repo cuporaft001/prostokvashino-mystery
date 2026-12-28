@@ -19,14 +19,15 @@
   "shin.R",
   "foot.R"
  ],
- "meshes": 32,
+ "meshes": 34,
  "poses_rendered": [
   "neutral",
+  "head_tilt",
   "arms_out",
   "arms_up",
   "torso_turn",
   "legs_bent",
   "tail"
  ],
- "blend_bytes": 315767
+ "blend_bytes": 322671
 }
