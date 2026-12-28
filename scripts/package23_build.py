@@ -15,7 +15,19 @@ sys.path.insert(0, str(ROOT / "scripts"))
 ACTORS = ["soviet_sharik", "modern_sharik", "modern_matroskin", "modern_pechkin",
           "kurochkin", "soviet_pechkin", "ded_moroz", "snegurochka"]
 EMOTIONS = {"neutral": (0, 0, 0), "joy": (0, 1, 2), "surprise": (3, 1, 3), "sad": (0, 3, 1), "annoyed": (0, 2, 1)}
-VARIANTS = {"eyes": ["open", "closed", "look_left", "look_up", "look_right"],
+# Santa's moustache and beard visually hide small mouth-only changes. For him,
+# joy uses a laughing blink and sadness uses a downward gaze so both states read
+# at the small final render size without falsifying the underlying artwork.
+EMOTION_OVERRIDES = {
+    "ded_moroz": {
+        "neutral": (0, 0, 0),
+        "joy": (1, 1, 2),
+        "surprise": (3, 1, 3),
+        "sad": (5, 3, 1),
+        "annoyed": (0, 2, 1),
+    }
+}
+VARIANTS = {"eyes": ["open", "closed", "look_left", "look_up", "look_right", "look_down"],
             "brows": ["neutral", "up", "frown", "sad"],
             "mouth": ["original", "closed", "smile", "open", "talk"]}
 
@@ -159,7 +171,7 @@ def face_layers(actor, face, rgba, head_mask, parts, k, folder):
         closed[ellipse(e, 2) > 0] = ring_colour(e)
         cv2.ellipse(closed, (s(e[0]), s(e[1])), (s(e[2]), max(2, s(e[3] * 0.35))), 0, 10, 170, ink, thick, cv2.LINE_AA)
     save("eyes", "closed", closed, area)
-    for name, (dx, dy) in {"look_left": (-1, 0), "look_up": (0, -1), "look_right": (1, 0)}.items():
+    for name, (dx, dy) in {"look_left": (-1, 0), "look_up": (0, -1), "look_right": (1, 0), "look_down": (0, 1)}.items():
         image = rgb.copy()
         for e, p in zip(eyes, pupils):
             pm = ellipse([p[0], p[1], p[2], p[2]], 1) & ellipse(e)
@@ -255,23 +267,26 @@ def blender(actor):
     for part in cfg["parts"]:
         base.make_sprite(actor, part, arm, w, h, scale)
     head = arm.pose.bones["head"]
-    for i, prop in enumerate(("eyes", "brows", "mouth", "emotion")):
+    emotion_map = EMOTION_OVERRIDES.get(actor, EMOTIONS)
+    for prop in ("eyes", "brows", "mouth", "emotion"):
         head[prop] = -1 if prop == "emotion" else 0
-        head.id_properties_ui(prop).update(min=-1 if prop == "emotion" else 0, max=4)
-    head["help"] = "emotion: -1 manual, 0 neutral, 1 joy, 2 surprise, 3 sad, 4 annoyed"
+        max_value = (len(VARIANTS[prop]) - 1) if prop in VARIANTS else (len(emotion_map) - 1)
+        head.id_properties_ui(prop).update(min=-1 if prop == "emotion" else 0, max=max_value)
+    head["help"] = "emotion: -1 manual, 0 neutral, 1 joy, 2 surprise, 3 sad, 4 annoyed; eye_index 5=look_down"
     faces = cfg["faces"]
     for slot, group in enumerate(("eyes", "brows", "mouth")):
         for index, name in enumerate(VARIANTS[group]):
             obj = base.make_sprite(actor, {"name": f"face_{group}_{name}", "file": f"face/{group}/{name}.png", "bone": "head",
                                            "bbox_px": faces["head_bbox"], "depth": faces["depth"] - slot * 0.0002}, arm, w, h, scale)
             manual = f"(emotion < 0 and {group} != {index})"
-            preset = [f"(emotion == {n} and {int(v[slot] != index)} == 1)" for n, v in enumerate(EMOTIONS.values())]
+            preset = [f"(emotion == {n} and {int(v[slot] != index)} == 1)" for n, v in enumerate(emotion_map.values())]
             for attr in ("hide_render", "hide_viewport"):
                 drv = obj.driver_add(attr).driver
                 drv.type = "SCRIPTED"
                 for var_name in (group, "emotion"):
                     var = drv.variables.new()
                     var.name = var_name
+                    var.type = "SINGLE_PROP"
                     var.targets[0].id = arm
                     var.targets[0].data_path = f'pose.bones["head"]["{var_name}"]'
                 drv.expression = " or ".join([manual] + preset)
@@ -319,9 +334,9 @@ def blender(actor):
             continue
         shot("pose_" + name, pose, (0, 0, 0, -1))
         tested.append(name)
-    for number, name in enumerate(EMOTIONS):
+    for number, name in enumerate(emotion_map):
         shot("face_" + name, {}, (0, 0, 0, number))
-    for name, face in {"blink": (1, 0, 0, -1), "look_left": (2, 0, 0, -1), "look_right": (4, 0, 0, -1), "talk": (0, 0, 4, -1)}.items():
+    for name, face in {"blink": (1, 0, 0, -1), "look_left": (2, 0, 0, -1), "look_right": (4, 0, 0, -1), "look_down": (5, 0, 0, -1), "talk": (0, 0, 4, -1)}.items():
         shot("face_" + name, {}, face)
     for pb in arm.pose.bones:
         pb.rotation_euler = (0, 0, 0)
