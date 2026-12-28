@@ -24,7 +24,7 @@ ACTOR_MAP = {
     "snegurochka": "snegurochka",
 }
 FACE_VARIANTS = {
-    "eyes": ["open", "closed", "look_left", "look_up", "look_right"],
+    "eyes": ["open", "closed", "look_left", "look_up", "look_right", "look_down"],
     "brows": ["neutral", "up", "frown", "sad"],
     "mouth": ["original", "closed", "smile", "open", "talk"],
 }
@@ -100,7 +100,7 @@ def main():
         renders = src / "renders"
         for name in ("pose_neutral", "pose_arms_up", "pose_torso_turn",
                      "face_neutral", "face_blink", "face_look_left",
-                     "face_look_right", "face_joy", "face_sad", "face_surprise"):
+                     "face_look_right", "face_look_down", "face_joy", "face_sad", "face_surprise"):
             if not (renders / f"{name}.png").is_file():
                 fail(f"{actor}: missing required render {name}.png")
 
@@ -121,6 +121,13 @@ def main():
         }
         if gaze_ratio < 0.001:
             fail(f"{actor}: left/right gaze variants are visually indistinguishable ({gaze_ratio:.5%})")
+        down_ratio, down_mae = changed_ratio(renders / "face_neutral.png",
+                                             renders / "face_look_down.png", roi)
+        face_metrics["neutral_vs_look_down"] = {
+            "changed_ratio": round(down_ratio, 5), "mae": round(down_mae, 3)
+        }
+        if down_ratio < 0.001:
+            fail(f"{actor}: downward gaze is visually indistinguishable from neutral ({down_ratio:.5%})")
 
         pose_metrics = {}
         for name in ("arms_up", "torso_turn"):
