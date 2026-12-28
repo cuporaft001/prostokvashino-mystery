@@ -24,7 +24,7 @@ ACTOR_MAP = {
     "snegurochka": "snegurochka",
 }
 FACE_VARIANTS = {
-    "eyes": ["open", "closed", "look_left", "look_up", "look_right", "look_down"],
+    "eyes": ["open", "closed", "look_left", "look_up", "look_right", "look_down", "happy", "wide"],
     "brows": ["neutral", "up", "frown", "sad"],
     "mouth": ["original", "closed", "smile", "open", "talk"],
 }
@@ -90,17 +90,24 @@ def main():
         check = json.loads(check_path.read_text())
         if not check.get("reopened") or not check.get("meshes") or not check.get("bones"):
             fail(f"{actor}: Blender reopen/mesh/bone check failed")
-        if len(cfg.get("bones", [])) < 5 or len(cfg.get("parts", [])) < 5:
+        bone_names = {b["name"] for b in cfg.get("bones", [])}
+        part_bones = {p["bone"] for p in cfg.get("parts", [])}
+        missing_bindings = sorted(part_bones - bone_names)
+        if missing_bindings:
+            fail(f"{actor}: sprite parts are not bound to bones: {missing_bindings}")
+        if len(bone_names) < 5 or len(cfg.get("parts", [])) < 5:
             fail(f"{actor}: suspiciously incomplete skeleton or cutout parts")
+        helper_bones = sorted(bone_names - part_bones)
         for group, names in FACE_VARIANTS.items():
             for name in names:
                 p = src / "parts" / "face" / group / f"{name}.png"
                 if not p.is_file() or p.stat().st_size == 0:
                     fail(f"{actor}: missing face variant {group}/{name}.png")
         renders = src / "renders"
-        for name in ("pose_neutral", "pose_arms_up", "pose_torso_turn",
-                     "face_neutral", "face_blink", "face_look_left",
-                     "face_look_right", "face_look_down", "face_joy", "face_sad", "face_surprise"):
+        for name in ("pose_neutral", "pose_head_tilt", "pose_arms_up", "pose_torso_turn",
+                     "face_neutral", "face_blink", "face_happy", "face_wide",
+                     "face_look_left", "face_look_right", "face_look_down",
+                     "face_joy", "face_sad", "face_surprise"):
             if not (renders / f"{name}.png").is_file():
                 fail(f"{actor}: missing required render {name}.png")
 
@@ -112,31 +119,41 @@ def main():
             ratio, mae = changed_ratio(renders / "face_neutral.png",
                                        renders / f"face_{name}.png", roi)
             face_metrics[f"neutral_vs_{name}"] = {"changed_ratio": round(ratio, 5), "mae": round(mae, 3)}
-            if ratio < 0.001:
-                fail(f"{actor}: {name} expression is visually indistinguishable from neutral ({ratio:.5%})")
+            minimum = {"blink": 0.008, "joy": 0.015, "sad": 0.015, "surprise": 0.020}[name]
+            if ratio < minimum:
+                fail(f"{actor}: {name} expression is too weak ({ratio:.5%} < {minimum:.2%})")
         gaze_ratio, gaze_mae = changed_ratio(renders / "face_look_left.png",
                                              renders / "face_look_right.png", roi)
         face_metrics["look_left_vs_right"] = {
             "changed_ratio": round(gaze_ratio, 5), "mae": round(gaze_mae, 3)
         }
-        if gaze_ratio < 0.001:
-            fail(f"{actor}: left/right gaze variants are visually indistinguishable ({gaze_ratio:.5%})")
+        if gaze_ratio < 0.002:
+            fail(f"{actor}: left/right gaze variants are too weak ({gaze_ratio:.5%})")
         down_ratio, down_mae = changed_ratio(renders / "face_neutral.png",
                                              renders / "face_look_down.png", roi)
         face_metrics["neutral_vs_look_down"] = {
             "changed_ratio": round(down_ratio, 5), "mae": round(down_mae, 3)
         }
-        if down_ratio < 0.001:
-            fail(f"{actor}: downward gaze is visually indistinguishable from neutral ({down_ratio:.5%})")
+        if down_ratio < 0.002:
+            fail(f"{actor}: downward gaze is too weak ({down_ratio:.5%})")
+
+        for name, threshold in (("happy", 0.003), ("wide", 0.005)):
+            ratio, mae = changed_ratio(renders / "face_neutral.png",
+                                       renders / f"face_{name}.png", roi)
+            face_metrics[f"neutral_vs_{name}_eyes"] = {
+                "changed_ratio": round(ratio, 5), "mae": round(mae, 3)
+            }
+            if ratio < threshold:
+                fail(f"{actor}: {name} eye shape is too weak ({ratio:.5%} < {threshold:.2%})")
 
         pose_metrics = {}
-        for name in ("arms_up", "torso_turn"):
+        for name in ("head_tilt", "arms_up", "torso_turn"):
             ratio, mae = changed_ratio(renders / "pose_neutral.png",
                                        renders / f"pose_{name}.png")
             pose_metrics[f"neutral_vs_{name}"] = {"changed_ratio": round(ratio, 5), "mae": round(mae, 3)}
             if ratio < 0.003:
                 fail(f"{actor}: {name} pose is visually indistinguishable from neutral ({ratio:.5%})")
-        for optional in ("legs_bent", "tail", "bicycle"):
+        for optional in ("legs_bent", "tail", "bicycle", "neck_tilt"):
             p = renders / f"pose_{optional}.png"
             if p.is_file():
                 ratio, mae = changed_ratio(renders / "pose_neutral.png", p)
@@ -164,6 +181,7 @@ def main():
             "version": "package23",
             "bone_count": len(cfg["bones"]),
             "part_count": len(cfg["parts"]),
+            "helper_bones": helper_bones,
             "face_variants": {k: len(v) for k, v in FACE_VARIANTS.items()},
             "visual_qa": "passed",
         }
@@ -172,6 +190,7 @@ def main():
             "production_actor": canonical,
             "bone_count": len(cfg["bones"]),
             "part_count": len(cfg["parts"]),
+            "helper_bones": helper_bones,
             "face_metrics": face_metrics,
             "pose_metrics": pose_metrics,
             "integrated_folder": str((target_folder).relative_to(ROOT)),
