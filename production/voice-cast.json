@@ -1,64 +1,138 @@
 {
-  "status": "proposed_voice_cast_not_auditioned",
-  "rights_note": "Catalog TTS voices; not cloned from original cartoon voice actors.",
+  "status": "fish_audio_dynamic_russian_cast",
+  "policy": "Select distinct public Fish Audio voices tagged Russian and licensed=true. Do not clone or imitate original cartoon actors.",
   "roles": [
     {
       "role": "hooded_presenter",
-      "name": "Всеволод Беляев",
-      "voice_id": 1217,
-      "source": "catalog",
-      "direction": "молодой мужской голос, спокойный, низковатый, сдержанно загадочный"
+      "gender": "male",
+      "age": [
+        "middle_aged",
+        "old"
+      ],
+      "tags": [
+        "narration",
+        "deep",
+        "serious",
+        "authoritative"
+      ],
+      "sample": "В каждой истории есть начало. Но иногда главное скрывается не в начале, а в том, что осталось за кадром.",
+      "direction": "Низкий ровный баритон, сдержанная загадочность, чёткие паузы."
     },
     {
       "role": "fyodor",
-      "name": "Григорий Беляев",
-      "voice_id": 1355,
-      "source": "catalog",
-      "direction": "молодой мужской, вдумчивый, искренний"
+      "gender": "male",
+      "age": [
+        "young"
+      ],
+      "tags": [
+        "young",
+        "thoughtful",
+        "warm",
+        "conversational"
+      ],
+      "sample": "Я не хочу, чтобы всё это осталось ещё одной загадкой. Мы должны разобраться вместе.",
+      "direction": "Молодой естественный голос, искренность, лёгкая тревога."
     },
     {
       "role": "matroskin",
-      "name": "Игорь Петров",
-      "voice_id": 132,
-      "source": "catalog",
-      "direction": "ровный тёплый мужской, сухая ирония"
+      "gender": "male",
+      "age": [
+        "middle_aged",
+        "old"
+      ],
+      "tags": [
+        "calm",
+        "dry",
+        "confident",
+        "low"
+      ],
+      "sample": "Давайте без догадок. Сначала проверим факты, потом будем делать выводы.",
+      "direction": "Сдержанный средний-низкий тембр, сухая ирония, точная дикция."
     },
     {
       "role": "sharik",
-      "name": "Родион Зайцев",
-      "voice_id": 935,
-      "source": "catalog",
-      "direction": "живой, дружелюбный, любопытный"
+      "gender": "male",
+      "age": [
+        "young",
+        "middle_aged"
+      ],
+      "tags": [
+        "friendly",
+        "energetic",
+        "curious",
+        "conversational"
+      ],
+      "sample": "А вдруг это не совпадение? Я могу проверить прямо сейчас!",
+      "direction": "Живой дружелюбный голос, любопытство и быстрая реакция."
     },
     {
       "role": "pechkin",
-      "name": "Михаил Орлов",
-      "voice_id": 131,
-      "source": "catalog",
-      "direction": "уверенный, сухой, слегка ворчливый"
+      "gender": "male",
+      "age": [
+        "middle_aged",
+        "old"
+      ],
+      "tags": [
+        "raspy",
+        "serious",
+        "grumpy",
+        "authoritative"
+      ],
+      "sample": "Я, между прочим, человек при исполнении. И вопросы у меня имеются.",
+      "direction": "Мужской голос с фактурой, официальная сухость и лёгкое ворчание."
     },
     {
       "role": "kurochkin",
-      "name": "Михаил Орлов",
-      "voice_id": 131,
-      "source": "catalog",
-      "direction": "тот же тембр, более настороженная подача"
+      "gender": "male",
+      "age": [
+        "middle_aged",
+        "old"
+      ],
+      "tags": [
+        "low",
+        "reserved",
+        "serious",
+        "dramatic"
+      ],
+      "sample": "Некоторые письма лучше было не доставлять. Но теперь уже поздно.",
+      "direction": "Собранный мужской тембр, настороженность, низкая эмоциональная температура."
     },
     {
       "role": "ded_moroz",
-      "name": "Родион Орлов",
-      "voice_id": 1227,
-      "source": "catalog",
-      "direction": "спокойный, тёплый, авторитетный"
+      "gender": "male",
+      "age": [
+        "old",
+        "middle_aged"
+      ],
+      "tags": [
+        "deep",
+        "warm",
+        "wise",
+        "calm"
+      ],
+      "sample": "Чудо не появляется из пустоты. Иногда за ним стоит целая жизнь.",
+      "direction": "Низкий зрелый тембр, тепло и спокойный авторитет."
     },
     {
       "role": "snegurochka",
-      "name": "Злата Орлова",
-      "voice_id": 1473,
-      "source": "catalog",
-      "direction": "мягкая, дружелюбная, естественная"
+      "gender": "female",
+      "age": [
+        "young",
+        "middle_aged"
+      ],
+      "tags": [
+        "gentle",
+        "warm",
+        "clear",
+        "friendly"
+      ],
+      "sample": "Даже самая долгая зима заканчивается. Важно только не потерять надежду.",
+      "direction": "Мягкий светлый тембр, ясная дикция, сочувствие без слащавости."
     }
   ],
-  "audition_status": "not_generated_free_tts_limit_exhausted",
-  "longform_narration": "Fish Audio GitHub Actions workflow; requires FISH_API_KEY secret."
+  "notes": [
+    "Voice IDs are resolved at build time from the authenticated Fish Audio public voice catalogue.",
+    "Only voices with the public Russian language tag and licensed=true are eligible.",
+    "If the API key lacks models:read or the catalogue has too few licensed Russian profiles, the build records that limitation and still generates the main narration with FISH_REFERENCE_ID."
+  ]
 }

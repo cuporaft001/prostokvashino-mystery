@@ -14,6 +14,10 @@ on:
     paths:
       - 'scripts/build_story_film.py'
       - 'scripts/build_hooded_presenter.py'
+      - 'scripts/fish_tts.py'
+      - 'scripts/fish_voice_cast.py'
+      - 'production/narration-ru.txt'
+      - 'production/voice-cast.json'
       - '.github/workflows/build-story-film.yml'
       - 'docs/full-documentary-script.md'
       - 'production/assets/locations/**'
@@ -67,7 +71,14 @@ jobs:
           PY
       - name: Read screenplay and build scene-specific locations and staging
         run: python3 scripts/build_story_film.py --prepare
-      - name: Generate the narration only after visual scene preparation
+      - name: Resolve and audition distinct licensed Russian character voices through Fish Audio
+        continue-on-error: true
+        env:
+          FISH_API_KEY: ${{ secrets.FISH_API_KEY }}
+          FISH_REFERENCE_ID: ${{ secrets.FISH_REFERENCE_ID }}
+          FISH_MODEL: ${{ inputs.model || 's3-pro-free' }}
+        run: python3 scripts/fish_voice_cast.py
+      - name: Generate the complete Russian narration through Fish Audio API
         env:
           FISH_API_KEY: ${{ secrets.FISH_API_KEY }}
           FISH_REFERENCE_ID: ${{ secrets.FISH_REFERENCE_ID }}
@@ -90,6 +101,8 @@ jobs:
             build/film/prostokvashino-story-film.mp4
             build/film/film-metadata.json
             build/audio/narration-ru.mp3
+            build/audio/fish-narration-metadata.json
+            build/audio/fish-voice-cast/
             production/narration-ru.txt
           if-no-files-found: error
           retention-days: 90
