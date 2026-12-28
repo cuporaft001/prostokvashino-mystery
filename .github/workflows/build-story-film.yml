@@ -38,7 +38,7 @@ jobs:
           python3 -m pip install --retries 3 --timeout 30 pillow cairosvg rembg[cpu]
           blender --version
       - name: Validate pipeline scripts
-        run: python3 -m py_compile scripts/build_story_film.py scripts/build_hooded_presenter.py scripts/prepare_characters.py scripts/fish_tts.py
+        run: python3 -m py_compile scripts/build_story_film.py scripts/build_hooded_presenter.py scripts/prepare_characters.py scripts/fish_tts.py scripts/fish_voice_cast.py
       - name: Build original 3D hooded presenter with rig and talking animation
         env:
           LIBGL_ALWAYS_SOFTWARE: "1"
