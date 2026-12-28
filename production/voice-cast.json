@@ -1,0 +1,64 @@
+{
+  "status": "proposed_voice_cast_not_auditioned",
+  "rights_note": "Catalog TTS voices; not cloned from original cartoon voice actors.",
+  "roles": [
+    {
+      "role": "hooded_presenter",
+      "name": "Всеволод Беляев",
+      "voice_id": 1217,
+      "source": "catalog",
+      "direction": "молодой мужской голос, спокойный, низковатый, сдержанно загадочный"
+    },
+    {
+      "role": "fyodor",
+      "name": "Григорий Беляев",
+      "voice_id": 1355,
+      "source": "catalog",
+      "direction": "молодой мужской, вдумчивый, искренний"
+    },
+    {
+      "role": "matroskin",
+      "name": "Игорь Петров",
+      "voice_id": 132,
+      "source": "catalog",
+      "direction": "ровный тёплый мужской, сухая ирония"
+    },
+    {
+      "role": "sharik",
+      "name": "Родион Зайцев",
+      "voice_id": 935,
+      "source": "catalog",
+      "direction": "живой, дружелюбный, любопытный"
+    },
+    {
+      "role": "pechkin",
+      "name": "Михаил Орлов",
+      "voice_id": 131,
+      "source": "catalog",
+      "direction": "уверенный, сухой, слегка ворчливый"
+    },
+    {
+      "role": "kurochkin",
+      "name": "Михаил Орлов",
+      "voice_id": 131,
+      "source": "catalog",
+      "direction": "тот же тембр, более настороженная подача"
+    },
+    {
+      "role": "ded_moroz",
+      "name": "Родион Орлов",
+      "voice_id": 1227,
+      "source": "catalog",
+      "direction": "спокойный, тёплый, авторитетный"
+    },
+    {
+      "role": "snegurochka",
+      "name": "Злата Орлова",
+      "voice_id": 1473,
+      "source": "catalog",
+      "direction": "мягкая, дружелюбная, естественная"
+    }
+  ],
+  "audition_status": "not_generated_free_tts_limit_exhausted",
+  "longform_narration": "Fish Audio GitHub Actions workflow; requires FISH_API_KEY secret."
+}
