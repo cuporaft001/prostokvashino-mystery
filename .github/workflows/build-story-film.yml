@@ -54,7 +54,7 @@ jobs:
         run: blender --background --factory-startup --python scripts/build_3d_locations.py
       - name: Prepare original character cutouts
         env:
-          ORIGINALS_DOWNLOAD_URL: \${{ secrets.ORIGINALS_DOWNLOAD_URL }}
+          ORIGINALS_DOWNLOAD_URL: ${{ secrets.ORIGINALS_DOWNLOAD_URL }}
         run: |
           if [ -n "$ORIGINALS_DOWNLOAD_URL" ]; then
             python3 scripts/prepare_characters.py
@@ -82,15 +82,15 @@ jobs:
       - name: Resolve and audition distinct licensed Russian character voices through Fish Audio
         continue-on-error: true
         env:
-          FISH_API_KEY: \${{ secrets.FISH_API_KEY }}
-          FISH_REFERENCE_ID: \${{ secrets.FISH_REFERENCE_ID }}
-          FISH_MODEL: \${{ inputs.model || 's3-pro-free' }}
+          FISH_API_KEY: ${{ secrets.FISH_API_KEY }}
+          FISH_REFERENCE_ID: ${{ secrets.FISH_REFERENCE_ID }}
+          FISH_MODEL: ${{ inputs.model || 's3-pro-free' }}
         run: python3 scripts/fish_voice_cast.py
       - name: Generate the full Russian narrator track through Fish Audio API
         env:
-          FISH_API_KEY: \${{ secrets.FISH_API_KEY }}
-          FISH_REFERENCE_ID: \${{ secrets.FISH_REFERENCE_ID }}
-          FISH_MODEL: \${{ inputs.model || 's3-pro-free' }}
+          FISH_API_KEY: ${{ secrets.FISH_API_KEY }}
+          FISH_REFERENCE_ID: ${{ secrets.FISH_REFERENCE_ID }}
+          FISH_MODEL: ${{ inputs.model || 's3-pro-free' }}
         run: |
           test -n "$FISH_API_KEY" || { echo "Missing FISH_API_KEY repository secret"; exit 1; }
           python3 scripts/fish_tts.py
