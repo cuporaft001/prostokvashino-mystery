@@ -1,0 +1,102 @@
+name: 10-second narrator acting test
+on:
+  workflow_dispatch:
+    inputs:
+      fish_model:
+        description: Fish Audio model
+        required: true
+        default: s3-pro-free
+        type: choice
+        options:
+          - s3-pro-free
+          - s3-pro
+permissions:
+  contents: read
+jobs:
+  test-acting:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      RHUBARB_VERSION: 1.13.0
+      RHUBARB_HOME: ${{ runner.temp }}/rhubarb-lip-sync
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Blender and media dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends blender ffmpeg curl unzip libegl1 libgl1 libgl1-mesa-dri
+          blender --version
+      - name: Restore Rhubarb Lip Sync binary and phonetic resources
+        id: rhubarb-cache
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/rhubarb-lip-sync
+          key: rhubarb-${{ runner.os }}-${{ env.RHUBARB_VERSION }}-linux-x64
+      - name: Install Rhubarb Lip Sync on cache miss
+        if: steps.rhubarb-cache.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p "$RHUBARB_HOME"
+          curl --fail --location --retry 4 --retry-all-errors \
+            "https://github.com/DanielSWolf/rhubarb-lip-sync/releases/download/v${RHUBARB_VERSION}/rhubarb-lip-sync-${RHUBARB_VERSION}-linux.zip" \
+            -o "$RUNNER_TEMP/rhubarb.zip"
+          unzip -q "$RUNNER_TEMP/rhubarb.zip" -d "$RHUBARB_HOME"
+          test -x "$(find "$RHUBARB_HOME" -type f -name rhubarb | head -n 1)"
+          test -d "$(find "$RHUBARB_HOME" -type d -name res | head -n 1)"
+      - name: Locate cached Rhubarb executable and resources
+        run: |
+          RHUBARB_BIN="$(find "$RHUBARB_HOME" -type f -name rhubarb | head -n 1)"
+          test -x "$RHUBARB_BIN"
+          RHUBARB_RES="$(find "$RHUBARB_HOME" -type d -name res | head -n 1)"
+          test -d "$RHUBARB_RES"
+          echo "RHUBARB_BIN=$RHUBARB_BIN" >> "$GITHUB_ENV"
+          echo "RHUBARB_RES=$RHUBARB_RES" >> "$GITHUB_ENV"
+          "$RHUBARB_BIN" --version
+      - name: Validate acting-test script
+        run: python3 -m py_compile scripts/render_acting_test.py
+      - name: Build detailed presenter model
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+          MESA_LOADER_DRIVER_OVERRIDE: llvmpipe
+        run: blender --background --factory-startup --python scripts/build_hooded_presenter.py
+      - name: Generate ten-second Russian test line with Fish Audio
+        env:
+          FISH_API_KEY: ${{ secrets.FISH_API_KEY }}
+          FISH_REFERENCE_ID: ${{ secrets.FISH_REFERENCE_ID }}
+          FISH_MODEL: ${{ inputs.fish_model || 's3-pro-free' }}
+        run: |
+          test -n "$FISH_API_KEY" || { echo "Missing FISH_API_KEY secret"; exit 1; }
+          test -n "$FISH_REFERENCE_ID" || { echo "Missing FISH_REFERENCE_ID secret"; exit 1; }
+          mkdir -p build/acting-test
+          python3 - <<'PY'
+          import json, os, urllib.request
+          payload = {"text":"[calm, thoughtful, slightly mysterious] Иногда самая очевидная версия оказывается лишь прикрытием. Чтобы понять правду, нужно внимательно посмотреть на детали.","reference_id":os.environ["FISH_REFERENCE_ID"],"format":"mp3","mp3_bitrate":192}
+          request = urllib.request.Request("https://api.fish.audio/v1/tts", data=json.dumps(payload,ensure_ascii=False).encode(), headers={"Authorization":"Bearer "+os.environ["FISH_API_KEY"],"Content-Type":"application/json","model":os.environ.get("FISH_MODEL","s3-pro-free")}, method="POST")
+          with urllib.request.urlopen(request,timeout=180) as response:
+              data=response.read()
+          if len(data)<1000: raise SystemExit("Fish Audio returned an invalid short sample")
+          open("build/acting-test/narrator.mp3","wb").write(data)
+          PY
+          ffmpeg -y -i build/acting-test/narrator.mp3 -t 10 -ac 1 -ar 16000 build/acting-test/narrator.wav
+          test -s build/acting-test/narrator.wav
+      - name: Generate Rhubarb phoneme cues
+        run: |
+          "$RHUBARB_BIN" -r "$RHUBARB_RES" -f json -o build/acting-test/lipsync.json build/acting-test/narrator.wav
+          test -s build/acting-test/lipsync.json
+      - name: Render ten-second acting test with diagnostic overlay
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+          MESA_LOADER_DRIVER_OVERRIDE: llvmpipe
+        run: blender --background build/hooded-presenter/hooded_presenter.blend --python scripts/render_acting_test.py -- build/acting-test/lipsync.json build/acting-test/acting-test.mp4
+      - name: Validate acting-test video
+        run: |
+          ffprobe -v error -show_entries stream=codec_type,width,height,duration -of json build/acting-test/acting-test.mp4
+          test -s build/acting-test/acting-test.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: narrator-10-second-acting-test
+          path: |
+            build/acting-test/
+            build/hooded-presenter/presenter-still.png
+            build/hooded-presenter/presenter-manifest.json
+          if-no-files-found: error
+          retention-days: 30
