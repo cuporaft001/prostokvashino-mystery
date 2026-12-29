@@ -80,7 +80,8 @@ jobs:
           test -s build/acting-test/narrator.wav
       - name: Generate Rhubarb phoneme cues
         run: |
-          "$RHUBARB_BIN" -r "$RHUBARB_RES" -f json -o build/acting-test/lipsync.json build/acting-test/narrator.wav
+          cd "$(dirname "$RHUBARB_BIN")"
+          "$RHUBARB_BIN" -f json -o "$GITHUB_WORKSPACE/build/acting-test/lipsync.json" "$GITHUB_WORKSPACE/build/acting-test/narrator.wav"
           test -s build/acting-test/lipsync.json
       - name: Render ten-second acting test with diagnostic overlay
         env:
