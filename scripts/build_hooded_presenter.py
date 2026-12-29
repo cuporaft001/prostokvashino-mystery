@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Create an original rigged 3D hooded presenter, GLB and alpha talking loop."""
 from __future__ import annotations
-import json, math
+import json, math, sys
 from pathlib import Path
 import bpy
 from mathutils import Vector
@@ -170,7 +170,27 @@ def build():
     bpy.ops.render.render(animation=True)
     blend=OUT/"hooded_presenter.blend"; bpy.ops.wm.save_as_mainfile(filepath=str(blend))
     glb=OUT/"hooded_presenter.glb"
+    # Debian's Blender package uses the system Python distribution packages.
+    # Make the apt-installed NumPy visible to Blender's embedded interpreter.
+    try:
+        import numpy  # noqa: F401
+    except ImportError:
+        candidates = [
+            "/usr/lib/python3/dist-packages",
+            f"/usr/lib/python{sys.version_info.major}.{sys.version_info.minor}/site-packages",
+        ]
+        for candidate in candidates:
+            if Path(candidate).is_dir() and candidate not in sys.path:
+                sys.path.append(candidate)
+        try:
+            import numpy  # noqa: F401
+        except ImportError as exc:
+            raise RuntimeError(
+                "Blender glTF export requires NumPy; install the matching system python3-numpy package."
+            ) from exc
     bpy.ops.export_scene.gltf(filepath=str(glb),export_format="GLB",export_animations=True)
+    if not glb.is_file() or glb.stat().st_size < 1000:
+        raise RuntimeError(f"glTF export did not create a valid GLB: {glb}")
     report={"status":"generated","character":"anonymous hooded male documentary presenter",
       "rig":{"bones":bones,"type":"bone-parented segmented 3D rig"},
       "face_controls":["mouth_open","mouth_round","mouth_grin","blink"],

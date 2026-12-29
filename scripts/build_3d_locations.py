@@ -443,7 +443,13 @@ def main():
     manifest = {"renderer": "Blender Eevee 3D environments", "resolution": [WIDTH,HEIGHT], "locations": []}
     for key, builder in BUILDERS.items():
         bpy.ops.wm.read_factory_settings(use_empty=True)
-        scene = builder()
+        builder()
+        # Every location builder configures the active Blender scene via setup().
+        # The builders intentionally return no value; take the configured scene
+        # from Blender's context instead of treating the return as a scene.
+        scene = bpy.context.scene
+        if scene is None or scene.camera is None:
+            raise RuntimeError(f"Location builder did not configure a renderable scene: {key}")
         scene.render.filepath = str(OUT / (key + ".png"))
         bpy.ops.render.render(write_still=True)
         path = OUT / (key + ".png")

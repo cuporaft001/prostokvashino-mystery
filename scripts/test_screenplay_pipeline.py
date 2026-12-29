@@ -1,0 +1,68 @@
+#!/usr/bin/env python3
+"""Fast, offline preflight for screenplay parsing and narrator-room cut-ins."""
+from __future__ import annotations
+
+import importlib.util
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+MODULE_PATH = ROOT / "scripts" / "build_story_film.py"
+
+spec = importlib.util.spec_from_file_location("build_story_film", MODULE_PATH)
+if spec is None or spec.loader is None:
+    raise RuntimeError(f"Cannot load screenplay builder: {MODULE_PATH}")
+module = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(module)
+
+beats = module.parse_room_beats()
+scenes = module.get_scenes()
+expected_chapters = 13
+if len(beats) != expected_chapters:
+    raise SystemExit(f"Expected {expected_chapters} narrator-room speeches, found {len(beats)}")
+if len(scenes) != 35:
+    raise SystemExit(f"Expected 35 screenplay scenes, found {len(scenes)}")
+
+cutins = [scene for scene in scenes if scene["presenter_room"]]
+if len(cutins) != expected_chapters:
+    raise SystemExit(f"Expected {expected_chapters} studio cut-ins, found {len(cutins)}")
+
+cutin_chapters = [scene["chapter"] for scene in cutins]
+if len(set(cutin_chapters)) != expected_chapters:
+    raise SystemExit("A narrator-room speech is duplicated or attached to the wrong chapter")
+
+room_words = sum(len(text.split()) for text in beats.values())
+main_words = sum(
+    max(0, len(scene["narration"].split()) - len(scene["presenter_room_line"].split()))
+    for scene in scenes
+)
+total_words = sum(len(scene["narration"].split()) for scene in scenes)
+if room_words < 1500:
+    raise SystemExit(f"Narrator-room script unexpectedly short: {room_words} words")
+if main_words < 600:
+    raise SystemExit(f"Main documentary narration unexpectedly short: {main_words} words")
+if total_words < 2200:
+    raise SystemExit(f"Combined narration below minimum: {total_words} words")
+
+required_locations = {
+    "narrator_room", "village_summer", "village_winter", "house_interior",
+    "post_office", "anomaly_forest", "artifact_chamber", "multiverse_hall",
+    "evidence_archive",
+}
+resolved_locations = {module.location_for(scene) for scene in scenes}
+unknown = resolved_locations - required_locations
+if unknown:
+    raise SystemExit(f"Scene references unbuilt 3D locations: {sorted(unknown)}")
+if "narrator_room" not in required_locations:
+    raise SystemExit("Narrator room is not in the 3D location set")
+
+print(json.dumps({
+    "status": "preflight_passed",
+    "screenplay_scenes": len(scenes),
+    "narrator_room_speeches": len(beats),
+    "studio_cutins": len(cutins),
+    "narrator_room_words": room_words,
+    "main_narration_words": main_words,
+    "combined_narration_words": total_words,
+    "scene_locations": sorted(resolved_locations),
+}, ensure_ascii=False))

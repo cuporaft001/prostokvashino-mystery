@@ -35,12 +35,14 @@ jobs:
         timeout-minutes: 12
         run: |
           sudo apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 update
-          sudo DEBIAN_FRONTEND=noninteractive apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 install --no-install-recommends -y ffmpeg fonts-dejavu-core blender libegl1 libgl1 libgl1-mesa-dri
+          sudo DEBIAN_FRONTEND=noninteractive apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 install --no-install-recommends -y ffmpeg fonts-dejavu-core blender libegl1 libgl1 libgl1-mesa-dri python3-numpy
           python3 -m pip install --retries 3 --timeout 30 --upgrade pip
           python3 -m pip install --retries 3 --timeout 30 pillow rembg[cpu]
           blender --version
       - name: Validate pipeline scripts
-        run: python3 -m py_compile scripts/build_story_film.py scripts/build_3d_locations.py scripts/build_hooded_presenter.py scripts/prepare_characters.py scripts/fish_tts.py scripts/fish_voice_cast.py
+        run: |
+          python3 -m py_compile scripts/build_story_film.py scripts/build_3d_locations.py scripts/build_hooded_presenter.py scripts/prepare_characters.py scripts/fish_tts.py scripts/fish_voice_cast.py scripts/test_screenplay_pipeline.py
+          python3 scripts/test_screenplay_pipeline.py
       - name: Build original 3D hooded presenter with rig and talking animation
         env:
           LIBGL_ALWAYS_SOFTWARE: "1"
