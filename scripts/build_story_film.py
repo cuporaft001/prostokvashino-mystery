@@ -171,8 +171,13 @@ def compose(scene):
     cast = character_paths(scene["description"])
     for j, (name, path) in enumerate(cast):
         im = Image.open(path).convert("RGBA")
-        max_h = int(H * (.56 if len(cast) > 1 else .66))
-        scale = min(max_h / im.height, 620 / im.width, 1.35)
+        # Remove transparent margins before sizing so the visible character, not its canvas, fills the frame.
+        alpha = im.getchannel("A")
+        bbox = alpha.point(lambda value: 255 if value > 18 else 0).getbbox()
+        if bbox:
+            im = im.crop(bbox)
+        max_h = int(H * (.64 if len(cast) > 1 else .76))
+        scale = min(max_h / im.height, 720 / im.width, 1.55)
         im = im.resize((int(im.width*scale), int(im.height*scale)), Image.Resampling.LANCZOS)
         x = int(W * (.17 + j * (.66 / max(1,len(cast)-1)))) - im.width//2 if len(cast)>1 else W//2 - im.width//2
         y = H - im.height - 38
@@ -258,8 +263,8 @@ def render_studio_clip(background, presenter_pattern, destination, duration, see
     vf = (
         f"[0:v]scale=2000:1125:force_original_aspect_ratio=increase,crop=2000:1125,"
         f"zoompan=z='{zoom}':x='{cam_x}':y='ih/2-(ih/zoom/2)':d=1:s=1920x1080:fps=24[bg];"
-        f"[1:v]format=rgba,scale=640:960[host];"
-        f"[bg][host]overlay=x=1260:y=72:shortest=1,format=yuv420p[v]"
+        f"[1:v]format=rgba,scale=720:1080[host];"
+        f"[bg][host]overlay=x=1200:y=0:shortest=1,format=yuv420p[v]"
     )
     run([
         "ffmpeg","-hide_banner","-loglevel","error","-y",
