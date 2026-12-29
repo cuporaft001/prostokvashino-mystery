@@ -117,3 +117,5 @@ jobs:
             production/narration-ru.txt
           if-no-files-found: error
           retention-days: 90
+
+# Pipeline revision: narrator-room 3D sets and screenplay preflight.
