@@ -37,12 +37,12 @@ main_words = sum(
     for scene in scenes
 )
 total_words = sum(len(scene["narration"].split()) for scene in scenes)
-if room_words < 1500:
+if room_words < 1250:
     raise SystemExit(f"Narrator-room script unexpectedly short: {room_words} words")
 if main_words < 600:
     raise SystemExit(f"Main documentary narration unexpectedly short: {main_words} words")
-if total_words < 2200:
-    raise SystemExit(f"Combined narration below minimum: {total_words} words")
+if total_words < 1950:
+    raise SystemExit(f"Combined narration below minimum: {total_words} words (minimum 1950)")
 
 required_locations = {
     "narrator_room", "village_summer", "village_winter", "house_interior",

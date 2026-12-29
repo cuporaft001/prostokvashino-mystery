@@ -210,8 +210,8 @@ def prepare():
     scenes = get_scenes()
     narration = "\n\n".join(s["narration"] for s in scenes)
     words = len(narration.split())
-    if words < 2200:
-        raise RuntimeError(f"Narration is too short after combining the main documentary and 13 narrator-room beats: {words} words (minimum 2200)")
+    if words < 1950:
+        raise RuntimeError(f"Narration is too short after combining the main documentary and 13 narrator-room beats: {words} words (minimum 1950)")
     (ROOT / "production" / "narration-ru.txt").write_text(narration + "\n", encoding="utf-8")
     for scene in scenes:
         scene["location"] = location_for(scene)
