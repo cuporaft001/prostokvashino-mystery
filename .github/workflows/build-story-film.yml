@@ -119,3 +119,5 @@ jobs:
           retention-days: 90
 
 # Pipeline revision: narrator-room 3D sets and screenplay preflight.
+
+# Narration preflight thresholds calibrated to spoken-word counts.
