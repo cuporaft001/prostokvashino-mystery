@@ -43,7 +43,7 @@ def main():
 
     width = int(scene.render.resolution_x or 768)
     height = int(scene.render.resolution_y or 768)
-    scale = min(1.0, 768.0 / max(width, height))
+    scale = min(1.0, 512.0 / max(width, height))
     scene.render.resolution_x = max(1, round(width * scale))
     scene.render.resolution_y = max(1, round(height * scale))
     scene.render.resolution_percentage = 100
