@@ -374,6 +374,53 @@ def render_studio_clip(background, presenter_pattern, destination, duration, see
         "-map","[v]","-r","24","-an","-c:v","libx264","-preset","veryfast","-crf","20",str(destination)
     ])
 
+
+def test_acting():
+    """Render and validate a ten-second real-scene test before spending time on the full film."""
+    manifest_path = WORK / "scene-manifest.json"
+    if not manifest_path.is_file():
+        raise RuntimeError("Scene manifest missing; run --prepare before --test-acting.")
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    scene = next((item for item in manifest["scenes"] if item.get("characters")), None)
+    if scene is None:
+        raise RuntimeError("No screenplay scene contains a rigged character for the acting test.")
+    actor_ids = scene["characters"]
+    for actor_id in actor_ids:
+        first_frame = RIGGED_CHARACTERS / actor_id / "frame_0001.png"
+        if not first_frame.is_file():
+            raise RuntimeError(f"Missing rendered acting pass for {actor_id}; run --render-actors first.")
+    background = ROOT / scene["background"]
+    if not background.is_file():
+        raise RuntimeError(f"Missing 3D scene background for acting test: {background}")
+    out_dir = ROOT / "build" / "acting-test"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    destination = out_dir / "rigged-character-10s.mp4"
+    render_location_clip(background, actor_ids, destination, 10.0, int(scene["index"]))
+    metadata = json.loads(subprocess.check_output([
+        "ffprobe", "-v", "error", "-show_entries",
+        "format=duration,size:stream=codec_type,width,height,r_frame_rate",
+        "-of", "json", str(destination)
+    ]))
+    video = next((stream for stream in metadata.get("streams", []) if stream.get("codec_type") == "video"), None)
+    duration = float(metadata["format"]["duration"])
+    if not video or video.get("width") != W or video.get("height") != H:
+        raise RuntimeError(f"Acting test has wrong video geometry: {metadata}")
+    if not 9.5 <= duration <= 10.5 or destination.stat().st_size < 100_000:
+        raise RuntimeError(f"Acting test failed duration/size validation: {metadata}")
+    report = {
+        "status": "ten_second_acting_test_passed",
+        "scene": scene["title"],
+        "actors": actor_ids,
+        "duration": duration,
+        "video": video,
+        "file": str(destination.relative_to(ROOT)),
+        "bytes": destination.stat().st_size
+    }
+    (out_dir / "acting-test-report.json").write_text(
+        json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
+    print(json.dumps(report, ensure_ascii=False))
+
 def assemble():
     audio = ROOT / "build" / "audio" / "narration-ru.mp3"
     if not audio.is_file():
@@ -444,12 +491,15 @@ if __name__ == "__main__":
     parser.add_argument("--prepare", action="store_true")
     parser.add_argument("--assemble", action="store_true")
     parser.add_argument("--render-actors", action="store_true")
+    parser.add_argument("--test-acting", action="store_true")
     args = parser.parse_args()
     if args.prepare:
         prepare()
     if args.render_actors:
         render_actor_rigs()
+    if args.test_acting:
+        test_acting()
     if args.assemble:
         assemble()
-    if not args.prepare and not args.assemble and not args.render_actors:
-        parser.error("Choose --prepare, --render-actors or --assemble")
+    if not args.prepare and not args.assemble and not args.render_actors and not args.test_acting:
+        parser.error("Choose --prepare, --render-actors, --test-acting or --assemble")
