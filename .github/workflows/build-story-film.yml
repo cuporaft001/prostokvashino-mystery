@@ -131,6 +131,7 @@ jobs:
             build/hooded-presenter/
             build/film/prostokvashino-story-film.mp4
             build/film/film-metadata.json
+            build/film/audio-video-sync-report.json
             build/audio/narration-ru.mp3
             build/audio/narration-master.wav
             build/audio/narration-timeline.json

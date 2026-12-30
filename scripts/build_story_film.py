@@ -64,7 +64,11 @@ def parse_room_beats():
         speech = re.search(r"(?m)^\*\*Речь:\*\*\s*\n(.*?)(?=^\*\*|^## |\Z)", block, re.S)
         if not speech:
             raise RuntimeError(f"Room narration missing for chapter: {match.group(1)}")
-        text = re.sub(r"\s+", " ", speech.group(1)).strip()
+        text = "\n".join(
+            re.sub(r"[ \t]+", " ", line).strip()
+            for line in speech.group(1).splitlines()
+        ).strip()
+        text = re.sub(r"\n{3,}", "\n\n", text)
         if len(text.split()) < 50:
             raise RuntimeError(f"Room narration is too short for chapter: {match.group(1)}")
         beats[match.group(1).strip()] = text
