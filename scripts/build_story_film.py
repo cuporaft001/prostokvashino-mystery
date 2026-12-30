@@ -247,7 +247,7 @@ def render_location_clip(background, presenter_pattern, destination, duration, s
         f"[0:v]scale=2000:1125:force_original_aspect_ratio=increase,crop=2000:1125,"
         f"zoompan=z='{zoom}':x='{cam_x}':y='ih/2-(ih/zoom/2)':d=1:s=1920x1080:fps=24[bg];"
         f"[1:v]format=rgba[fg];[bg][fg]overlay=x='(W-w)/2+sin(t*0.72)*28':"
-        f"y='H-h+sin(t*2.9)*4':shortest=1,format=yuv420p[v]"
+        f"y='H-h+sin(t*2.9)*4':shortest=1:alpha=straight,format=yuv420p[v]"
     )
     run([
         "ffmpeg","-hide_banner","-loglevel","error","-y",
