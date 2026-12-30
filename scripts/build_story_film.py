@@ -109,6 +109,7 @@ def get_scenes():
             "title": match.group(1).strip(),
             "description": re.sub(r"\s+", " ", block).strip(),
             "narration": narration,
+            "main_narration": " ".join(voice),
             "presenter_room_line": presenter_line,
             "presenter_room": bool(presenter_line),
         })
@@ -273,13 +274,14 @@ def render_actor_rigs():
         frames = sorted(output_dir.glob("frame_*.png"))
         if len(frames) != 96:
             raise RuntimeError(f"{actor_id}: expected 96 RGBA acting frames, found {len(frames)}")
+        with Image.open(frames[0]) as validation:
+            validation.verify()
         with Image.open(frames[0]) as frame:
             if frame.mode != "RGBA":
                 raise RuntimeError(f"{actor_id}: render is {frame.mode}, expected RGBA")
             alpha_min, alpha_max = frame.getchannel("A").getextrema()
             if alpha_min >= 255 or alpha_max <= 0:
                 raise RuntimeError(f"{actor_id}: alpha channel is not transparent; refusing opaque pass")
-            frame.verify()
         print(json.dumps({
             "actor": actor_id, "frames": len(frames), "mode": "RGBA",
             "alpha_extrema": [alpha_min, alpha_max], "rig": rig_rel
@@ -350,7 +352,7 @@ def render_location_clip(background, actor_ids, destination, duration, seed):
             raise RuntimeError(f"Missing rigged actor frame sequence: {pattern}")
         command.extend(["-framerate", "24", "-stream_loop", "-1", "-i", str(pattern)])
     command.extend([
-        "-t", f"{duration:.4f}", "-filter_complex", ";".join(filters),
+        "-frames:v", str(max(1, round(duration * 24))), "-filter_complex", ";".join(filters),
         "-map", "[vout]", "-r", "24",
         "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "18",
         "-pix_fmt", "yuv420p", str(destination)
@@ -370,20 +372,29 @@ def render_studio_clip(background, presenter_pattern, destination, duration, see
         "ffmpeg","-hide_banner","-loglevel","error","-y",
         "-loop","1","-framerate","24","-i",str(background),
         "-framerate","24","-stream_loop","-1","-i",str(presenter_pattern),
-        "-t",f"{duration:.4f}","-filter_complex",vf,
+        "-frames:v",str(max(1, round(duration * 24))),"-filter_complex",vf,
         "-map","[v]","-r","24","-an","-c:v","libx264","-preset","veryfast","-crf","20",str(destination)
     ])
 
 
 def test_acting():
-    """Render and validate a ten-second real-scene test before spending time on the full film."""
-    manifest_path = WORK / "scene-manifest.json"
-    if not manifest_path.is_file():
-        raise RuntimeError("Scene manifest missing; run --prepare before --test-acting.")
-    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-    scene = next((item for item in manifest["scenes"] if item.get("characters")), None)
+    """Render a ten-second character scene with its matching Fish Audio narration."""
+    manifest = json.loads((WORK / "scene-manifest.json").read_text(encoding="utf-8"))
+    timeline_path = ROOT / "build" / "audio" / "narration-timeline.json"
+    if not timeline_path.is_file():
+        raise RuntimeError("Fish Audio scene timeline is missing; run scripts/fish_tts.py first.")
+    timeline = json.loads(timeline_path.read_text(encoding="utf-8"))
+    timeline_by_index = {item["scene_index"]: item for item in timeline["scenes"]}
+    scene = next(
+        (item for item in manifest["scenes"]
+         if item.get("characters")
+         and item["index"] in timeline_by_index
+         and timeline_by_index[item["index"]].get("narration")
+         and timeline_by_index[item["index"]]["narration"]["duration_seconds"] >= 10.0),
+        None
+    )
     if scene is None:
-        raise RuntimeError("No screenplay scene contains a rigged character for the acting test.")
+        raise RuntimeError("No character scene has at least ten seconds of matching narration.")
     actor_ids = scene["characters"]
     for actor_id in actor_ids:
         first_frame = RIGGED_CHARACTERS / actor_id / "frame_0001.png"
@@ -392,27 +403,42 @@ def test_acting():
     background = ROOT / scene["background"]
     if not background.is_file():
         raise RuntimeError(f"Missing 3D scene background for acting test: {background}")
+    audio = ROOT / timeline_by_index[scene["index"]]["narration"]["audio_file"]
+    if not audio.is_file():
+        raise RuntimeError(f"Missing matching Fish Audio segment: {audio}")
+
     out_dir = ROOT / "build" / "acting-test"
     out_dir.mkdir(parents=True, exist_ok=True)
+    silent = out_dir / "rigged-character-10s-silent.mp4"
     destination = out_dir / "rigged-character-10s.mp4"
-    render_location_clip(background, actor_ids, destination, 10.0, int(scene["index"]))
+    render_location_clip(background, actor_ids, silent, 10.0, int(scene["index"]))
+    run([
+        "ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
+        "-i", str(silent), "-i", str(audio),
+        "-map", "0:v:0", "-map", "1:a:0", "-t", "10.0",
+        "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-ar", "48000",
+        "-movflags", "+faststart", str(destination)
+    ])
     metadata = json.loads(subprocess.check_output([
         "ffprobe", "-v", "error", "-show_entries",
-        "format=duration,size:stream=codec_type,width,height,r_frame_rate",
+        "format=duration,size:stream=codec_type,width,height,r_frame_rate,sample_rate",
         "-of", "json", str(destination)
     ]))
-    video = next((stream for stream in metadata.get("streams", []) if stream.get("codec_type") == "video"), None)
+    video = next((s for s in metadata.get("streams", []) if s.get("codec_type") == "video"), None)
+    audio_stream = next((s for s in metadata.get("streams", []) if s.get("codec_type") == "audio"), None)
     duration = float(metadata["format"]["duration"])
-    if not video or video.get("width") != W or video.get("height") != H:
-        raise RuntimeError(f"Acting test has wrong video geometry: {metadata}")
+    if not video or video.get("width") != W or video.get("height") != H or not audio_stream:
+        raise RuntimeError(f"Integrated acting test is missing a valid video/audio stream: {metadata}")
     if not 9.5 <= duration <= 10.5 or destination.stat().st_size < 100_000:
         raise RuntimeError(f"Acting test failed duration/size validation: {metadata}")
     report = {
-        "status": "ten_second_acting_test_passed",
+        "status": "ten_second_fish_audio_acting_test_passed",
         "scene": scene["title"],
         "actors": actor_ids,
+        "fish_audio_segment": str(audio.relative_to(ROOT)),
         "duration": duration,
         "video": video,
+        "audio": audio_stream,
         "file": str(destination.relative_to(ROOT)),
         "bytes": destination.stat().st_size
     }
@@ -422,11 +448,28 @@ def test_acting():
     print(json.dumps(report, ensure_ascii=False))
 
 def assemble():
-    audio = ROOT / "build" / "audio" / "narration-ru.mp3"
-    if not audio.is_file():
-        raise RuntimeError("Fish Audio narration is missing; run the narration stage after visual preparation.")
+    audio = ROOT / "build" / "audio" / "narration-master.wav"
+    timeline_path = ROOT / "build" / "audio" / "narration-timeline.json"
+    if not audio.is_file() or not timeline_path.is_file():
+        raise RuntimeError("Fish Audio scene-aligned WAV/timeline missing; run scripts/fish_tts.py first.")
     manifest = json.loads((WORK / "scene-manifest.json").read_text(encoding="utf-8"))
     scenes = manifest["scenes"]
+    timeline = json.loads(timeline_path.read_text(encoding="utf-8"))
+    timeline_scenes = timeline.get("scenes", [])
+    if len(timeline_scenes) != len(scenes):
+        raise RuntimeError(
+            f"Fish timeline has {len(timeline_scenes)} scenes but screenplay has {len(scenes)}"
+        )
+    timeline_by_index = {item["scene_index"]: item for item in timeline_scenes}
+    for scene in scenes:
+        item = timeline_by_index.get(scene["index"])
+        if item is None:
+            raise RuntimeError(f"Missing Fish audio timing for scene {scene['index']}: {scene['title']}")
+        if bool(item.get("presenter")) != bool(scene.get("presenter_room")):
+            raise RuntimeError(f"Presenter audio/video mismatch in scene {scene['index']}")
+        if not item.get("narration") and not item.get("presenter"):
+            raise RuntimeError(f"Scene {scene['index']} has no Fish Audio segment")
+
     presenter_frames = sorted((ROOT / "build" / "hooded-presenter" / "frames").glob("frame_*.png"))
     if len(presenter_frames) != 96:
         raise RuntimeError(f"Expected 96 rendered presenter frames, found {len(presenter_frames)}")
@@ -434,57 +477,111 @@ def assemble():
     studio_background = LOCATIONS / "narrator_room.png"
     if not studio_background.is_file():
         raise RuntimeError("The 3D narrator room was not rendered.")
-    probe = json.loads(subprocess.check_output([
-        "ffprobe","-v","error","-show_entries","format=duration","-of","json",str(audio)
+
+    audio_probe = json.loads(subprocess.check_output([
+        "ffprobe", "-v", "error", "-show_entries", "format=duration",
+        "-of", "json", str(audio)
     ]))
-    total = float(probe["format"]["duration"])
-    weights = [max(12, s["narration_words"]) for s in scenes]
-    denominator = sum(weights)
+    audio_duration = float(audio_probe["format"]["duration"])
+    expected_frames = sum(int(segment["frame_count"]) for segment in timeline.get("segments", []))
+    expected_duration = expected_frames / 24.0
+    if abs(audio_duration - expected_duration) > 0.08:
+        raise RuntimeError(
+            f"Fish narration duration {audio_duration:.3f}s differs from aligned timeline "
+            f"{expected_duration:.3f}s"
+        )
+
     CLIPS.mkdir(parents=True, exist_ok=True)
     concat_rows = []
     studio_count = 0
+    rendered_frames = 0
     for i, scene in enumerate(scenes):
-        scene_duration = total * weights[i] / denominator
+        item = timeline_by_index[scene["index"]]
         room = ROOT / scene["background"]
-        if scene.get("presenter_room"):
-            studio_duration = min(22.0, max(10.0, scene_duration * .34))
+        presenter_segment = item.get("presenter")
+        narration_segment = item.get("narration")
+
+        if presenter_segment:
+            studio_duration = float(presenter_segment["duration_seconds"])
+            studio_frames = int(presenter_segment["frame_count"])
+            if studio_frames < 1 or abs(studio_duration - studio_frames / 24.0) > 0.001:
+                raise RuntimeError(f"Invalid presenter segment duration for scene {scene['index']}")
             studio_path = CLIPS / f"{i:03d}-studio.mp4"
             render_studio_clip(studio_background, presenter_pattern, studio_path, studio_duration, i)
             concat_rows.append(f"file '{studio_path.resolve()}'")
             studio_count += 1
-            scene_duration -= studio_duration
-        destination = CLIPS / f"{i:03d}.mp4"
-        render_location_clip(room, scene.get('characters', []), destination, scene_duration, i)
-        concat_rows.append(f"file '{destination.resolve()}'")
+            rendered_frames += studio_frames
+
+        if narration_segment:
+            scene_duration = float(narration_segment["duration_seconds"])
+            scene_frames = int(narration_segment["frame_count"])
+            if scene_frames < 1 or abs(scene_duration - scene_frames / 24.0) > 0.001:
+                raise RuntimeError(f"Invalid scene narration duration for scene {scene['index']}")
+            destination = CLIPS / f"{i:03d}.mp4"
+            render_location_clip(room, scene.get("characters", []), destination, scene_duration, i)
+            concat_rows.append(f"file '{destination.resolve()}'")
+            rendered_frames += scene_frames
+
+    if rendered_frames != expected_frames:
+        raise RuntimeError(
+            f"Rendered video frame plan {rendered_frames} differs from Fish audio frame plan {expected_frames}"
+        )
     concat_file = WORK / "concat.txt"
     concat_file.write_text("\n".join(concat_rows) + "\n", encoding="utf-8")
     silent = WORK / "visual-master.mp4"
     run([
-        "ffmpeg","-hide_banner","-loglevel","error","-y","-f","concat","-safe","0",
-        "-i",str(concat_file),"-c","copy","-an",str(silent)
+        "ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-f", "concat", "-safe", "0",
+        "-i", str(concat_file), "-c", "copy", "-an", str(silent)
     ])
+
     OUT.mkdir(parents=True, exist_ok=True)
     final = OUT / "prostokvashino-story-film.mp4"
     run([
-        "ffmpeg","-hide_banner","-loglevel","error","-y","-i",str(silent),"-i",str(audio),
-        "-map","0:v:0","-map","1:a:0","-t",f"{total:.4f}",
-        "-c:v","copy","-c:a","aac","-b:a","192k","-ar","48000",
-        "-movflags","+faststart",str(final)
+        "ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
+        "-i", str(silent), "-i", str(audio),
+        "-map", "0:v:0", "-map", "1:a:0",
+        "-frames:v", str(expected_frames),
+        "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-ar", "48000",
+        "-movflags", "+faststart", str(final)
     ])
     meta = json.loads(subprocess.check_output([
-        "ffprobe","-v","error","-show_entries",
-        "format=duration,size:stream=codec_name,codec_type,width,height,r_frame_rate,sample_rate,channels",
-        "-of","json",str(final)
+        "ffprobe", "-v", "error", "-show_entries",
+        "format=duration,size:stream=codec_name,codec_type,width,height,r_frame_rate,sample_rate,channels,duration,nb_frames",
+        "-of", "json", str(final)
     ]))
-    (OUT / "film-metadata.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
     streams = meta.get("streams", [])
-    assert any(x.get("codec_type") == "video" and x.get("width") == W and x.get("height") == H for x in streams)
-    assert any(x.get("codec_type") == "audio" for x in streams)
-    assert abs(float(meta["format"]["duration"]) - total) < 2
-    print(json.dumps({
-        "status":"passed","scenes":len(scenes),"presenter_room_cutins":studio_count,
-        "duration":meta["format"]["duration"],"streams":streams
-    }, ensure_ascii=False))
+    video = next((s for s in streams if s.get("codec_type") == "video"), None)
+    audio_stream = next((s for s in streams if s.get("codec_type") == "audio"), None)
+    if not video or video.get("width") != W or video.get("height") != H or not audio_stream:
+        raise RuntimeError(f"Final film is missing a 1920x1080 video or AAC audio stream: {meta}")
+    video_duration = float(video.get("duration", meta["format"]["duration"]))
+    final_audio_duration = float(audio_stream.get("duration", meta["format"]["duration"]))
+    av_delta = abs(video_duration - final_audio_duration)
+    if abs(float(meta["format"]["duration"]) - expected_duration) > 0.12 or av_delta > 0.12:
+        raise RuntimeError(
+            f"Final audio/video sync outside tolerance: format={meta['format']['duration']} "
+            f"video={video_duration:.3f}s audio={final_audio_duration:.3f}s "
+            f"expected={expected_duration:.3f}s"
+        )
+    sync_report = {
+        "status": "passed",
+        "sync_method": "Fish Audio speech synthesized per presenter/scene segment; video frame counts derived from each aligned WAV",
+        "fps": 24,
+        "expected_video_frames": expected_frames,
+        "rendered_video_frames": rendered_frames,
+        "expected_duration_seconds": expected_duration,
+        "master_audio_duration_seconds": audio_duration,
+        "final_video_duration_seconds": video_duration,
+        "final_audio_duration_seconds": final_audio_duration,
+        "audio_video_delta_seconds": av_delta,
+        "scene_count": len(scenes),
+        "presenter_room_cutins": studio_count
+    }
+    (OUT / "audio-video-sync-report.json").write_text(
+        json.dumps(sync_report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
+    (OUT / "film-metadata.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps({**sync_report, "streams": streams}, ensure_ascii=False))
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()

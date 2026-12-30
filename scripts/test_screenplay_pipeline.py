@@ -43,6 +43,8 @@ if main_words < 600:
     raise SystemExit(f"Main documentary narration unexpectedly short: {main_words} words")
 if total_words < 1950:
     raise SystemExit(f"Combined narration below minimum: {total_words} words (minimum 1950)")
+if any(not scene.get("main_narration") and not scene.get("presenter_room_line") for scene in scenes):
+    raise SystemExit("A screenplay scene has no separately addressable Fish Audio narration segment")
 
 required_locations = {
     "narrator_room", "village_summer", "village_winter", "house_interior",

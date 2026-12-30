@@ -5,6 +5,7 @@ import json
 import os
 import re
 import sys
+import subprocess
 import time
 from pathlib import Path
 from urllib.error import HTTPError, URLError
@@ -69,72 +70,207 @@ def normalize_narration(raw: str) -> str:
         clean[-1] += " " + " ".join(pending)
     return re.sub(r"\s+", " ", " ".join(clean)).strip()
 
-TEXT = normalize_narration(SCRIPT.read_text(encoding="utf-8"))
-if not TEXT:
-    raise SystemExit("Narration script is empty.")
+FPS = 24
+SAMPLE_RATE = 48000
+MANIFEST = ROOT / "build" / "story-film" / "scene-manifest.json"
 
-def split_chunks(text: str, limit: int = 2200):
-    # Keep performance cues attached to the sentence which follows them.
-    sentences = re.split(r"(?<=[.!?…])\s+(?=(?!\[[^]]+\]))", text)
-    chunks, current = [], ""
-    for sentence in sentences:
-        if len(current) + len(sentence) + 1 > limit and current:
-            chunks.append(current.strip())
-            current = ""
-        current += (" " if current else "") + sentence
-    if current.strip():
-        chunks.append(current.strip())
-    return chunks
 
-def request_audio(chunk: str, index: int) -> Path:
-    payload = {"text": chunk, "format": "mp3", "mp3_bitrate": 192, "reference_id": VOICE}
-    req = Request(
-        "https://api.fish.audio/v1/tts",
-        data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
-        headers={
-            "Authorization": f"Bearer {API_KEY}",
-            "Content-Type": "application/json",
-            "model": MODEL,
-            "User-Agent": "prostokvashino-mystery/1.1",
-        },
-        method="POST",
+def run(args):
+    subprocess.run(args, check=True)
+
+
+def probe_duration(path: Path) -> float:
+    result = subprocess.check_output([
+        "ffprobe", "-v", "error", "-show_entries", "format=duration",
+        "-of", "json", str(path)
+    ])
+    return float(json.loads(result)["format"]["duration"])
+
+
+def concat_wav(parts: list[Path], destination: Path, list_file: Path):
+    if not parts:
+        raise RuntimeError(f"No Fish Audio parts to concatenate for {destination.name}")
+    list_file.write_text(
+        "".join(f"file '{path.resolve().as_posix()}'\n" for path in parts),
+        encoding="utf-8"
     )
-    dest = OUT / f"part-{index:03d}.mp3"
-    for attempt in range(4):
-        try:
-            with urlopen(req, timeout=180) as response:
-                audio = response.read()
-            if len(audio) < 1000:
-                raise RuntimeError(f"Fish Audio returned unexpectedly small audio ({len(audio)} bytes)")
-            dest.write_bytes(audio)
-            return dest
-        except HTTPError as e:
-            detail = e.read().decode("utf-8", "replace")[:1200]
-            if e.code == 429 and attempt < 3:
-                time.sleep(2 ** (attempt + 1))
-                continue
-            raise RuntimeError(f"Fish Audio HTTP {e.code}: {detail}") from e
-        except URLError:
-            if attempt < 3:
-                time.sleep(2 ** (attempt + 1))
-                continue
-            raise
-    raise RuntimeError("Fish Audio narration generation failed")
+    run([
+        "ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
+        "-f", "concat", "-safe", "0", "-i", str(list_file),
+        "-vn", "-ac", "1", "-ar", str(SAMPLE_RATE),
+        "-c:a", "pcm_s16le", str(destination)
+    ])
 
-chunks = split_chunks(TEXT)
-if not chunks:
-    raise SystemExit("No narration chunks were created.")
-parts = [request_audio(chunk, i + 1) for i, chunk in enumerate(chunks)]
-concat = OUT / "concat.txt"
-concat.write_text("".join(f"file '{p.name}'\n" for p in parts), encoding="utf-8")
-metadata = {
-    "provider": "Fish Audio API",
-    "model": MODEL,
-    "reference_id": VOICE,
-    "chunk_count": len(parts),
-    "characters": len(TEXT),
-    "performance_cues_preserved": True,
-    "chunks": [p.name for p in parts],
-}
-(OUT / "fish-narration-metadata.json").write_text(json.dumps(metadata, ensure_ascii=False, indent=2) + "\n")
-print(json.dumps(metadata, ensure_ascii=False))
+
+def synthesize_segment(text: str, scene_index: int, kind: str) -> dict | None:
+    normalized = normalize_narration(text or "")
+    if not normalized:
+        return None
+    label = f"scene-{scene_index + 1:03d}-{kind}"
+    folder = OUT / "scene-audio" / label
+    chunks = split_chunks(normalized)
+    if not chunks:
+        return None
+    parts = [request_audio(chunk, i + 1, folder) for i, chunk in enumerate(chunks)]
+    source_wav = folder / "source.wav"
+    concat_wav(parts, source_wav, folder / "chunks.ffconcat")
+    source_duration = probe_duration(source_wav)
+    if source_duration <= 0.05:
+        raise RuntimeError(f"Fish Audio returned a too-short segment for {label}: {source_duration:.3f}s")
+
+    frame_count = max(1, int(round(source_duration * FPS)))
+    target_duration = frame_count / FPS
+    tempo = source_duration / target_duration
+    if not 0.90 <= tempo <= 1.10:
+        raise RuntimeError(f"{label}: frame-fit tempo {tempo:.4f} would alter speech too much")
+    aligned_wav = folder / "aligned.wav"
+    filter_chain = (
+        f"atempo={tempo:.8f},"
+        f"apad=whole_dur={target_duration:.8f},"
+        f"atrim=duration={target_duration:.8f},"
+        "asetpts=N/SR/TB"
+    )
+    run([
+        "ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
+        "-i", str(source_wav), "-af", filter_chain,
+        "-ac", "1", "-ar", str(SAMPLE_RATE), "-c:a", "pcm_s16le",
+        str(aligned_wav)
+    ])
+    aligned_duration = probe_duration(aligned_wav)
+    if abs(aligned_duration - target_duration) > 0.02:
+        raise RuntimeError(
+            f"{label}: aligned WAV length {aligned_duration:.4f}s != target {target_duration:.4f}s"
+        )
+    return {
+        "scene_index": scene_index,
+        "kind": kind,
+        "text_characters": len(normalized),
+        "word_count": len(normalized.split()),
+        "chunk_count": len(parts),
+        "source_duration_seconds": source_duration,
+        "duration_seconds": target_duration,
+        "frame_count": frame_count,
+        "fps": FPS,
+        "atempo_factor": tempo,
+        "audio_file": str(aligned_wav.relative_to(ROOT)),
+        "source_file": str(source_wav.relative_to(ROOT)),
+        "provider": "Fish Audio API",
+        "model": MODEL,
+        "reference_id": VOICE
+    }
+
+
+def main():
+    if not API_KEY:
+        raise SystemExit("FISH_API_KEY is missing from GitHub Actions secrets.")
+    if not MANIFEST.is_file():
+        raise SystemExit(
+            "Scene manifest is missing. Run scripts/build_story_film.py --prepare before Fish Audio."
+        )
+    manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
+    scenes = manifest.get("scenes", [])
+    if not scenes:
+        raise SystemExit("Scene manifest contains no narration segments.")
+
+    timeline_scenes = []
+    aligned_segments = []
+    for scene in scenes:
+        index = int(scene["index"])
+        presenter_text = scene.get("presenter_room_line", "")
+        main_text = scene.get("main_narration", "")
+        presenter_segment = synthesize_segment(presenter_text, index, "presenter")
+        narration_segment = synthesize_segment(main_text, index, "narration")
+        if presenter_segment:
+            aligned_segments.append(ROOT / presenter_segment["audio_file"])
+        if narration_segment:
+            aligned_segments.append(ROOT / narration_segment["audio_file"])
+        segment_frames = sum(
+            int(x["frame_count"]) for x in (presenter_segment, narration_segment) if x
+        )
+        if segment_frames <= 0:
+            raise RuntimeError(f"Scene {index} has no generated Fish Audio speech.")
+        timeline_scenes.append({
+            "scene_index": index,
+            "chapter": scene.get("chapter"),
+            "title": scene.get("title"),
+            "presenter": presenter_segment,
+            "narration": narration_segment,
+            "frame_count": segment_frames,
+            "duration_seconds": segment_frames / FPS
+        })
+        print(json.dumps({
+            "scene": index,
+            "title": scene.get("title"),
+            "presenter_seconds": presenter_segment["duration_seconds"] if presenter_segment else 0,
+            "narration_seconds": narration_segment["duration_seconds"] if narration_segment else 0,
+            "frames": segment_frames
+        }, ensure_ascii=False))
+
+    audio_dir = OUT / "aligned"
+    audio_dir.mkdir(parents=True, exist_ok=True)
+    master_wav = OUT / "narration-master.wav"
+    concat_wav(
+        aligned_segments,
+        master_wav,
+        audio_dir / "scene-segments.ffconcat"
+    )
+    total_frames = sum(int(item["frame_count"]) for item in timeline_scenes)
+    expected_duration = total_frames / FPS
+    master_duration = probe_duration(master_wav)
+    if abs(master_duration - expected_duration) > 0.08:
+        raise RuntimeError(
+            f"Master Fish Audio WAV duration {master_duration:.3f}s differs from frame timeline "
+            f"{expected_duration:.3f}s"
+        )
+
+    mp3 = OUT / "narration-ru.mp3"
+    run([
+        "ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
+        "-i", str(master_wav), "-c:a", "libmp3lame", "-b:a", "192k",
+        "-ar", str(SAMPLE_RATE), str(mp3)
+    ])
+    timeline = {
+        "provider": "Fish Audio API",
+        "model": MODEL,
+        "reference_id": VOICE,
+        "fps": FPS,
+        "sample_rate": SAMPLE_RATE,
+        "scene_count": len(timeline_scenes),
+        "total_frames": total_frames,
+        "duration_seconds": expected_duration,
+        "master_audio_file": str(master_wav.relative_to(ROOT)),
+        "scenes": timeline_scenes,
+        "segments": [
+            segment for item in timeline_scenes
+            for segment in (item["presenter"], item["narration"]) if segment
+        ]
+    }
+    timeline_path = OUT / "narration-timeline.json"
+    timeline_path.write_text(json.dumps(timeline, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    summary = {
+        "provider": "Fish Audio API",
+        "model": MODEL,
+        "reference_id": VOICE,
+        "status": "passed",
+        "voice_track": "narrator",
+        "scene_count": len(timeline_scenes),
+        "presenter_room_segments": sum(1 for item in timeline_scenes if item["presenter"]),
+        "narration_segments": sum(1 for item in timeline_scenes if item["narration"]),
+        "segment_count": len(aligned_segments),
+        "total_frames": total_frames,
+        "fps": FPS,
+        "duration_seconds": expected_duration,
+        "sample_rate": SAMPLE_RATE,
+        "master_wav": str(master_wav.relative_to(ROOT)),
+        "master_mp3": str(mp3.relative_to(ROOT)),
+        "timeline": str(timeline_path.relative_to(ROOT)),
+        "sync_policy": "per-scene TTS; video frame count derived from the exact aligned audio segment duration"
+    }
+    (OUT / "fish-narration-metadata.json").write_text(
+        json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
+    print(json.dumps(summary, ensure_ascii=False))
+
+
+if __name__ == "__main__":
+    main()

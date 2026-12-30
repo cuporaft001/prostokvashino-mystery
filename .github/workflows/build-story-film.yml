@@ -17,6 +17,7 @@ on:
     paths:
       - 'scripts/build_story_film.py'
       - 'scripts/render_rigged_character.py'
+      - 'scripts/test_audio_timeline.py'
       - 'scripts/build_3d_locations.py'
       - 'scripts/build_hooded_presenter.py'
       - 'scripts/fish_tts.py'
@@ -100,9 +101,9 @@ jobs:
         run: |
           test -n "$FISH_API_KEY" || { echo "Missing FISH_API_KEY repository secret"; exit 1; }
           python3 scripts/fish_tts.py
-          cd build/audio
-          ffmpeg -y -f concat -safe 0 -i concat.txt -c:a libmp3lame -b:a 192k narration-ru.mp3
-          ffprobe -v error -show_entries format=duration,size -of json narration-ru.mp3 > narration-metadata.json
+          ffprobe -v error -show_entries format=duration,size -of json build/audio/narration-master.wav > build/audio/narration-metadata.json
+          python3 -m py_compile scripts/test_audio_timeline.py
+          python3 scripts/test_audio_timeline.py
       - name: Render animated rigged-character RGBA passes
         env:
           LIBGL_ALWAYS_SOFTWARE: "1"
@@ -131,7 +132,11 @@ jobs:
             build/film/prostokvashino-story-film.mp4
             build/film/film-metadata.json
             build/audio/narration-ru.mp3
+            build/audio/narration-master.wav
+            build/audio/narration-timeline.json
+            build/audio/scene-audio/
             build/audio/fish-narration-metadata.json
+            build/audio/narration-metadata.json
             build/audio/fish-voice-cast/
             production/narration-ru.txt
           if-no-files-found: error
