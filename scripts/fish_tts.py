@@ -70,6 +70,75 @@ def normalize_narration(raw: str) -> str:
         clean[-1] += " " + " ".join(pending)
     return re.sub(r"\s+", " ", " ".join(clean)).strip()
 
+def split_chunks(text: str, limit: int = 2200) -> list[str]:
+    """Keep complete sentences together while respecting the Fish Audio request limit."""
+    sentences = re.split(r"(?<=[.!?…])\s+(?=(?!\[[^]]+\]))", text)
+    chunks = []
+    current = ""
+    for sentence in sentences:
+        if len(current) + len(sentence) + 1 > limit and current:
+            chunks.append(current.strip())
+            current = ""
+        current += (" " if current else "") + sentence
+    if current.strip():
+        chunks.append(current.strip())
+    # A single oversized sentence is split only as a last resort.
+    bounded = []
+    for chunk in chunks:
+        while len(chunk) > limit:
+            cut = chunk.rfind(" ", 0, limit)
+            if cut < 1:
+                cut = limit
+            bounded.append(chunk[:cut].strip())
+            chunk = chunk[cut:].strip()
+        if chunk:
+            bounded.append(chunk)
+    return bounded
+
+
+def request_audio(chunk: str, index: int, dest_dir: Path) -> Path:
+    """Request a single scene chunk from Fish Audio, with bounded retries."""
+    dest_dir.mkdir(parents=True, exist_ok=True)
+    dest = dest_dir / f"part-{index:03d}.mp3"
+    payload = {
+        "text": chunk,
+        "format": "mp3",
+        "mp3_bitrate": 192,
+        "reference_id": VOICE
+    }
+    request = Request(
+        "https://api.fish.audio/v1/tts",
+        data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
+        headers={
+            "Authorization": f"Bearer {API_KEY}",
+            "Content-Type": "application/json",
+            "model": MODEL,
+            "User-Agent": "prostokvashino-mystery/1.4",
+        },
+        method="POST",
+    )
+    for attempt in range(4):
+        try:
+            with urlopen(request, timeout=180) as response:
+                audio = response.read()
+            if len(audio) < 1000:
+                raise RuntimeError(f"Fish Audio returned unexpectedly small audio ({len(audio)} bytes)")
+            dest.write_bytes(audio)
+            return dest
+        except HTTPError as exc:
+            detail = exc.read().decode("utf-8", "replace")[:1200]
+            if exc.code == 429 and attempt < 3:
+                time.sleep(2 ** (attempt + 1))
+                continue
+            raise RuntimeError(f"Fish Audio HTTP {exc.code}: {detail}") from exc
+        except URLError:
+            if attempt < 3:
+                time.sleep(2 ** (attempt + 1))
+                continue
+            raise
+    raise RuntimeError(f"Fish Audio retries exhausted for {dest.name}")
+
+
 FPS = 24
 SAMPLE_RATE = 48000
 MANIFEST = ROOT / "build" / "story-film" / "scene-manifest.json"
