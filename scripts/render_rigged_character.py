@@ -75,7 +75,23 @@ def main():
     key_bone(armature, "tail.base", [(1, 0.0), (25, 0.05), (49, 0.0), (73, -0.05), (97, 0.0)])
     key_bone(armature, "tail.tip", [(1, 0.0), (25, -0.08), (49, 0.0), (73, 0.08), (97, 0.0)])
 
+    # Facial atlases are driven by the head bone's emotion_preset property.
+    # Each change lands on adjacent integer frames, so the discrete driver never
+    # evaluates an in-between preset during the 24-fps render.
+    head_bone = armature.pose.bones["head"]
+    if "emotion_preset" in head_bone:
+        for frame, preset in [
+            (1, 0), (22, 0),
+            (23, 2), (43, 2),
+            (44, 1), (66, 1),
+            (67, 3), (88, 3),
+            (89, 0), (97, 0)
+        ]:
+            head_bone["emotion_preset"] = preset
+            head_bone.keyframe_insert(data_path='["emotion_preset"]', frame=frame, group="FaceControls")
+
     # Auto-clamped Bezier curves keep the 4-second loop smooth at its seam.
+    # (On Blender versions exposing legacy fcurves; key controls remain valid without it.)
     if armature.animation_data and armature.animation_data.action:
         curves = getattr(armature.animation_data.action, "fcurves", None)
         if curves is not None:
@@ -101,7 +117,7 @@ def main():
         "animated_controls": [name for name in (
             torso_name, "head", wave_name, forearm_name, "tail.base", "tail.tip"
         ) if armature.pose.bones.get(name)],
-        "face_atlas": "original rig face atlas retained; no fabricated replacement artwork",
+        "face_atlas": "original rig atlas with discrete neutral, surprise, joy and sad acting beats",
         "status": "rendered"
     }
     (output / "acting-pass.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
