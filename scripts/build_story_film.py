@@ -25,12 +25,31 @@ OUT = ROOT / "build" / "film"
 W, H = 1920, 1080
 
 CHAR_MAP = {
-    "Фёдор": ("soviet/fyodor.png", "modern/fyodor.png"),
-    "Матроскин": ("soviet/matroskin.png", "modern/matroskin.png"),
-    "Шарик": ("soviet/sharik.png", "modern/sharik.png"),
-    "Печкин": ("soviet/pechkin.png", "modern/pechkin.png"),
-    "Курочкин": ("vasya-kurolesov/kurochkin.png", None),
+    "Фёдор": ("fyodor", "fyodor_modern"),
+    "Матроскин": ("matroskin", "matroskin_modern"),
+    "Шарик": ("sharik", "sharik_modern"),
+    "Печкин": ("pechkin", "pechkin_modern"),
+    "Курочкин": ("kurochkin", None),
 }
+
+# Original project rigs. Package-23 layered cut-out rigs are preferred where available;
+# legacy cut-out rigs are retained for Soviet Fyodor and Matroskin.
+RIG_FILES = {
+    "ded_moroz": "production/actor-rigs/ded_moroz/package23_cutout/rig.blend",
+    "fyodor": "production/actor-rigs/fyodor/fyodor_cutout_rig.blend",
+    "fyodor_modern": "production/actor-rigs/fyodor_modern/fyodor_modern_cutout_rig.blend",
+    "kurochkin": "production/actor-rigs/kurochkin/package23_cutout/rig.blend",
+    "matroskin": "production/actor-rigs/matroskin/matroskin_cutout_rig.blend",
+    "matroskin_modern": "production/actor-rigs/matroskin_modern/package23_cutout/rig.blend",
+    "pechkin": "production/actor-rigs/pechkin/package23_cutout/rig.blend",
+    "pechkin_modern": "production/actor-rigs/pechkin_modern/package23_cutout/rig.blend",
+    "sharik": "production/actor-rigs/sharik/package23_cutout/rig.blend",
+    "sharik_modern": "production/actor-rigs/sharik_modern/package23_cutout/rig.blend",
+    "snegurochka": "production/actor-rigs/snegurochka/package23_cutout/rig.blend",
+}
+
+RIGGED_CHARACTERS = ROOT / "build" / "rigged-characters"
+ACTOR_RENDER_SCRIPT = ROOT / "scripts" / "render_rigged_character.py"
 
 def run(args):
     subprocess.run(args, check=True)
@@ -119,6 +138,7 @@ def location_for(scene):
     return "village_summer"
 
 def character_paths(text):
+    """Return (display name, rig id), never a baked full-character PNG."""
     t = text.lower()
     modern = any(marker in t for marker in (
         "современная версия", "современный дизайн", "современного печкина",
@@ -128,19 +148,20 @@ def character_paths(text):
     found = []
     for name, pair in CHAR_MAP.items():
         if name.lower() in t:
-            rel = pair[1] if modern and pair[1] else pair[0]
-            path = CHARS / rel
-            if path.exists():
-                found.append((name, path))
-    if "дед мороз" in t:
-        path = CHARS / "special" / "ded-moroz.png"
-        if path.exists():
-            found.append(("Дед Мороз", path))
-    if "снегуроч" in t:
-        path = CHARS / "special" / "snegurochka.png"
-        if path.exists():
-            found.append(("Снегурочка", path))
-    return found[:3]
+            actor_id = pair[1] if modern and pair[1] else pair[0]
+            if actor_id in RIG_FILES:
+                found.append((name, actor_id))
+    if "дед мороз" in t and "ded_moroz" in RIG_FILES:
+        found.append(("Дед Мороз", "ded_moroz"))
+    if "снегуроч" in t and "snegurochka" in RIG_FILES:
+        found.append(("Снегурочка", "snegurochka"))
+    unique = []
+    seen = set()
+    for name, actor_id in found:
+        if actor_id not in seen:
+            seen.add(actor_id)
+            unique.append((name, actor_id))
+    return unique[:3]
 
 def compose(scene):
     location = scene["location"]
@@ -167,25 +188,9 @@ def compose(scene):
             x, y = rng.randrange(W), rng.randrange(H)
             r = rng.choice((1,2,3))
             draw.ellipse((x-r,y-r,x+r,y+r), fill=(255,255,255,rng.randint(80,190)))
+    # Character layers are rendered later from Blender armature rigs as animated RGBA sequences.
+    # Never paste source sheets here: some legacy holiday sheets contain a baked checkerboard.
     cast_layer = Image.new("RGBA", (W,H), (0,0,0,0))
-    cast = character_paths(scene["description"])
-    for j, (name, path) in enumerate(cast):
-        im = Image.open(path).convert("RGBA")
-        # Remove transparent margins before sizing so the visible character, not its canvas, fills the frame.
-        alpha = im.getchannel("A")
-        bbox = alpha.point(lambda value: 255 if value > 18 else 0).getbbox()
-        if bbox:
-            im = im.crop(bbox)
-        max_h = int(H * (.64 if len(cast) > 1 else .76))
-        scale = min(max_h / im.height, 720 / im.width, 1.55)
-        im = im.resize((int(im.width*scale), int(im.height*scale)), Image.Resampling.LANCZOS)
-        x = int(W * (.17 + j * (.66 / max(1,len(cast)-1)))) - im.width//2 if len(cast)>1 else W//2 - im.width//2
-        y = H - im.height - 38
-        alpha = im.getchannel("A").filter(ImageFilter.GaussianBlur(16))
-        shadow = Image.new("RGBA", im.size, (0,0,0,0))
-        shadow.putalpha(alpha.point(lambda a: int(a*.28)))
-        cast_layer.alpha_composite(shadow, (x+16,y+16))
-        cast_layer.alpha_composite(im, (x,y))
     overlay = Image.new("RGBA", (W,H), (0,0,0,0))
     ImageDraw.Draw(overlay).rectangle((0,H-8,W,H), fill=(14,24,29,100))
     bg = Image.alpha_composite(bg, overlay)
@@ -220,7 +225,8 @@ def prepare():
     (ROOT / "production" / "narration-ru.txt").write_text(narration + "\n", encoding="utf-8")
     for scene in scenes:
         scene["location"] = location_for(scene)
-        scene["characters"] = [name for name, _ in character_paths(scene["description"])]
+        scene["characters"] = [actor_id for _, actor_id in character_paths(scene["description"])]
+        scene["character_names"] = [name for name, _ in character_paths(scene["description"])]
         scene.update(compose(scene))
         scene["narration_words"] = len(scene["narration"].split())
     WORK.mkdir(parents=True, exist_ok=True)
@@ -230,7 +236,7 @@ def prepare():
         "scene_count": len(scenes),
         "narration_word_count": words,
         "presenter_room_cutins": sum(1 for s in scenes if s["presenter_room"]),
-        "render_pipeline": "Blender 3D environments + original character layers",
+        "render_pipeline": "Blender 3D environments + armature-driven transparent animated character passes",
         "scenes": scenes,
     }
     (WORK / "scene-manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -240,22 +246,116 @@ def prepare():
         "locations": sorted({s["location"] for s in scenes})
     }, ensure_ascii=False))
 
-def render_location_clip(background, presenter_pattern, destination, duration, seed):
+def render_actor_rigs():
+    """Render one transparent, animated Blender pass for every character used by the screenplay."""
+    manifest_path = WORK / "scene-manifest.json"
+    if not manifest_path.is_file():
+        raise RuntimeError("Scene manifest missing; run --prepare before --render-actors.")
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    actor_ids = sorted({actor_id for scene in manifest["scenes"] for actor_id in scene.get("characters", [])})
+    if not ACTOR_RENDER_SCRIPT.is_file():
+        raise RuntimeError(f"Missing animated rig renderer: {ACTOR_RENDER_SCRIPT}")
+    if not actor_ids:
+        raise RuntimeError("The screenplay did not resolve any rigged characters.")
+    for actor_id in actor_ids:
+        rig_rel = RIG_FILES.get(actor_id)
+        if not rig_rel:
+            raise RuntimeError(f"No Blender rig registered for screenplay actor: {actor_id}")
+        rig_path = ROOT / rig_rel
+        if not rig_path.is_file():
+            raise RuntimeError(f"Missing Blender rig for {actor_id}: {rig_path}")
+        output_dir = RIGGED_CHARACTERS / actor_id
+        output_dir.mkdir(parents=True, exist_ok=True)
+        run([
+            "blender", "--background", str(rig_path),
+            "--python", str(ACTOR_RENDER_SCRIPT), "--", actor_id, str(output_dir)
+        ])
+        frames = sorted(output_dir.glob("frame_*.png"))
+        if len(frames) != 96:
+            raise RuntimeError(f"{actor_id}: expected 96 RGBA acting frames, found {len(frames)}")
+        with Image.open(frames[0]) as frame:
+            if frame.mode != "RGBA":
+                raise RuntimeError(f"{actor_id}: render is {frame.mode}, expected RGBA")
+            alpha_min, alpha_max = frame.getchannel("A").getextrema()
+            if alpha_min >= 255 or alpha_max <= 0:
+                raise RuntimeError(f"{actor_id}: alpha channel is not transparent; refusing opaque pass")
+            frame.verify()
+        print(json.dumps({
+            "actor": actor_id, "frames": len(frames), "mode": "RGBA",
+            "alpha_extrema": [alpha_min, alpha_max], "rig": rig_rel
+        }, ensure_ascii=False))
+
+    # Refresh contact stills with actual first-frame rig renders, not source PNG cutouts.
+    for scene in manifest["scenes"]:
+        actor_ids = scene.get("characters", [])
+        if not actor_ids:
+            continue
+        still_path = ROOT / scene["still"]
+        canvas = Image.open(still_path).convert("RGBA")
+        for index, actor_id in enumerate(actor_ids):
+            frame_path = RIGGED_CHARACTERS / actor_id / "frame_0001.png"
+            actor = Image.open(frame_path).convert("RGBA")
+            bbox = actor.getchannel("A").point(lambda value: 255 if value > 12 else 0).getbbox()
+            if not bbox:
+                raise RuntimeError(f"{actor_id}: transparent acting frame contains no visible pixels")
+            actor = actor.crop(bbox)
+            count = len(actor_ids)
+            max_w, max_h = ((680, 790) if count == 1 else ((520, 650) if count == 2 else (420, 540)))
+            actor.thumbnail((max_w, max_h), Image.Resampling.LANCZOS)
+            centers = [0.50] if count == 1 else ([0.32, 0.68] if count == 2 else [0.18, 0.50, 0.82])
+            x = int(W * centers[index] - actor.width / 2)
+            y = H - actor.height - 26
+            canvas.alpha_composite(actor, (x, y))
+        canvas.convert("RGB").save(still_path, quality=95)
+    print(json.dumps({"status": "rigged_character_passes_ready", "actors": actor_ids}, ensure_ascii=False))
+
+
+def render_location_clip(background, actor_ids, destination, duration, seed):
+    """Compose a 3D location with animated rigged RGBA actors using straight alpha."""
     zoom = "min(zoom+0.00006,1.035)"
     cam_x = "iw/2-(iw/zoom/2)" if seed % 2 == 0 else "(iw-iw/zoom)*on/999999"
-    vf = (
+    filters = [
         f"[0:v]scale=2000:1125:force_original_aspect_ratio=increase,crop=2000:1125,"
-        f"zoompan=z='{zoom}':x='{cam_x}':y='ih/2-(ih/zoom/2)':d=1:s=1920x1080:fps=24[bg];"
-        f"[1:v]format=rgba[fg];[bg][fg]overlay=x='(W-w)/2+sin(t*0.72)*28':"
-        f"y='H-h+sin(t*2.9)*4':shortest=1:alpha=straight,format=yuv420p[v]"
-    )
-    run([
-        "ffmpeg","-hide_banner","-loglevel","error","-y",
-        "-loop","1","-framerate","24","-i",str(background),
-        "-loop","1","-framerate","24","-i",str(presenter_pattern),
-        "-t",f"{duration:.4f}","-filter_complex",vf,
-        "-map","[v]","-r","24","-an","-c:v","libx264","-preset","veryfast","-crf","20",str(destination)
+        f"zoompan=z='{zoom}':x='{cam_x}':y='ih/2-(ih/zoom/2)':d=1:s=1920x1080:fps=24[bg]"
+    ]
+    if not actor_ids:
+        filters.append("[bg]format=yuv420p[vout]")
+    else:
+        count = len(actor_ids)
+        max_w, max_h = ((680, 790) if count == 1 else ((520, 650) if count == 2 else (420, 540)))
+        centers = [0.50] if count == 1 else ([0.32, 0.68] if count == 2 else [0.18, 0.50, 0.82])
+        current = "bg"
+        for index, actor_id in enumerate(actor_ids):
+            input_index = index + 1
+            phase = index * 1.37 + seed * 0.11
+            filters.append(
+                f"[{input_index}:v]format=rgba,scale={max_w}:{max_h}:"
+                f"force_original_aspect_ratio=decrease:flags=lanczos[actor{index}]"
+            )
+            output_label = "vout" if index == count - 1 else f"comp{index}"
+            filters.append(
+                f"[{current}][actor{index}]overlay="
+                f"x='W*{centers[index]}-w/2+sin(t*0.55+{phase:.3f})*3':"
+                f"y='H-h-28+sin(t*1.15+{phase:.3f})*2':"
+                f"shortest=1:format=auto:alpha=straight[{output_label}]"
+            )
+            current = output_label
+    command = [
+        "ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
+        "-loop", "1", "-framerate", "24", "-i", str(background)
+    ]
+    for actor_id in actor_ids:
+        pattern = RIGGED_CHARACTERS / actor_id / "frame_%04d.png"
+        if not pattern.parent.is_dir():
+            raise RuntimeError(f"Missing rigged actor frame sequence: {pattern}")
+        command.extend(["-framerate", "24", "-stream_loop", "-1", "-i", str(pattern)])
+    command.extend([
+        "-t", f"{duration:.4f}", "-filter_complex", ";".join(filters),
+        "-map", "[vout]", "-r", "24",
+        "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "18",
+        "-pix_fmt", "yuv420p", str(destination)
     ])
+    run(command)
 
 def render_studio_clip(background, presenter_pattern, destination, duration, seed):
     zoom = "min(zoom+0.00004,1.025)"
@@ -299,7 +399,6 @@ def assemble():
     for i, scene in enumerate(scenes):
         scene_duration = total * weights[i] / denominator
         room = ROOT / scene["background"]
-        cast = ROOT / scene["cast"]
         if scene.get("presenter_room"):
             studio_duration = min(22.0, max(10.0, scene_duration * .34))
             studio_path = CLIPS / f"{i:03d}-studio.mp4"
@@ -308,7 +407,7 @@ def assemble():
             studio_count += 1
             scene_duration -= studio_duration
         destination = CLIPS / f"{i:03d}.mp4"
-        render_location_clip(room, cast, destination, scene_duration, i)
+        render_location_clip(room, scene.get('characters', []), destination, scene_duration, i)
         concat_rows.append(f"file '{destination.resolve()}'")
     concat_file = WORK / "concat.txt"
     concat_file.write_text("\n".join(concat_rows) + "\n", encoding="utf-8")
@@ -344,10 +443,13 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--prepare", action="store_true")
     parser.add_argument("--assemble", action="store_true")
+    parser.add_argument("--render-actors", action="store_true")
     args = parser.parse_args()
     if args.prepare:
         prepare()
+    if args.render_actors:
+        render_actor_rigs()
     if args.assemble:
         assemble()
-    if not args.prepare and not args.assemble:
-        parser.error("Choose --prepare or --assemble")
+    if not args.prepare and not args.assemble and not args.render_actors:
+        parser.error("Choose --prepare, --render-actors or --assemble")

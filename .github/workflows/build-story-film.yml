@@ -13,6 +13,7 @@ on:
   push:
     paths:
       - 'scripts/build_story_film.py'
+      - 'scripts/render_rigged_character.py'
       - 'scripts/build_3d_locations.py'
       - 'scripts/build_hooded_presenter.py'
       - 'scripts/fish_tts.py'
@@ -41,7 +42,7 @@ jobs:
           blender --version
       - name: Validate pipeline scripts
         run: |
-          python3 -m py_compile scripts/build_story_film.py scripts/build_3d_locations.py scripts/build_hooded_presenter.py scripts/prepare_characters.py scripts/fish_tts.py scripts/fish_voice_cast.py scripts/test_screenplay_pipeline.py
+          python3 -m py_compile scripts/build_story_film.py scripts/build_3d_locations.py scripts/build_hooded_presenter.py scripts/prepare_characters.py scripts/fish_tts.py scripts/fish_voice_cast.py scripts/test_screenplay_pipeline.py scripts/render_rigged_character.py
           python3 scripts/test_screenplay_pipeline.py
       - name: Build original 3D hooded presenter with rig and talking animation
         env:
@@ -99,6 +100,11 @@ jobs:
           cd build/audio
           ffmpeg -y -f concat -safe 0 -i concat.txt -c:a libmp3lame -b:a 192k narration-ru.mp3
           ffprobe -v error -show_entries format=duration,size -of json narration-ru.mp3 > narration-metadata.json
+      - name: Render animated rigged-character RGBA passes
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+          MESA_LOADER_DRIVER_OVERRIDE: llvmpipe
+        run: python3 scripts/build_story_film.py --render-actors
       - name: Assemble narrated 3D film and validate streams
         run: python3 scripts/build_story_film.py --assemble
       - name: Upload 3D locations, presenter, scenes, narrator audio and final film

@@ -56,6 +56,15 @@ if unknown:
 if "narrator_room" not in required_locations:
     raise SystemExit("Narrator room is not in the 3D location set")
 
+actors = sorted({actor_id for scene in scenes for _, actor_id in module.character_paths(scene["description"])})
+if not actors:
+    raise SystemExit("Screenplay did not resolve any character rigs")
+missing_rigs = [actor_id for actor_id in actors if actor_id not in module.RIG_FILES or not (ROOT / module.RIG_FILES[actor_id]).is_file()]
+if missing_rigs:
+    raise SystemExit(f"Missing Blender character rigs: {missing_rigs}")
+if not module.ACTOR_RENDER_SCRIPT.is_file():
+    raise SystemExit(f"Missing animated rig renderer: {module.ACTOR_RENDER_SCRIPT}")
+
 print(json.dumps({
     "status": "preflight_passed",
     "screenplay_scenes": len(scenes),
@@ -65,4 +74,5 @@ print(json.dumps({
     "main_narration_words": main_words,
     "combined_narration_words": total_words,
     "scene_locations": sorted(resolved_locations),
+    "rigged_characters": actors,
 }, ensure_ascii=False))
