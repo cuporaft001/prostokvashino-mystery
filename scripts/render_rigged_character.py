@@ -43,17 +43,21 @@ def put_property(bone, name, value, frame, group="FaceControls", interpolation="
         return False
     bone[name] = value
     bone.keyframe_insert(data_path=f'["{name}"]', frame=frame, group=group)
-    owner = getattr(bone, "id_data", None)
-    animation_data = getattr(owner, "animation_data", None)
-    action = getattr(animation_data, "action", None)
-    curves = getattr(action, "fcurves", None)
-    if curves is not None:
-        expected_path = f'pose.bones["{bone.name}"]["{name}"]'
-        for curve in curves:
-            if curve.data_path == expected_path:
-                for point in curve.keyframe_points:
-                    if abs(point.co.x - frame) < 0.01:
-                        point.interpolation = interpolation
+    try:
+        owner = getattr(bone, "id_data", None)
+        animation_data = getattr(owner, "animation_data", None)
+        action = getattr(animation_data, "action", None)
+        curves = getattr(action, "fcurves", None)
+        if curves is not None:
+            expected_path = f'pose.bones["{bone.name}"]["{name}"]'
+            for curve in curves:
+                if curve.data_path == expected_path:
+                    for point in curve.keyframe_points:
+                        if abs(point.co.x - frame) < 0.01:
+                            point.interpolation = interpolation
+    except (AttributeError, TypeError, RuntimeError):
+        # Key insertion is still valid on Blender builds where the legacy Action.fcurves API is absent.
+        pass
     return True
 
 def put_bone_pose(armature, name, frames):
@@ -217,6 +221,7 @@ def apply_emotion(armature, emotion, frame_count, lipsync=None):
             cue_count += 1
         if cue_count == 0:
             raise RuntimeError("Rhubarb lip-sync file contains no mouth cues.")
+        put_property(head, prop, mapping["X"], frame_count)
     return {
         "rig_family": "package23" if package23 else "legacy",
         "emotion": emotion,
