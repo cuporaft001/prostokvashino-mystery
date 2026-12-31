@@ -89,11 +89,11 @@ def normalize_narration(raw: str) -> str:
         clean.append(line)
     if pending and clean:
         clean[-1] += " " + " ".join(pending)
-    return re.sub(r"\\s+", " ", " ".join(clean)).strip()
+    return re.sub(r"\s+", " ", " ".join(clean)).strip()
 
 def split_chunks(text: str, limit: int = CHUNK_LIMIT) -> list[str]:
     """Split text into smaller sentence-safe requests to reduce gateway timeouts."""
-    sentences = re.split(r"(?<=[.!?…])\\s+(?=(?!\\[[^]]+\\]))", text)
+    sentences = re.split(r"(?<=[.!?…])\s+(?=(?!\[[^]]+\]))", text)
     chunks = []
     current = ""
     for sentence in sentences:
@@ -168,7 +168,7 @@ def request_audio(chunk: str, reference_id: str, index: int, dest_dir: Path) -> 
                 "reference_id": reference_id,
                 "model": MODEL,
                 "bytes": len(audio)
-            }, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+            }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
             os.replace(side_tmp, sidecar)
             return dest
         except HTTPError as exc:
