@@ -124,7 +124,6 @@ jobs:
             build/audio/scene-audio/
             build/audio/lipsync/
             build/audio/fish-voice-cast/
-            build/audio/lipsync/
           key: fish-audio-${{ runner.os }}-${{ hashFiles('docs/full-documentary-script.md', 'docs/narrator-room-script.md', 'production/voice-cast.json', 'production/character-dialogue.json') }}
           restore-keys: |
             fish-audio-${{ runner.os }}-
@@ -187,6 +186,9 @@ jobs:
           path: |
             build/3d-locations/
             build/story-film/
+            build/rigged-characters/
+            build/acting-test/
+            build/audio/lipsync/
             build/hooded-presenter/
             build/film/prostokvashino-story-film.mp4
             build/film/film-metadata.json
