@@ -50,6 +50,8 @@ RIG_FILES = {
 
 RIGGED_CHARACTERS = ROOT / "build" / "rigged-characters"
 ACTOR_RENDER_SCRIPT = ROOT / "scripts" / "render_rigged_character.py"
+DIALOGUE_CONFIG = ROOT / "production" / "character-dialogue.json"
+LIPSYNC_TOOL = ROOT / "scripts" / "generate_lipsync.py"
 
 def run(args):
     subprocess.run(args, check=True)
@@ -76,6 +78,29 @@ def parse_room_beats():
         raise RuntimeError(f"Expected 13 narrator room beats, found {len(beats)}")
     return beats
 
+def load_character_dialogue():
+    if not DIALOGUE_CONFIG.is_file():
+        raise RuntimeError(f"Character dialogue plan is missing: {DIALOGUE_CONFIG}")
+    payload = json.loads(DIALOGUE_CONFIG.read_text(encoding="utf-8"))
+    result = {}
+    for scene_data in payload.get("scenes", []):
+        index = int(scene_data["scene_index"])
+        if index in result:
+            raise RuntimeError(f"Character dialogue repeats scene index {index}")
+        lines = scene_data.get("lines", [])
+        if not lines:
+            raise RuntimeError(f"Character dialogue scene {index} has no lines")
+        for line_number, line in enumerate(lines):
+            actor_id = line.get("actor_id")
+            if actor_id not in RIG_FILES:
+                raise RuntimeError(f"Dialogue scene {index}, line {line_number}: unknown rig {actor_id}")
+            if not line.get("voice_role") or not line.get("text", "").strip():
+                raise RuntimeError(f"Dialogue scene {index}, line {line_number}: missing voice role or text")
+            line.setdefault("emotion", "neutral")
+            line.setdefault("action", "listen")
+        result[index] = lines
+    return result
+
 def get_scenes():
     raw = SCRIPT.read_text(encoding="utf-8")
     headings = list(re.finditer(r"(?m)^# (.+)$", raw))
@@ -83,6 +108,7 @@ def get_scenes():
     result = []
     used_chapters = set()
     beats = parse_room_beats()
+    dialogue_by_scene = load_character_dialogue()
     for i, match in enumerate(matches):
         end = matches[i + 1].start() if i + 1 < len(matches) else len(raw)
         next_chapter = re.search(r"(?m)^# ", raw[match.end():end])
@@ -116,6 +142,7 @@ def get_scenes():
             "main_narration": " ".join(voice),
             "presenter_room_line": presenter_line,
             "presenter_room": bool(presenter_line),
+            "dialogue": dialogue_by_scene.get(i, []),
         })
     if len(result) < 10:
         raise RuntimeError(f"Only {len(result)} scenes parsed; screenplay format changed?")
@@ -167,6 +194,51 @@ def character_paths(text):
             seen.add(actor_id)
             unique.append((name, actor_id))
     return unique[:3]
+
+def acting_action_for(scene):
+    t = (scene["chapter"] + " " + scene["title"] + " " + scene["description"]).lower()
+    if any(x in t for x in ("одинок", "пустой дом", "потер", "воспомин", "исчез", "прощ")):
+        return "sad"
+    if any(x in t for x in ("велосипед", "идёт", "идут", "проходит", "шагает", "движется")):
+        return "walk"
+    if any(x in t for x in ("карта", "схема", "архив", "расслед", "сравнение", "показывает")):
+        return "explain"
+    if any(x in t for x in ("праздник", "подар", "встречает", "подходит", "здравствуйте")):
+        return "greet"
+    if any(x in t for x in ("аномал", "энерги", "светящ", "разлом", "появлен", "вспыш")):
+        return "react"
+    if any(x in t for x in ("разговор", "диалог", "спрашивает", "отвечает")):
+        return "ponder"
+    return "listen"
+
+def acting_emotion_for(scene):
+    t = (scene["chapter"] + " " + scene["title"] + " " + scene["description"]).lower()
+    if any(x in t for x in ("одинок", "пустой дом", "потер", "воспомин", "исчез", "прощ", "печаль")):
+        return "sad"
+    if any(x in t for x in ("страх", "опас", "тревог", "неизвест")):
+        return "fear"
+    if any(x in t for x in ("праздник", "подар", "счаст", "вместе", "друзья", "семья")):
+        return "joy"
+    if any(x in t for x in ("аномал", "энерги", "светящ", "появлен", "разлом", "необыч")):
+        return "surprise"
+    return "curious"
+
+def camera_move_for(scene):
+    t = (scene["chapter"] + " " + scene["title"] + " " + scene["description"]).lower()
+    if any(x in t for x in ("архив", "карта", "схема", "доказательств", "сравнение")):
+        return "pan_right"
+    if any(x in t for x in ("одинок", "пустой дом", "память", "воспомин", "финальный кадр")):
+        return "push_in"
+    if any(x in t for x in ("лес", "велосипед", "идёт", "проходит", "обходит")):
+        return "track_left"
+    if any(x in t for x in ("посох", "появлен", "предмет", "артефакт")):
+        return "orbit_right"
+    if any(x in t for x in ("праздник", "деревня", "панорам", "площад")):
+        return "pull_out"
+    return ("push_in", "pan_left", "pan_right", "track_left", "orbit_right")[scene["index"] % 5]
+
+def profile_key(profile):
+    return f"{profile['action']}__{profile['emotion']}"
 
 def compose(scene):
     location = scene["location"]
@@ -232,6 +304,16 @@ def prepare():
         scene["location"] = location_for(scene)
         scene["characters"] = [actor_id for _, actor_id in character_paths(scene["description"])]
         scene["character_names"] = [name for name, _ in character_paths(scene["description"])]
+        for line in scene.get("dialogue", []):
+            if line["actor_id"] not in scene["characters"]:
+                scene["characters"].append(line["actor_id"])
+        scene["acting_action"] = acting_action_for(scene)
+        scene["acting_emotion"] = acting_emotion_for(scene)
+        scene["camera_move"] = camera_move_for(scene)
+        scene["acting_profiles"] = [
+            {"actor_id": actor_id, "action": scene["acting_action"], "emotion": scene["acting_emotion"]}
+            for actor_id in scene["characters"]
+        ]
         scene.update(compose(scene))
         scene["narration_words"] = len(scene["narration"].split())
     WORK.mkdir(parents=True, exist_ok=True)
