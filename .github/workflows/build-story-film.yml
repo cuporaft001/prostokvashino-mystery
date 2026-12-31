@@ -146,6 +146,11 @@ jobs:
           ffprobe -v error -show_entries format=duration,size -of json build/audio/narration-master.wav > build/audio/narration-metadata.json
           python3 -m py_compile scripts/test_audio_timeline.py
           python3 scripts/test_audio_timeline.py
+      - name: Restore completed rigged-character performance frames
+        uses: actions/cache@v4
+        with:
+          path: build/rigged-characters/
+          key: rigged-actors-${{ runner.os }}-${{ hashFiles('production/actor-rigs/**/*.blend', 'scripts/render_rigged_character.py', 'scripts/build_story_film.py', 'production/character-dialogue.json', 'docs/full-documentary-script.md', 'docs/narrator-room-script.md') }}
       - name: Render animated rigged-character RGBA passes
         env:
           LIBGL_ALWAYS_SOFTWARE: "1"
