@@ -63,7 +63,7 @@ def main():
             if not valid_existing:
                 subprocess.run([
                     str(rhubarb), "-f", "json", "-o", str(destination), str(audio)
-                ], check=True)
+                ], check=True, cwd=str(rhubarb.parent))
                 generated += 1
             else:
                 reused += 1
