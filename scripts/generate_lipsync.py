@@ -62,7 +62,7 @@ def main():
 
             if not valid_existing:
                 subprocess.run([
-                    str(rhubarb), "-f", "json", "-o", str(destination), str(audio)
+                    str(rhubarb), "--recognizer", "phonetic", "-f", "json", "-o", str(destination), str(audio)
                 ], check=True, cwd=str(rhubarb.parent))
                 generated += 1
             else:
@@ -99,6 +99,7 @@ def main():
     report = {
         "status": "passed",
         "rhubarb": str(rhubarb),
+        "recognizer": "phonetic (language-independent; chosen for Russian speech)",
         "dialogue_lines": dialogue_lines,
         "generated_files": generated,
         "reused_files": reused,
