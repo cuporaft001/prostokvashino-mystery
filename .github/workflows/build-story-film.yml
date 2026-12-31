@@ -121,6 +121,22 @@ jobs:
           retention-days: 30
       - name: Assemble narrated 3D film and validate streams
         run: python3 scripts/build_story_film.py --assemble
+      - name: Verify final film and create delivery checksum
+        run: |
+          test -s build/film/prostokvashino-story-film.mp4
+          test "$(stat -c%s build/film/prostokvashino-story-film.mp4)" -gt 10000000
+          ffprobe -v error -select_streams v:0 -show_entries stream=codec_name,width,height,r_frame_rate -of json build/film/prostokvashino-story-film.mp4
+          sha256sum build/film/prostokvashino-story-film.mp4 > build/film/prostokvashino-story-film.mp4.sha256
+      - name: Upload standalone final MP4
+        uses: actions/upload-artifact@v4
+        with:
+          name: prostokvashino-film-mp4
+          path: |
+            build/film/prostokvashino-story-film.mp4
+            build/film/prostokvashino-story-film.mp4.sha256
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 90
       - name: Upload 3D locations, presenter, scenes, narrator audio and final film
         uses: actions/upload-artifact@v4
         with:
@@ -132,6 +148,7 @@ jobs:
             build/film/prostokvashino-story-film.mp4
             build/film/film-metadata.json
             build/film/audio-video-sync-report.json
+            build/film/prostokvashino-story-film.mp4.sha256
             build/audio/narration-ru.mp3
             build/audio/narration-master.wav
             build/audio/narration-timeline.json
