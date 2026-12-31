@@ -575,44 +575,54 @@ def render_studio_clip(background, presenter_pattern, destination, duration, see
 
 
 def test_acting():
-    """Render a ten-second character scene with its matching Fish Audio narration."""
+    """Render one actual character dialogue line with its Rhubarb-driven face and Fish Audio voice."""
     manifest = json.loads((WORK / "scene-manifest.json").read_text(encoding="utf-8"))
     timeline_path = ROOT / "build" / "audio" / "narration-timeline.json"
     if not timeline_path.is_file():
         raise RuntimeError("Fish Audio scene timeline is missing; run scripts/fish_tts.py first.")
     timeline = json.loads(timeline_path.read_text(encoding="utf-8"))
     timeline_by_index = {item["scene_index"]: item for item in timeline["scenes"]}
-    scene = next(
-        (item for item in manifest["scenes"]
-         if item.get("characters")
-         and item["index"] in timeline_by_index
-         and timeline_by_index[item["index"]].get("narration")
-         and timeline_by_index[item["index"]]["narration"]["duration_seconds"] >= 10.0),
-        None
-    )
-    if scene is None:
-        raise RuntimeError("No character scene has at least ten seconds of matching narration.")
-    actor_ids = scene["characters"]
-    for actor_id in actor_ids:
-        first_frame = RIGGED_CHARACTERS / actor_id / "frame_0001.png"
-        if not first_frame.is_file():
-            raise RuntimeError(f"Missing rendered acting pass for {actor_id}; run --render-actors first.")
-    background = ROOT / scene["background"]
-    if not background.is_file():
-        raise RuntimeError(f"Missing 3D scene background for acting test: {background}")
-    audio = ROOT / timeline_by_index[scene["index"]]["narration"]["audio_file"]
-    if not audio.is_file():
-        raise RuntimeError(f"Missing matching Fish Audio segment: {audio}")
 
-    out_dir = ROOT / "build" / "acting-test"
-    out_dir.mkdir(parents=True, exist_ok=True)
-    silent = out_dir / "rigged-character-10s-silent.mp4"
-    destination = out_dir / "rigged-character-10s.mp4"
-    render_location_clip(background, actor_ids, silent, 10.0, int(scene["index"]))
+    selected = None
+    for scene in manifest["scenes"]:
+        timeline_scene = timeline_by_index.get(scene["index"])
+        if not timeline_scene:
+            continue
+        for line in timeline_scene.get("dialogue", []):
+            if line.get("frames_dir") and line.get("lip_sync_file"):
+                selected = (scene, line)
+                break
+        if selected:
+            break
+    if selected is None:
+        raise RuntimeError("No rendered character dialogue pass with Rhubarb cues was found.")
+
+    scene, line = selected
+    background = ROOT / scene["background"]
+    audio = ROOT / line["audio_file"]
+    frame_dir = ROOT / line["frames_dir"]
+    if not background.is_file() or not audio.is_file() or not (frame_dir / "frame_0001.png").is_file():
+        raise RuntimeError("Dialogue acting test is missing its 3D background, WAV or RGBA frame sequence.")
+    duration = float(line["duration_seconds"])
+    silent = WORK / "dialogue-lipsync-test-silent.mp4"
+    destination = ROOT / "build" / "acting-test" / "character-dialogue-lipsync-test.mp4"
+    destination.parent.mkdir(parents=True, exist_ok=True)
+
+    profile = {
+        "actor_id": line["speaker_actor_id"],
+        "action": line.get("speaker_action", "listen"),
+        "emotion": line.get("speaker_emotion", "neutral"),
+        "frames_dir": line["frames_dir"],
+    }
+    render_location_clip(
+        background, [profile], silent, duration, int(scene["index"]),
+        camera_move=scene.get("camera_move", "push_in"), closeup=True
+    )
     run([
         "ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
         "-i", str(silent), "-i", str(audio),
-        "-map", "0:v:0", "-map", "1:a:0", "-t", "10.0",
+        "-map", "0:v:0", "-map", "1:a:0",
+        "-frames:v", str(int(line["frame_count"])),
         "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-ar", "48000",
         "-movflags", "+faststart", str(destination)
     ])
@@ -623,23 +633,28 @@ def test_acting():
     ]))
     video = next((s for s in metadata.get("streams", []) if s.get("codec_type") == "video"), None)
     audio_stream = next((s for s in metadata.get("streams", []) if s.get("codec_type") == "audio"), None)
-    duration = float(metadata["format"]["duration"])
+    output_duration = float(metadata["format"]["duration"])
     if not video or video.get("width") != W or video.get("height") != H or not audio_stream:
-        raise RuntimeError(f"Integrated acting test is missing a valid video/audio stream: {metadata}")
-    if not 9.5 <= duration <= 10.5 or destination.stat().st_size < 100_000:
-        raise RuntimeError(f"Acting test failed duration/size validation: {metadata}")
+        raise RuntimeError(f"Character dialogue integration test has invalid media streams: {metadata}")
+    if abs(output_duration - duration) > 0.12 or destination.stat().st_size < 100_000:
+        raise RuntimeError(f"Character dialogue test failed duration/size validation: {metadata}")
+
+    lipsync = json.loads((ROOT / line["lip_sync_file"]).read_text(encoding="utf-8"))
     report = {
-        "status": "ten_second_fish_audio_acting_test_passed",
+        "status": "character_dialogue_rhubarb_lipsync_test_passed",
         "scene": scene["title"],
-        "actors": actor_ids,
-        "fish_audio_segment": str(audio.relative_to(ROOT)),
-        "duration": duration,
+        "speaker_actor_id": line["speaker_actor_id"],
+        "speaker_role": line["speaker_role"],
+        "emotion": line["speaker_emotion"],
+        "action": line["speaker_action"],
+        "viseme_cue_count": len(lipsync.get("mouthCues", [])),
+        "duration_seconds": output_duration,
         "video": video,
         "audio": audio_stream,
         "file": str(destination.relative_to(ROOT)),
         "bytes": destination.stat().st_size
     }
-    (out_dir / "acting-test-report.json").write_text(
+    (destination.parent / "character-dialogue-lipsync-test-report.json").write_text(
         json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
     print(json.dumps(report, ensure_ascii=False))
