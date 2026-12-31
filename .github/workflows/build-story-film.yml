@@ -18,12 +18,15 @@ on:
       - 'scripts/build_story_film.py'
       - 'scripts/render_rigged_character.py'
       - 'scripts/test_audio_timeline.py'
+      - 'scripts/test_screenplay_pipeline.py'
+      - 'scripts/generate_lipsync.py'
       - 'scripts/build_3d_locations.py'
       - 'scripts/build_hooded_presenter.py'
       - 'scripts/fish_tts.py'
       - 'scripts/fish_voice_cast.py'
       - 'production/narration-ru.txt'
       - 'production/voice-cast.json'
+      - 'production/character-dialogue.json'
       - '.github/workflows/build-story-film.yml'
       - 'docs/full-documentary-script.md'
       - 'docs/narrator-room-script.md'
@@ -34,6 +37,9 @@ jobs:
   film:
     runs-on: ubuntu-latest
     timeout-minutes: 360
+    env:
+      RHUBARB_VERSION: 1.13.0
+      RHUBARB_HOME: ${{ runner.temp }}/rhubarb-lip-sync
     steps:
       - uses: actions/checkout@v4
       - name: Install rendering and image dependencies
@@ -44,9 +50,34 @@ jobs:
           python3 -m pip install --retries 3 --timeout 30 --upgrade pip
           python3 -m pip install --retries 3 --timeout 30 pillow rembg[cpu]
           blender --version
+      - name: Restore Rhubarb Lip Sync binary and phonetic resources
+        id: rhubarb-cache
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/rhubarb-lip-sync
+          key: rhubarb-${{ runner.os }}-${{ env.RHUBARB_VERSION }}-linux-x64
+      - name: Install Rhubarb Lip Sync on cache miss
+        if: steps.rhubarb-cache.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p "$RHUBARB_HOME"
+          curl --fail --location --retry 4 --retry-all-errors \
+            "https://github.com/DanielSWolf/rhubarb-lip-sync/releases/download/v${RHUBARB_VERSION}/rhubarb-lip-sync-${RHUBARB_VERSION}-linux.zip" \
+            -o "$RUNNER_TEMP/rhubarb.zip"
+          unzip -q "$RUNNER_TEMP/rhubarb.zip" -d "$RHUBARB_HOME"
+          test -x "$(find "$RHUBARB_HOME" -type f -name rhubarb | head -n 1)"
+          test -d "$(find "$RHUBARB_HOME" -type d -name res | head -n 1)"
+      - name: Locate Rhubarb binary and phonetic resources
+        run: |
+          RHUBARB_BIN="$(find "$RHUBARB_HOME" -type f -name rhubarb | head -n 1)"
+          test -x "$RHUBARB_BIN"
+          RHUBARB_RES="$(find "$RHUBARB_HOME" -type d -name res | head -n 1)"
+          test -d "$RHUBARB_RES"
+          echo "RHUBARB_BIN=$RHUBARB_BIN" >> "$GITHUB_ENV"
+          echo "RHUBARB_RES=$RHUBARB_RES" >> "$GITHUB_ENV"
+          "$RHUBARB_BIN" --version
       - name: Validate pipeline scripts
         run: |
-          python3 -m py_compile scripts/build_story_film.py scripts/build_3d_locations.py scripts/build_hooded_presenter.py scripts/prepare_characters.py scripts/fish_tts.py scripts/fish_voice_cast.py scripts/test_screenplay_pipeline.py scripts/render_rigged_character.py
+          python3 -m py_compile scripts/build_story_film.py scripts/build_3d_locations.py scripts/build_hooded_presenter.py scripts/prepare_characters.py scripts/fish_tts.py scripts/fish_voice_cast.py scripts/test_screenplay_pipeline.py scripts/test_audio_timeline.py scripts/render_rigged_character.py scripts/generate_lipsync.py
           python3 scripts/test_screenplay_pipeline.py
       - name: Build original 3D hooded presenter with rig and talking animation
         env:
@@ -86,6 +117,17 @@ jobs:
           PY
       - name: Build scene manifest from full screenplay and 3D sets
         run: python3 scripts/build_story_film.py --prepare
+      - name: Cache completed Fish Audio chunks, auditions and Rhubarb cues
+        uses: actions/cache@v4
+        with:
+          path: |
+            build/audio/scene-audio/
+            build/audio/lipsync/
+            build/audio/fish-voice-cast/
+            build/audio/lipsync/
+          key: fish-audio-${{ runner.os }}-${{ hashFiles('docs/full-documentary-script.md', 'docs/narrator-room-script.md', 'production/voice-cast.json', 'production/character-dialogue.json') }}
+          restore-keys: |
+            fish-audio-${{ runner.os }}-
       - name: Resolve and audition distinct licensed Russian character voices through Fish Audio
         continue-on-error: true
         env:
@@ -101,6 +143,7 @@ jobs:
         run: |
           test -n "$FISH_API_KEY" || { echo "Missing FISH_API_KEY repository secret"; exit 1; }
           python3 scripts/fish_tts.py
+          python3 scripts/generate_lipsync.py
           ffprobe -v error -show_entries format=duration,size -of json build/audio/narration-master.wav > build/audio/narration-metadata.json
           python3 -m py_compile scripts/test_audio_timeline.py
           python3 scripts/test_audio_timeline.py
@@ -109,12 +152,12 @@ jobs:
           LIBGL_ALWAYS_SOFTWARE: "1"
           MESA_LOADER_DRIVER_OVERRIDE: llvmpipe
         run: python3 scripts/build_story_film.py --render-actors
-      - name: Run ten-second integrated character acting test
+      - name: Run character dialogue and phoneme-sync integration test
         run: python3 scripts/build_story_film.py --test-acting
-      - name: Upload ten-second character acting test
+      - name: Upload character dialogue and phoneme-sync test
         uses: actions/upload-artifact@v4
         with:
-          name: prostokvashino-10-second-rigged-acting-test
+          name: prostokvashino-character-dialogue-lipsync-test
           path: |
             build/acting-test/
           if-no-files-found: error
