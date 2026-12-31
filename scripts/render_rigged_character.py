@@ -43,17 +43,18 @@ def put_property(bone, name, value, frame, group="FaceControls", interpolation="
         return False
     bone[name] = value
     bone.keyframe_insert(data_path=f'["{name}"]', frame=frame, group=group)
-    action = bone.id_data.animation_data.action if bone.id_data.animation_data else None
-    if action:
-        curves = getattr(action, "fcurves", None)
-        if curves is not None:
-            for curve in curves:
-                if curve.data_path == f'pose.bones["{bone.name}"]["{name}"]':
-                    for point in curve.keyframe_points:
-                        if abs(point.co.x - frame) < 0.01:
-                            point.interpolation = interpolation
+    owner = getattr(bone, "id_data", None)
+    animation_data = getattr(owner, "animation_data", None)
+    action = getattr(animation_data, "action", None)
+    curves = getattr(action, "fcurves", None)
+    if curves is not None:
+        expected_path = f'pose.bones["{bone.name}"]["{name}"]'
+        for curve in curves:
+            if curve.data_path == expected_path:
+                for point in curve.keyframe_points:
+                    if abs(point.co.x - frame) < 0.01:
+                        point.interpolation = interpolation
     return True
-
 
 def put_bone_pose(armature, name, frames):
     bone = armature.pose.bones.get(name) if name else None
