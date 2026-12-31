@@ -468,24 +468,62 @@ def render_actor_rigs():
         "characters": sorted({key[0] for key in unique_profiles})
     }, ensure_ascii=False))
 
-def render_location_clip(background, actor_ids, destination, duration, seed):
-    """Compose a 3D location with animated rigged RGBA actors using straight alpha."""
-    zoom = "min(zoom+0.00006,1.035)"
-    cam_x = "iw/2-(iw/zoom/2)" if seed % 2 == 0 else "(iw-iw/zoom)*on/999999"
+def render_location_clip(background, actor_profiles, destination, duration, seed,
+                         camera_move="push_in", closeup=False):
+    """Composite an original 3D-set render with scene-specific RGBA performances."""
+    total_frames = max(1, int(round(duration * 24)))
+    progress = f"on/{total_frames}"
+    zoom = {
+        "pull_out": f"1.045-0.040*{progress}",
+        "push_in": f"1.000+0.045*{progress}",
+        "pan_left": f"1.018+0.012*{progress}",
+        "pan_right": f"1.018+0.012*{progress}",
+        "track_left": f"1.025+0.010*{progress}",
+        "orbit_right": f"1.025+0.010*{progress}",
+    }.get(camera_move, f"1.000+0.035*{progress}")
+    center_x = "iw/2-iw/zoom/2"
+    center_y = "ih/2-ih/zoom/2"
+    x_expr = {
+        "pan_left": f"(iw-iw/zoom)*(0.78-0.56*{progress})",
+        "pan_right": f"(iw-iw/zoom)*(0.22+0.56*{progress})",
+        "track_left": f"(iw-iw/zoom)*(0.12+0.70*{progress})",
+        "orbit_right": f"(iw-iw/zoom)*(0.70-0.40*{progress})",
+    }.get(camera_move, center_x)
+    y_expr = {
+        "orbit_right": f"(ih-ih/zoom)*(0.30+0.18*{progress})",
+    }.get(camera_move, center_y)
     filters = [
         f"[0:v]scale=2000:1125:force_original_aspect_ratio=increase,crop=2000:1125,"
-        f"zoompan=z='{zoom}':x='{cam_x}':y='ih/2-(ih/zoom/2)':d=1:s=1920x1080:fps=24[bg]"
+        f"zoompan=z='{zoom}':x='{x_expr}':y='{y_expr}':d=1:s=1920x1080:fps=24[bg]"
     ]
-    if not actor_ids:
+
+    profiles = []
+    for profile in actor_profiles or []:
+        if isinstance(profile, str):
+            profile = {"actor_id": profile, "action": "listen", "emotion": "curious"}
+        profiles.append(profile)
+
+    if not profiles:
         filters.append("[bg]format=yuv420p[vout]")
     else:
-        count = len(actor_ids)
-        max_w, max_h = ((680, 790) if count == 1 else ((520, 650) if count == 2 else (420, 540)))
+        count = len(profiles)
+        if closeup and count == 1:
+            max_w, max_h = 1050, 1030
+        else:
+            max_w, max_h = ((680, 790) if count == 1 else ((520, 650) if count == 2 else (420, 540)))
         centers = [0.50] if count == 1 else ([0.32, 0.68] if count == 2 else [0.18, 0.50, 0.82])
         current = "bg"
-        for index, actor_id in enumerate(actor_ids):
+        for index, profile in enumerate(profiles):
+            actor_id = profile["actor_id"]
             input_index = index + 1
             phase = index * 1.37 + seed * 0.11
+            if profile.get("frames_dir"):
+                frame_dir = ROOT / profile["frames_dir"]
+            else:
+                frame_dir = RIGGED_CHARACTERS / actor_id / profile_key(profile)
+            pattern = frame_dir / "frame_%04d.png"
+            if not frame_dir.is_dir() or not (frame_dir / "frame_0001.png").is_file():
+                raise RuntimeError(f"Missing scene-specific performance frames for {actor_id}: {pattern}")
             filters.append(
                 f"[{input_index}:v]format=rgba,scale={max_w}:{max_h}:"
                 f"force_original_aspect_ratio=decrease:flags=lanczos[actor{index}]"
@@ -498,17 +536,20 @@ def render_location_clip(background, actor_ids, destination, duration, seed):
                 f"shortest=1:format=auto:alpha=straight[{output_label}]"
             )
             current = output_label
+
     command = [
         "ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
         "-loop", "1", "-framerate", "24", "-i", str(background)
     ]
-    for actor_id in actor_ids:
-        pattern = RIGGED_CHARACTERS / actor_id / "frame_%04d.png"
-        if not pattern.parent.is_dir():
-            raise RuntimeError(f"Missing rigged actor frame sequence: {pattern}")
+    for profile in profiles:
+        actor_id = profile["actor_id"]
+        frame_dir = ROOT / profile["frames_dir"] if profile.get("frames_dir") else (
+            RIGGED_CHARACTERS / actor_id / profile_key(profile)
+        )
+        pattern = frame_dir / "frame_%04d.png"
         command.extend(["-framerate", "24", "-stream_loop", "-1", "-i", str(pattern)])
     command.extend([
-        "-frames:v", str(max(1, round(duration * 24))), "-filter_complex", ";".join(filters),
+        "-frames:v", str(total_frames), "-filter_complex", ";".join(filters),
         "-map", "[vout]", "-r", "24",
         "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "18",
         "-pix_fmt", "yuv420p", str(destination)
