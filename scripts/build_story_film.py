@@ -372,7 +372,7 @@ def render_actor_pass(actor_id, action, emotion, output_dir, frame_count=96, lip
     return frames
 
 def render_actor_rigs():
-    """Render distinct scene performances plus per-line phoneme-driven character speech."""
+    """Render each character for the full duration of its own scene, plus each spoken line."""
     manifest_path = WORK / "scene-manifest.json"
     timeline_path = ROOT / "build" / "audio" / "narration-timeline.json"
     if not manifest_path.is_file():
@@ -385,25 +385,39 @@ def render_actor_rigs():
     timeline = json.loads(timeline_path.read_text(encoding="utf-8"))
     timeline_by_index = {item["scene_index"]: item for item in timeline.get("scenes", [])}
 
-    unique_profiles = {}
-    for scene in manifest["scenes"]:
-        for profile in scene.get("acting_profiles", []):
-            key = (profile["actor_id"], profile["action"], profile["emotion"])
-            unique_profiles[key] = profile
-    if not unique_profiles:
-        raise RuntimeError("The screenplay did not resolve any acting profiles.")
-
-    for actor_id, action, emotion in sorted(unique_profiles):
-        output_dir = RIGGED_CHARACTERS / actor_id / profile_key({
-            "action": action, "emotion": emotion
-        })
-        render_actor_pass(actor_id, action, emotion, output_dir, FRAME_END)
-
-    dialogue_count = 0
+    scene_actor_passes = 0
+    scene_actor_frames = 0
     for scene in manifest["scenes"]:
         timeline_scene = timeline_by_index.get(scene["index"])
         if timeline_scene is None:
-            raise RuntimeError(f"Missing audio timeline for dialogue scene {scene['index']}")
+            raise RuntimeError(f"Missing audio timeline for scene {scene['index']}")
+        narration_segment = timeline_scene.get("narration")
+        if not narration_segment:
+            continue
+        frame_count = int(narration_segment["frame_count"])
+        if frame_count < 2:
+            raise RuntimeError(f"Scene {scene['index']} has too few narration frames for a character performance.")
+        for profile in scene.get("acting_profiles", []):
+            actor_id = profile["actor_id"]
+            output_dir = RIGGED_CHARACTERS / actor_id / (
+                f"scene_{scene['index'] + 1:03d}_narration"
+            )
+            render_actor_pass(
+                actor_id,
+                profile["action"],
+                profile["emotion"],
+                output_dir,
+                frame_count
+            )
+            profile["frames_dir"] = str(output_dir.relative_to(ROOT))
+            profile["frame_count"] = frame_count
+            scene_actor_passes += 1
+            scene_actor_frames += frame_count
+
+    dialogue_count = 0
+    dialogue_frames = 0
+    for scene in manifest["scenes"]:
+        timeline_scene = timeline_by_index[scene["index"]]
         dialogue = timeline_scene.get("dialogue", [])
         if len(dialogue) != len(scene.get("dialogue", [])):
             raise RuntimeError(
@@ -431,14 +445,19 @@ def render_actor_rigs():
             )
             line["frames_dir"] = str(output_dir.relative_to(ROOT))
             dialogue_count += 1
+            dialogue_frames += frame_count
 
-    # Save dialogue render locations back to the timeline consumed by assembly.
+    # Persist exact per-scene and per-line frame paths for the compositor.
+    manifest_path.write_text(
+        json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8"
+    )
     timeline_path.write_text(
         json.dumps(timeline, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8"
     )
 
-    # Contact stills use the scene's own action/emotion pass, not one universal idle frame.
+    # Contact stills use the first frame of each unique scene performance.
     for scene in manifest["scenes"]:
         profiles = scene.get("acting_profiles", [])
         if not profiles:
@@ -447,7 +466,7 @@ def render_actor_rigs():
         canvas = Image.open(still_path).convert("RGBA")
         for index, profile in enumerate(profiles):
             actor_id = profile["actor_id"]
-            frame_dir = RIGGED_CHARACTERS / actor_id / profile_key(profile)
+            frame_dir = ROOT / profile["frames_dir"]
             frame_path = frame_dir / "frame_0001.png"
             actor = Image.open(frame_path).convert("RGBA")
             bbox = actor.getchannel("A").point(lambda value: 255 if value > 12 else 0).getbbox()
@@ -464,10 +483,12 @@ def render_actor_rigs():
         canvas.convert("RGB").save(still_path, quality=95)
 
     print(json.dumps({
-        "status": "scene_specific_rigged_passes_ready",
-        "unique_actor_profiles": len(unique_profiles),
+        "status": "full_scene_duration_rigged_passes_ready",
+        "scene_specific_actor_passes": scene_actor_passes,
+        "scene_specific_actor_frames": scene_actor_frames,
         "character_dialogue_passes": dialogue_count,
-        "characters": sorted({key[0] for key in unique_profiles})
+        "character_dialogue_frames": dialogue_frames,
+        "characters": sorted({profile["actor_id"] for scene in manifest["scenes"] for profile in scene.get("acting_profiles", [])})
     }, ensure_ascii=False))
 
 def render_location_clip(background, actor_profiles, destination, duration, seed,
@@ -549,7 +570,7 @@ def render_location_clip(background, actor_profiles, destination, duration, seed
             RIGGED_CHARACTERS / actor_id / profile_key(profile)
         )
         pattern = frame_dir / "frame_%04d.png"
-        command.extend(["-framerate", "24", "-stream_loop", "-1", "-i", str(pattern)])
+        command.extend(["-framerate", "24", "-i", str(pattern)])
     command.extend([
         "-frames:v", str(total_frames), "-filter_complex", ";".join(filters),
         "-map", "[vout]", "-r", "24",
