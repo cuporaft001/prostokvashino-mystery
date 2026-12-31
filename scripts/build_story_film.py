@@ -23,6 +23,8 @@ STILLS = WORK / "stills"
 CLIPS = WORK / "clips"
 OUT = ROOT / "build" / "film"
 W, H = 1920, 1080
+FPS = 24
+FRAME_END = 96
 
 CHAR_MAP = {
     "Фёдор": ("fyodor", "fyodor_modern"),
