@@ -557,22 +557,32 @@ def render_location_clip(background, actor_profiles, destination, duration, seed
     run(command)
 
 def render_studio_clip(background, presenter_pattern, destination, duration, seed):
-    zoom = "min(zoom+0.00004,1.025)"
-    cam_x = "iw/2-(iw/zoom/2)" if seed % 2 == 0 else "(iw-iw/zoom)*on/999999"
+    """Animate the 3D narrator room with a finite, shot-specific camera move."""
+    total_frames = max(1, int(round(duration * 24)))
+    progress = f"on/{total_frames}"
+    zoom = f"1.000+0.035*{progress}" if seed % 2 == 0 else f"1.030-0.025*{progress}"
+    x_expr = (
+        f"(iw-iw/zoom)*(0.18+0.54*{progress})"
+        if seed % 3 == 0 else
+        f"(iw-iw/zoom)*(0.72-0.54*{progress})"
+        if seed % 3 == 1 else
+        "iw/2-iw/zoom/2"
+    )
+    y_expr = f"(ih-ih/zoom)*(0.42+0.10*{progress})"
     vf = (
         f"[0:v]scale=2000:1125:force_original_aspect_ratio=increase,crop=2000:1125,"
-        f"zoompan=z='{zoom}':x='{cam_x}':y='ih/2-(ih/zoom/2)':d=1:s=1920x1080:fps=24[bg];"
+        f"zoompan=z='{zoom}':x='{x_expr}':y='{y_expr}':d=1:s=1920x1080:fps=24[bg];"
         f"[1:v]format=rgba,scale=720:1080[host];"
         f"[bg][host]overlay=x=1200:y=0:shortest=1,format=yuv420p[v]"
     )
     run([
-        "ffmpeg","-hide_banner","-loglevel","error","-y",
-        "-loop","1","-framerate","24","-i",str(background),
-        "-framerate","24","-stream_loop","-1","-i",str(presenter_pattern),
-        "-frames:v",str(max(1, round(duration * 24))),"-filter_complex",vf,
-        "-map","[v]","-r","24","-an","-c:v","libx264","-preset","veryfast","-crf","20",str(destination)
+        "ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
+        "-loop", "1", "-framerate", "24", "-i", str(background),
+        "-framerate", "24", "-stream_loop", "-1", "-i", str(presenter_pattern),
+        "-frames:v", str(total_frames), "-filter_complex", vf,
+        "-map", "[v]", "-r", "24", "-an", "-c:v", "libx264",
+        "-preset", "veryfast", "-crf", "20", str(destination)
     ])
-
 
 def test_acting():
     """Render one actual character dialogue line with its Rhubarb-driven face and Fish Audio voice."""
@@ -662,9 +672,10 @@ def test_acting():
 def assemble():
     audio = ROOT / "build" / "audio" / "narration-master.wav"
     timeline_path = ROOT / "build" / "audio" / "narration-timeline.json"
-    if not audio.is_file() or not timeline_path.is_file():
-        raise RuntimeError("Fish Audio scene-aligned WAV/timeline missing; run scripts/fish_tts.py first.")
-    manifest = json.loads((WORK / "scene-manifest.json").read_text(encoding="utf-8"))
+    manifest_path = WORK / "scene-manifest.json"
+    if not audio.is_file() or not timeline_path.is_file() or not manifest_path.is_file():
+        raise RuntimeError("Fish Audio master, scene timeline or scene manifest is missing.")
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     scenes = manifest["scenes"]
     timeline = json.loads(timeline_path.read_text(encoding="utf-8"))
     timeline_scenes = timeline.get("scenes", [])
@@ -673,14 +684,32 @@ def assemble():
             f"Fish timeline has {len(timeline_scenes)} scenes but screenplay has {len(scenes)}"
         )
     timeline_by_index = {item["scene_index"]: item for item in timeline_scenes}
+
     for scene in scenes:
         item = timeline_by_index.get(scene["index"])
         if item is None:
             raise RuntimeError(f"Missing Fish audio timing for scene {scene['index']}: {scene['title']}")
         if bool(item.get("presenter")) != bool(scene.get("presenter_room")):
             raise RuntimeError(f"Presenter audio/video mismatch in scene {scene['index']}")
-        if not item.get("narration") and not item.get("presenter"):
-            raise RuntimeError(f"Scene {scene['index']} has no Fish Audio segment")
+        if len(item.get("dialogue", [])) != len(scene.get("dialogue", [])):
+            raise RuntimeError(
+                f"Character dialogue audio mismatch in scene {scene['index']}: "
+                f"script={len(scene.get('dialogue', []))}, audio={len(item.get('dialogue', []))}"
+            )
+        if not item.get("narration") and not item.get("presenter") and not item.get("dialogue"):
+            raise RuntimeError(f"Scene {scene['index']} has no Fish Audio speech segment")
+        for line in item.get("dialogue", []):
+            for key in ("audio_file", "lip_sync_file", "frames_dir", "speaker_actor_id"):
+                if not line.get(key):
+                    raise RuntimeError(
+                        f"Dialogue segment missing {key}: scene={scene['index']} line={line.get('line_index')}"
+                    )
+            if not (ROOT / line["audio_file"]).is_file():
+                raise RuntimeError(f"Missing Fish Audio dialogue WAV: {line['audio_file']}")
+            if not (ROOT / line["lip_sync_file"]).is_file():
+                raise RuntimeError(f"Missing Rhubarb viseme cues: {line['lip_sync_file']}")
+            if not (ROOT / line["frames_dir"] / "frame_0001.png").is_file():
+                raise RuntimeError(f"Missing rendered speaking frames: {line['frames_dir']}")
 
     presenter_frames = sorted((ROOT / "build" / "hooded-presenter" / "frames").glob("frame_*.png"))
     if len(presenter_frames) != 96:
@@ -699,51 +728,87 @@ def assemble():
     expected_duration = expected_frames / 24.0
     if abs(audio_duration - expected_duration) > 0.08:
         raise RuntimeError(
-            f"Fish narration duration {audio_duration:.3f}s differs from aligned timeline "
-            f"{expected_duration:.3f}s"
+            f"Fish Audio duration {audio_duration:.3f}s differs from timeline {expected_duration:.3f}s"
         )
 
     CLIPS.mkdir(parents=True, exist_ok=True)
     concat_rows = []
     studio_count = 0
+    dialogue_count = 0
     rendered_frames = 0
+
+    def append_clip(path):
+        concat_rows.append(f"file '{path.resolve()}'")
+
     for i, scene in enumerate(scenes):
         item = timeline_by_index[scene["index"]]
         room = ROOT / scene["background"]
         presenter_segment = item.get("presenter")
         narration_segment = item.get("narration")
+        dialogue_segments = sorted(item.get("dialogue", []), key=lambda line: int(line["line_index"]))
 
+        # The hooded presenter remains in his own 3D studio during thirteen scripted cut-ins.
         if presenter_segment:
-            studio_duration = float(presenter_segment["duration_seconds"])
             studio_frames = int(presenter_segment["frame_count"])
+            studio_duration = float(presenter_segment["duration_seconds"])
             if studio_frames < 1 or abs(studio_duration - studio_frames / 24.0) > 0.001:
-                raise RuntimeError(f"Invalid presenter segment duration for scene {scene['index']}")
+                raise RuntimeError(f"Invalid presenter duration for scene {scene['index']}")
             studio_path = CLIPS / f"{i:03d}-studio.mp4"
             render_studio_clip(studio_background, presenter_pattern, studio_path, studio_duration, i)
-            concat_rows.append(f"file '{studio_path.resolve()}'")
+            append_clip(studio_path)
             studio_count += 1
             rendered_frames += studio_frames
 
+        # Each cast line receives a separate close-up, its own speaking pose and its own voice.
+        for line_index, line in enumerate(dialogue_segments):
+            line_frames = int(line["frame_count"])
+            line_duration = float(line["duration_seconds"])
+            if line_frames < 1 or abs(line_duration - line_frames / 24.0) > 0.001:
+                raise RuntimeError(
+                    f"Invalid character dialogue duration in scene {scene['index']} line {line_index}"
+                )
+            profile = {
+                "actor_id": line["speaker_actor_id"],
+                "action": line.get("speaker_action", "listen"),
+                "emotion": line.get("speaker_emotion", "neutral"),
+                "frames_dir": line["frames_dir"]
+            }
+            clip_path = CLIPS / f"{i:03d}-dialogue-{line_index:02d}.mp4"
+            render_location_clip(
+                room, [profile], clip_path, line_duration, i * 31 + line_index,
+                camera_move="push_in", closeup=True
+            )
+            append_clip(clip_path)
+            dialogue_count += 1
+            rendered_frames += line_frames
+
+        # The narration section is an ensemble/environment shot with scene-specific acting
+        # and the chosen camera move, rather than one generic idle loop for every scene.
         if narration_segment:
-            scene_duration = float(narration_segment["duration_seconds"])
             scene_frames = int(narration_segment["frame_count"])
+            scene_duration = float(narration_segment["duration_seconds"])
             if scene_frames < 1 or abs(scene_duration - scene_frames / 24.0) > 0.001:
-                raise RuntimeError(f"Invalid scene narration duration for scene {scene['index']}")
+                raise RuntimeError(f"Invalid narration duration for scene {scene['index']}")
             destination = CLIPS / f"{i:03d}.mp4"
-            render_location_clip(room, scene.get("characters", []), destination, scene_duration, i)
-            concat_rows.append(f"file '{destination.resolve()}'")
+            render_location_clip(
+                room, scene.get("acting_profiles", []), destination,
+                scene_duration, i, camera_move=scene.get("camera_move", "push_in"),
+                closeup=scene.get("acting_emotion") in ("sad", "fear") and len(scene.get("acting_profiles", [])) == 1
+            )
+            append_clip(destination)
             rendered_frames += scene_frames
 
     if rendered_frames != expected_frames:
         raise RuntimeError(
-            f"Rendered video frame plan {rendered_frames} differs from Fish audio frame plan {expected_frames}"
+            f"Rendered video frame plan {rendered_frames} differs from Fish Audio frame plan {expected_frames}"
         )
     concat_file = WORK / "concat.txt"
     concat_file.write_text("\n".join(concat_rows) + "\n", encoding="utf-8")
     silent = WORK / "visual-master.mp4"
     run([
-        "ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-f", "concat", "-safe", "0",
-        "-i", str(concat_file), "-c", "copy", "-an", str(silent)
+        "ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
+        "-f", "concat", "-safe", "0", "-i", str(concat_file),
+        "-c", "copy", "-an", str(silent)
     ])
 
     OUT.mkdir(parents=True, exist_ok=True)
@@ -777,7 +842,7 @@ def assemble():
         )
     sync_report = {
         "status": "passed",
-        "sync_method": "Fish Audio speech synthesized per presenter/scene segment; video frame counts derived from each aligned WAV",
+        "sync_method": "Fish Audio voice-specific presenter/dialogue/narration WAVs determine exact video frame counts; Rhubarb cues drive the speaking character mouth atlas",
         "fps": 24,
         "expected_video_frames": expected_frames,
         "rendered_video_frames": rendered_frames,
@@ -787,7 +852,8 @@ def assemble():
         "final_audio_duration_seconds": final_audio_duration,
         "audio_video_delta_seconds": av_delta,
         "scene_count": len(scenes),
-        "presenter_room_cutins": studio_count
+        "presenter_room_cutins": studio_count,
+        "character_dialogue_segments": dialogue_count,
     }
     (OUT / "audio-video-sync-report.json").write_text(
         json.dumps(sync_report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
