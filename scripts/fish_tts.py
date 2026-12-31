@@ -202,7 +202,7 @@ def concat_wav(parts: list[Path], destination: Path, list_file: Path):
         raise RuntimeError(f"No Fish Audio parts to concatenate for {destination.name}")
     destination.parent.mkdir(parents=True, exist_ok=True)
     list_file.write_text(
-        "".join(f"file '{path.resolve().as_posix()}'\\n" for path in parts),
+        "".join(f"file '{path.resolve().as_posix()}'\n" for path in parts),
         encoding="utf-8"
     )
     run([
@@ -384,7 +384,7 @@ def main():
         "segments": all_segments
     }
     timeline_path = OUT / "narration-timeline.json"
-    timeline_path.write_text(json.dumps(timeline, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    timeline_path.write_text(json.dumps(timeline, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     summary = {
         "provider": "Fish Audio API",
         "model": MODEL,
@@ -406,7 +406,7 @@ def main():
         "sync_policy": "all narrator and character segments are frame-counted from aligned Fish Audio WAVs in exact film order"
     }
     (OUT / "fish-narration-metadata.json").write_text(
-        json.dumps(summary, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8"
+        json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
     print(json.dumps(summary, ensure_ascii=False))
 
