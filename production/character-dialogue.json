@@ -1,0 +1,342 @@
+{
+  "version": 1,
+  "note": "Original dialogue written for this fan-theory reconstruction; these are not quotations from canonical episodes.",
+  "scenes": [
+    {
+      "scene_index": 2,
+      "lines": [
+        {
+          "actor_id": "fyodor",
+          "voice_role": "fyodor_soviet",
+          "emotion": "curious",
+          "action": "explain",
+          "text": "Здесь будто ничего не меняется. Даже когда всё вокруг становится другим."
+        },
+        {
+          "actor_id": "matroskin",
+          "voice_role": "matroskin_soviet",
+          "emotion": "annoyed",
+          "action": "explain",
+          "text": "Пока порядок в доме есть, значит, не всё потеряно."
+        },
+        {
+          "actor_id": "sharik",
+          "voice_role": "sharik_soviet",
+          "emotion": "curious",
+          "action": "point",
+          "text": "А я всё-таки пойду посмотрю, что там светится в лесу!"
+        }
+      ]
+    },
+    {
+      "scene_index": 4,
+      "lines": [
+        {
+          "actor_id": "fyodor",
+          "voice_role": "fyodor_soviet",
+          "emotion": "concerned",
+          "action": "listen",
+          "text": "Мы ведь всегда держались вместе. Что бы ни случилось."
+        },
+        {
+          "actor_id": "matroskin",
+          "voice_role": "matroskin_soviet",
+          "emotion": "concerned",
+          "action": "reassure",
+          "text": "Семья — это не место. Это те, кто рядом."
+        },
+        {
+          "actor_id": "sharik",
+          "voice_role": "sharik_soviet",
+          "emotion": "curious",
+          "action": "explain",
+          "text": "Я даже камеру не выключал. Вдруг это важно."
+        }
+      ]
+    },
+    {
+      "scene_index": 5,
+      "lines": [
+        {
+          "actor_id": "fyodor",
+          "voice_role": "fyodor_soviet",
+          "emotion": "fear",
+          "action": "sad",
+          "text": "Матроскин? Шарик? Ответьте мне..."
+        }
+      ]
+    },
+    {
+      "scene_index": 6,
+      "lines": [
+        {
+          "actor_id": "pechkin",
+          "voice_role": "pechkin_soviet",
+          "emotion": "concerned",
+          "action": "ponder",
+          "text": "Я не просто письма разношу. Я замечаю, что люди оставляют за собой."
+        }
+      ]
+    },
+    {
+      "scene_index": 9,
+      "lines": [
+        {
+          "actor_id": "fyodor",
+          "voice_role": "fyodor_soviet",
+          "emotion": "curious",
+          "action": "reassure",
+          "text": "Прошлое не стереть. Но следующий выбор ещё можно сделать."
+        },
+        {
+          "actor_id": "pechkin",
+          "voice_role": "pechkin_soviet",
+          "emotion": "concerned",
+          "action": "listen",
+          "text": "Мне достаточно одного шанса. Дальше отвечать буду сам."
+        }
+      ]
+    },
+    {
+      "scene_index": 11,
+      "lines": [
+        {
+          "actor_id": "fyodor",
+          "voice_role": "fyodor_soviet",
+          "emotion": "curious",
+          "action": "explain",
+          "text": "Если энергия связана с деревней, я должен понять, куда она уходит."
+        }
+      ]
+    },
+    {
+      "scene_index": 15,
+      "lines": [
+        {
+          "actor_id": "fyodor",
+          "voice_role": "fyodor_soviet",
+          "emotion": "sad",
+          "action": "sad",
+          "text": "Я хотел вернуть всех. А в итоге остался один."
+        }
+      ]
+    },
+    {
+      "scene_index": 17,
+      "lines": [
+        {
+          "actor_id": "ded_moroz",
+          "voice_role": "ded_moroz",
+          "emotion": "joy",
+          "action": "greet",
+          "text": "Пусть у каждого будет дом, в который хочется возвращаться."
+        }
+      ]
+    },
+    {
+      "scene_index": 18,
+      "lines": [
+        {
+          "actor_id": "ded_moroz",
+          "voice_role": "ded_moroz",
+          "emotion": "concerned",
+          "action": "ponder",
+          "text": "Ты знаешь, почему я боялся остаться один?"
+        },
+        {
+          "actor_id": "snegurochka",
+          "voice_role": "snegurochka",
+          "emotion": "concerned",
+          "action": "reassure",
+          "text": "Потому что иногда даже чудо не может вернуть прошлое. Но оно может подарить будущее."
+        }
+      ]
+    },
+    {
+      "scene_index": 19,
+      "lines": [
+        {
+          "actor_id": "snegurochka",
+          "voice_role": "snegurochka",
+          "emotion": "sad",
+          "action": "ponder",
+          "text": "Я не знаю, кем была до этого. Но знаю, что теперь я здесь."
+        },
+        {
+          "actor_id": "ded_moroz",
+          "voice_role": "ded_moroz",
+          "emotion": "joy",
+          "action": "reassure",
+          "text": "Этого достаточно. Начнём с настоящего."
+        }
+      ]
+    },
+    {
+      "scene_index": 21,
+      "lines": [
+        {
+          "actor_id": "fyodor_modern",
+          "voice_role": "fyodor_modern",
+          "emotion": "curious",
+          "action": "explain",
+          "text": "Возможно, у каждого из нас свой путь."
+        },
+        {
+          "actor_id": "pechkin_modern",
+          "voice_role": "pechkin_modern",
+          "emotion": "concerned",
+          "action": "ponder",
+          "text": "И всё же вопросы остаются."
+        }
+      ]
+    },
+    {
+      "scene_index": 22,
+      "lines": [
+        {
+          "actor_id": "fyodor_modern",
+          "voice_role": "fyodor_modern",
+          "emotion": "curious",
+          "action": "ponder",
+          "text": "А если я могу прожить иначе? Не потерять тех, кто рядом?"
+        }
+      ]
+    },
+    {
+      "scene_index": 23,
+      "lines": [
+        {
+          "actor_id": "ded_moroz",
+          "voice_role": "ded_moroz",
+          "emotion": "curious",
+          "action": "explain",
+          "text": "Я прихожу туда, где ещё можно всё изменить."
+        }
+      ]
+    },
+    {
+      "scene_index": 24,
+      "lines": [
+        {
+          "actor_id": "ded_moroz",
+          "voice_role": "ded_moroz",
+          "emotion": "joy",
+          "action": "greet",
+          "text": "С Новым годом! Пусть дома всегда ждут."
+        }
+      ]
+    },
+    {
+      "scene_index": 25,
+      "lines": [
+        {
+          "actor_id": "ded_moroz",
+          "voice_role": "ded_moroz",
+          "emotion": "sad",
+          "action": "sad",
+          "text": "Я помню каждый голос. Даже когда его больше не слышно."
+        }
+      ]
+    },
+    {
+      "scene_index": 29,
+      "lines": [
+        {
+          "actor_id": "ded_moroz",
+          "voice_role": "ded_moroz",
+          "emotion": "sad",
+          "action": "ponder",
+          "text": "Я всё ещё помню эту дорогу."
+        }
+      ]
+    },
+    {
+      "scene_index": 30,
+      "lines": [
+        {
+          "actor_id": "fyodor",
+          "voice_role": "fyodor_soviet",
+          "emotion": "joy",
+          "action": "reassure",
+          "text": "Давай просто посидим вместе. Сегодня больше ничего не нужно."
+        },
+        {
+          "actor_id": "matroskin",
+          "voice_role": "matroskin_soviet",
+          "emotion": "joy",
+          "action": "listen",
+          "text": "Вот именно. Иногда и этого вполне достаточно."
+        },
+        {
+          "actor_id": "sharik",
+          "voice_role": "sharik_soviet",
+          "emotion": "laugh",
+          "action": "greet",
+          "text": "А я потом всё-таки всех сфотографирую!"
+        }
+      ]
+    },
+    {
+      "scene_index": 31,
+      "lines": [
+        {
+          "actor_id": "snegurochka",
+          "voice_role": "snegurochka",
+          "emotion": "joy",
+          "action": "reassure",
+          "text": "Тебе не нужно забывать прошлое, чтобы жить дальше."
+        },
+        {
+          "actor_id": "ded_moroz",
+          "voice_role": "ded_moroz",
+          "emotion": "concerned",
+          "action": "listen",
+          "text": "Я и не хочу забывать."
+        }
+      ]
+    },
+    {
+      "scene_index": 32,
+      "lines": [
+        {
+          "actor_id": "ded_moroz",
+          "voice_role": "ded_moroz",
+          "emotion": "joy",
+          "action": "greet",
+          "text": "С праздником, друзья. Берегите тех, кто рядом."
+        }
+      ]
+    },
+    {
+      "scene_index": 33,
+      "lines": [
+        {
+          "actor_id": "snegurochka",
+          "voice_role": "snegurochka",
+          "emotion": "concerned",
+          "action": "listen",
+          "text": "Пора идти?"
+        },
+        {
+          "actor_id": "ded_moroz",
+          "voice_role": "ded_moroz",
+          "emotion": "sad",
+          "action": "ponder",
+          "text": "Скоро. Ещё немного постою."
+        }
+      ]
+    },
+    {
+      "scene_index": 34,
+      "lines": [
+        {
+          "actor_id": "ded_moroz",
+          "voice_role": "ded_moroz",
+          "emotion": "sad",
+          "action": "sad",
+          "text": "Может быть, однажды я снова услышу их голоса."
+        }
+      ]
+    }
+  ]
+}
