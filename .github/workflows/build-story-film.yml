@@ -39,7 +39,7 @@ jobs:
     timeout-minutes: 360
     env:
       RHUBARB_VERSION: 1.13.0
-      RHUBARB_HOME: ${{ runner.temp }}/rhubarb-lip-sync
+      RHUBARB_HOME: ${{ github.workspace }}/.rhubarb-lip-sync
     steps:
       - uses: actions/checkout@v4
       - name: Install rendering and image dependencies
