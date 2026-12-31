@@ -333,61 +333,126 @@ def prepare():
         "locations": sorted({s["location"] for s in scenes})
     }, ensure_ascii=False))
 
+def validate_actor_pass(actor_id, output_dir, expected_frames):
+    frames = sorted(output_dir.glob("frame_*.png"))
+    if len(frames) != expected_frames:
+        raise RuntimeError(f"{actor_id}: expected {expected_frames} RGBA frames, found {len(frames)} in {output_dir}")
+    with Image.open(frames[0]) as validation:
+        validation.verify()
+    with Image.open(frames[0]) as frame:
+        if frame.mode != "RGBA":
+            raise RuntimeError(f"{actor_id}: render is {frame.mode}, expected RGBA")
+        alpha_min, alpha_max = frame.getchannel("A").getextrema()
+        if alpha_min >= 255 or alpha_max <= 0:
+            raise RuntimeError(f"{actor_id}: render has no usable transparent alpha")
+    return frames, [alpha_min, alpha_max]
+
+def render_actor_pass(actor_id, action, emotion, output_dir, frame_count=96, lipsync_file=None):
+    rig_rel = RIG_FILES.get(actor_id)
+    if not rig_rel:
+        raise RuntimeError(f"No Blender rig registered for screenplay actor: {actor_id}")
+    rig_path = ROOT / rig_rel
+    if not rig_path.is_file():
+        raise RuntimeError(f"Missing Blender rig for {actor_id}: {rig_path}")
+    output_dir.mkdir(parents=True, exist_ok=True)
+    run([
+        "blender", "--background", str(rig_path),
+        "--python", str(ACTOR_RENDER_SCRIPT), "--",
+        actor_id, str(output_dir), action, emotion, str(frame_count),
+        str(lipsync_file) if lipsync_file else "-"
+    ])
+    frames, alpha = validate_actor_pass(actor_id, output_dir, frame_count)
+    print(json.dumps({
+        "actor": actor_id, "action": action, "emotion": emotion,
+        "frames": len(frames), "alpha_extrema": alpha, "rig": rig_rel,
+        "lipsync": bool(lipsync_file)
+    }, ensure_ascii=False))
+    return frames
+
 def render_actor_rigs():
-    """Render one transparent, animated Blender pass for every character used by the screenplay."""
+    """Render distinct scene performances plus per-line phoneme-driven character speech."""
     manifest_path = WORK / "scene-manifest.json"
+    timeline_path = ROOT / "build" / "audio" / "narration-timeline.json"
     if not manifest_path.is_file():
         raise RuntimeError("Scene manifest missing; run --prepare before --render-actors.")
-    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-    actor_ids = sorted({actor_id for scene in manifest["scenes"] for actor_id in scene.get("characters", [])})
+    if not timeline_path.is_file():
+        raise RuntimeError("Fish Audio timeline missing; generate speech and lip-sync cues before --render-actors.")
     if not ACTOR_RENDER_SCRIPT.is_file():
         raise RuntimeError(f"Missing animated rig renderer: {ACTOR_RENDER_SCRIPT}")
-    if not actor_ids:
-        raise RuntimeError("The screenplay did not resolve any rigged characters.")
-    for actor_id in actor_ids:
-        rig_rel = RIG_FILES.get(actor_id)
-        if not rig_rel:
-            raise RuntimeError(f"No Blender rig registered for screenplay actor: {actor_id}")
-        rig_path = ROOT / rig_rel
-        if not rig_path.is_file():
-            raise RuntimeError(f"Missing Blender rig for {actor_id}: {rig_path}")
-        output_dir = RIGGED_CHARACTERS / actor_id
-        output_dir.mkdir(parents=True, exist_ok=True)
-        run([
-            "blender", "--background", str(rig_path),
-            "--python", str(ACTOR_RENDER_SCRIPT), "--", actor_id, str(output_dir)
-        ])
-        frames = sorted(output_dir.glob("frame_*.png"))
-        if len(frames) != 96:
-            raise RuntimeError(f"{actor_id}: expected 96 RGBA acting frames, found {len(frames)}")
-        with Image.open(frames[0]) as validation:
-            validation.verify()
-        with Image.open(frames[0]) as frame:
-            if frame.mode != "RGBA":
-                raise RuntimeError(f"{actor_id}: render is {frame.mode}, expected RGBA")
-            alpha_min, alpha_max = frame.getchannel("A").getextrema()
-            if alpha_min >= 255 or alpha_max <= 0:
-                raise RuntimeError(f"{actor_id}: alpha channel is not transparent; refusing opaque pass")
-        print(json.dumps({
-            "actor": actor_id, "frames": len(frames), "mode": "RGBA",
-            "alpha_extrema": [alpha_min, alpha_max], "rig": rig_rel
-        }, ensure_ascii=False))
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    timeline = json.loads(timeline_path.read_text(encoding="utf-8"))
+    timeline_by_index = {item["scene_index"]: item for item in timeline.get("scenes", [])}
 
-    # Refresh contact stills with actual first-frame rig renders, not source PNG cutouts.
+    unique_profiles = {}
     for scene in manifest["scenes"]:
-        actor_ids = scene.get("characters", [])
-        if not actor_ids:
+        for profile in scene.get("acting_profiles", []):
+            key = (profile["actor_id"], profile["action"], profile["emotion"])
+            unique_profiles[key] = profile
+    if not unique_profiles:
+        raise RuntimeError("The screenplay did not resolve any acting profiles.")
+
+    for actor_id, action, emotion in sorted(unique_profiles):
+        output_dir = RIGGED_CHARACTERS / actor_id / profile_key({
+            "action": action, "emotion": emotion
+        })
+        render_actor_pass(actor_id, action, emotion, output_dir, FRAME_END)
+
+    dialogue_count = 0
+    for scene in manifest["scenes"]:
+        timeline_scene = timeline_by_index.get(scene["index"])
+        if timeline_scene is None:
+            raise RuntimeError(f"Missing audio timeline for dialogue scene {scene['index']}")
+        dialogue = timeline_scene.get("dialogue", [])
+        if len(dialogue) != len(scene.get("dialogue", [])):
+            raise RuntimeError(
+                f"Dialogue count mismatch in scene {scene['index']}: "
+                f"screenplay={len(scene.get('dialogue', []))}, audio={len(dialogue)}"
+            )
+        for line in dialogue:
+            actor_id = line["speaker_actor_id"]
+            lipsync_file = ROOT / line.get("lip_sync_file", "")
+            if not line.get("lip_sync_file") or not lipsync_file.is_file():
+                raise RuntimeError(
+                    f"Missing Rhubarb phoneme cues for scene {scene['index']} line {line.get('line_index')}"
+                )
+            output_dir = RIGGED_CHARACTERS / actor_id / (
+                f"dialogue_scene_{scene['index'] + 1:03d}_line_{int(line['line_index']) + 1:02d}"
+            )
+            frame_count = int(line["frame_count"])
+            render_actor_pass(
+                actor_id,
+                line.get("speaker_action", "speak"),
+                line.get("speaker_emotion", "neutral"),
+                output_dir,
+                frame_count,
+                lipsync_file
+            )
+            line["frames_dir"] = str(output_dir.relative_to(ROOT))
+            dialogue_count += 1
+
+    # Save dialogue render locations back to the timeline consumed by assembly.
+    timeline_path.write_text(
+        json.dumps(timeline, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8"
+    )
+
+    # Contact stills use the scene's own action/emotion pass, not one universal idle frame.
+    for scene in manifest["scenes"]:
+        profiles = scene.get("acting_profiles", [])
+        if not profiles:
             continue
         still_path = ROOT / scene["still"]
         canvas = Image.open(still_path).convert("RGBA")
-        for index, actor_id in enumerate(actor_ids):
-            frame_path = RIGGED_CHARACTERS / actor_id / "frame_0001.png"
+        for index, profile in enumerate(profiles):
+            actor_id = profile["actor_id"]
+            frame_dir = RIGGED_CHARACTERS / actor_id / profile_key(profile)
+            frame_path = frame_dir / "frame_0001.png"
             actor = Image.open(frame_path).convert("RGBA")
             bbox = actor.getchannel("A").point(lambda value: 255 if value > 12 else 0).getbbox()
             if not bbox:
                 raise RuntimeError(f"{actor_id}: transparent acting frame contains no visible pixels")
             actor = actor.crop(bbox)
-            count = len(actor_ids)
+            count = len(profiles)
             max_w, max_h = ((680, 790) if count == 1 else ((520, 650) if count == 2 else (420, 540)))
             actor.thumbnail((max_w, max_h), Image.Resampling.LANCZOS)
             centers = [0.50] if count == 1 else ([0.32, 0.68] if count == 2 else [0.18, 0.50, 0.82])
@@ -395,8 +460,13 @@ def render_actor_rigs():
             y = H - actor.height - 26
             canvas.alpha_composite(actor, (x, y))
         canvas.convert("RGB").save(still_path, quality=95)
-    print(json.dumps({"status": "rigged_character_passes_ready", "actors": actor_ids}, ensure_ascii=False))
 
+    print(json.dumps({
+        "status": "scene_specific_rigged_passes_ready",
+        "unique_actor_profiles": len(unique_profiles),
+        "character_dialogue_passes": dialogue_count,
+        "characters": sorted({key[0] for key in unique_profiles})
+    }, ensure_ascii=False))
 
 def render_location_clip(background, actor_ids, destination, duration, seed):
     """Compose a 3D location with animated rigged RGBA actors using straight alpha."""
