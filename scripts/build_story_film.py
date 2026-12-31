@@ -357,6 +357,28 @@ def render_actor_pass(actor_id, action, emotion, output_dir, frame_count=96, lip
     if not rig_path.is_file():
         raise RuntimeError(f"Missing Blender rig for {actor_id}: {rig_path}")
     output_dir.mkdir(parents=True, exist_ok=True)
+    # Reuse a complete, validated pass restored from the Actions cache. The cache key
+    # includes every rig, animation script and screenplay input, so this cannot reuse
+    # frames from a different acting/lip-sync plan.
+    existing = sorted(output_dir.glob("frame_*.png"))
+    if len(existing) == frame_count:
+        try:
+            frames, alpha = validate_actor_pass(actor_id, output_dir, frame_count)
+            report_path = output_dir / "acting-pass.json"
+            report = json.loads(report_path.read_text(encoding="utf-8")) if report_path.is_file() else {}
+            if (report.get("actor") == actor_id and report.get("action") == action
+                    and report.get("emotion") == emotion and report.get("frames") == frame_count
+                    and report.get("viseme_cues", 0) == (
+                        len(json.loads(Path(lipsync_file).read_text(encoding="utf-8")).get("mouthCues", []))
+                        if lipsync_file else 0
+                    )):
+                print(json.dumps({"actor": actor_id, "frames": frame_count, "cache": "hit"}))
+                return frames
+        except (OSError, ValueError, RuntimeError):
+            pass
+    # Incomplete/corrupt frame sets are discarded before a clean render.
+    for stale in output_dir.glob("frame_*.png"):
+        stale.unlink()
     run([
         "blender", "--background", str(rig_path),
         "--python", str(ACTOR_RENDER_SCRIPT), "--",
