@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate Fish Audio scene segments against their frame-accurate synchronization timeline."""
+"""Validate every Fish Audio presenter, character and narrator segment and its lip-sync map."""
 from __future__ import annotations
 
 import json
@@ -28,13 +28,43 @@ if len(scenes) != int(timeline["scene_count"]) or not scenes:
     raise SystemExit("Fish Audio scene count does not match timeline metadata")
 
 segment_count = 0
+dialogue_count = 0
+viseme_count = 0
 frame_total = 0
+
 for scene in scenes:
     local_frames = 0
-    for key in ("presenter", "narration"):
-        segment = scene.get(key)
-        if not segment:
-            continue
+    segments = []
+    if scene.get("presenter"):
+        segments.append(scene["presenter"])
+    dialogue = scene.get("dialogue", [])
+    for line in dialogue:
+        segments.append(line)
+        dialogue_count += 1
+        lipsync_ref = line.get("lip_sync_file")
+        if not lipsync_ref:
+            raise SystemExit(
+                f"Character dialogue has no Rhubarb cue reference: "
+                f"scene={scene['scene_index']} line={line.get('line_index')}"
+            )
+        cue_path = ROOT / lipsync_ref
+        if not cue_path.is_file() or cue_path.stat().st_size < 50:
+            raise SystemExit(f"Character Rhubarb cue file missing or empty: {cue_path}")
+        cue_data = json.loads(cue_path.read_text(encoding="utf-8"))
+        cues = cue_data.get("mouthCues", [])
+        if not cues:
+            raise SystemExit(f"Character Rhubarb cue file contains no mouth cues: {cue_path}")
+        if abs(float(cue_data.get("metadata", {}).get("duration", 0.0)) -
+               float(line["duration_seconds"])) > 0.12:
+            raise SystemExit(
+                f"{cue_path}: Rhubarb duration differs from aligned dialogue duration "
+                f"({cue_data.get('metadata', {}).get('duration')} vs {line['duration_seconds']})"
+            )
+        viseme_count += len(cues)
+    if scene.get("narration"):
+        segments.append(scene["narration"])
+
+    for segment in segments:
         path = ROOT / segment["audio_file"]
         if not path.is_file() or path.stat().st_size < 4096:
             raise SystemExit(f"Fish Audio segment missing or empty: {path}")
@@ -53,8 +83,11 @@ for scene in scenes:
         raise SystemExit(f"Scene {scene['scene_index']} frame subtotal does not match its segments")
     frame_total += local_frames
 
+if dialogue_count != int(timeline.get("dialogue_segment_count", dialogue_count)):
+    raise SystemExit("Character dialogue segment count does not match timeline metadata")
 if frame_total != int(timeline["total_frames"]):
     raise SystemExit("Global frame count does not match the sum of Fish Audio segments")
+
 master = ROOT / timeline["master_audio_file"]
 if not master.is_file():
     raise SystemExit(f"Missing narration master WAV: {master}")
@@ -66,9 +99,11 @@ if abs(actual_master - expected) > 0.08:
     )
 
 print(json.dumps({
-    "status": "fish_audio_timeline_validated",
+    "status": "fish_audio_and_character_lipsync_timeline_validated",
     "scenes": len(scenes),
     "segments": segment_count,
+    "character_dialogue_segments": dialogue_count,
+    "rhubarb_viseme_cues": viseme_count,
     "frames": frame_total,
     "fps": fps,
     "duration_seconds": expected,
