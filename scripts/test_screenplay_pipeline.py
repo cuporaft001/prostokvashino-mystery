@@ -58,7 +58,25 @@ if unknown:
 if "narrator_room" not in required_locations:
     raise SystemExit("Narrator room is not in the 3D location set")
 
-actors = sorted({actor_id for scene in scenes for _, actor_id in module.character_paths(scene["description"])})
+dialogue_lines = [(scene["index"], line) for scene in scenes for line in scene.get("dialogue", [])]
+dialogue_roles = {
+    role["role"]: role["reference_id"]
+    for role in json.loads((ROOT / "production" / "voice-cast.json").read_text(encoding="utf-8")).get("roles", [])
+}
+dialogue_actor_ids = {line["actor_id"] for _, line in dialogue_lines}
+actors = sorted(
+    {actor_id for scene in scenes for _, actor_id in module.character_paths(scene["description"])}
+    | dialogue_actor_ids
+)
+if len(dialogue_lines) < 30:
+    raise SystemExit(f"Expected at least 30 original character dialogue lines, found {len(dialogue_lines)}")
+for scene_index, line in dialogue_lines:
+    if line.get("voice_role") not in dialogue_roles:
+        raise SystemExit(
+            f"Dialogue voice role is missing from voice-cast.json: scene={scene_index}, role={line.get('voice_role')}"
+        )
+    if not line.get("text", "").strip() or not line.get("emotion") or not line.get("action"):
+        raise SystemExit(f"Incomplete character dialogue metadata in scene {scene_index}: {line}")
 if not actors:
     raise SystemExit("Screenplay did not resolve any character rigs")
 missing_rigs = [actor_id for actor_id in actors if actor_id not in module.RIG_FILES or not (ROOT / module.RIG_FILES[actor_id]).is_file()]
@@ -77,4 +95,6 @@ print(json.dumps({
     "combined_narration_words": total_words,
     "scene_locations": sorted(resolved_locations),
     "rigged_characters": actors,
+    "original_character_dialogue_lines": len(dialogue_lines),
+    "character_voice_roles": sorted({line["voice_role"] for _, line in dialogue_lines}),
 }, ensure_ascii=False))
