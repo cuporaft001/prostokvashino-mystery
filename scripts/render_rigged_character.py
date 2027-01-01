@@ -311,18 +311,23 @@ def main():
     scene.render.engine = "BLENDER_EEVEE"
     eevee = getattr(scene, "eevee", None)
     if eevee is not None:
+        # Keep texture detail and transparent cutout edges while avoiding expensive
+        # software-rendered shadow/AO passes on GitHub's llvmpipe runner.
         if hasattr(eevee, "taa_render_samples"):
-            eevee.taa_render_samples = 32
+            eevee.taa_render_samples = 2
         if hasattr(eevee, "use_raytracing"):
             eevee.use_raytracing = False
+        for feature in ("use_gtao", "use_soft_shadows", "use_ssr", "use_volumetric_lights"):
+            if hasattr(eevee, feature):
+                setattr(eevee, feature, False)
     scene.render.fps = render_fps
     scene.render.threads_mode = "FIXED"
-    scene.render.threads = 1
+    scene.render.threads = 2
     scene.render.use_persistent_data = True
     scene.render.image_settings.file_format = "PNG"
     scene.render.image_settings.color_mode = "RGBA"
     scene.render.image_settings.color_depth = "8"
-    scene.render.image_settings.compression = 6
+    scene.render.image_settings.compression = 1
     scene.render.film_transparent = True
     scene.render.use_file_extension = True
     scene.frame_start = 1

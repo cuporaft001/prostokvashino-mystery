@@ -106,7 +106,7 @@ jobs:
           if report.get("render_engine") != "BLENDER_EEVEE":
               raise SystemExit("EEVEE renderer did not activate.")
           if rate > 3.0:
-              raise SystemExit(f"EEVEE is too slow for the full film: {rate:.2f}s/frame exceeds 3.0s/frame.")
+              raise SystemExit(f"EEVEE low-sample benchmark is too slow for the full film: {rate:.2f}s/frame exceeds 3.0s/frame.")
           PY
       - name: Build original 3D hooded presenter with rig and talking animation
         env:
