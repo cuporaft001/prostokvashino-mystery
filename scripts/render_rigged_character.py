@@ -316,7 +316,7 @@ def main():
         "emotion": emotion,
         "fps": render_fps,
         "frames": frame_count,
-        "duration_seconds": frame_count / FPS,
+        "duration_seconds": frame_count / render_fps,
         "render_size": [scene.render.resolution_x, scene.render.resolution_y],
         "alpha": "RGBA straight; transparent film background",
         "animated_controls": sorted(curves for curves in action_curves(action, frame_count, actor_id)),
