@@ -1,7 +1,7 @@
 name: Build screenplay-driven Prostokvashino film
 concurrency:
   group: screenplay-film-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 on:
   workflow_dispatch:
     inputs:
@@ -151,6 +151,7 @@ jobs:
         with:
           path: build/rigged-characters/
           key: rigged-actors-${{ runner.os }}-${{ hashFiles('production/actor-rigs/**/*.blend', 'scripts/render_rigged_character.py', 'scripts/build_story_film.py', 'production/character-dialogue.json', 'docs/full-documentary-script.md', 'docs/narrator-room-script.md') }}
+      # Blender samples character poses at 12 fps; the compositor interpolates to 24 fps.
       - name: Render animated rigged-character RGBA passes
         env:
           LIBGL_ALWAYS_SOFTWARE: "1"
