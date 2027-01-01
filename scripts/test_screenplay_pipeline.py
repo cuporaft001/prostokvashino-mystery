@@ -39,10 +39,10 @@ main_words = sum(
 total_words = sum(len(scene["narration"].split()) for scene in scenes)
 if room_words < 1250:
     raise SystemExit(f"Narrator-room script unexpectedly short: {room_words} words")
-if main_words < 600:
-    raise SystemExit(f"Main documentary narration unexpectedly short: {main_words} words")
-if total_words < 1950:
-    raise SystemExit(f"Combined narration below minimum: {total_words} words (minimum 1950)")
+if main_words < 2700:
+    raise SystemExit(f"Main documentary narration is below the 30-minute target: {main_words} words (minimum 2700)")
+if total_words < 4000:
+    raise SystemExit(f"Combined narration is below the 30-minute target: {total_words} words (minimum 4000)")
 if any(not scene.get("main_narration") and not scene.get("presenter_room_line") for scene in scenes):
     raise SystemExit("A screenplay scene has no separately addressable Fish Audio narration segment")
 

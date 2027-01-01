@@ -98,6 +98,16 @@ if abs(actual_master - expected) > 0.08:
         f"Master narration duration {actual_master:.3f}s != timeline {expected:.3f}s"
     )
 
+# The finished screenplay targets approximately 30 minutes; reject a materially
+# undersized or oversized audio master before expensive character rendering.
+minimum_film_seconds = 28.5 * 60
+maximum_film_seconds = 31.5 * 60
+if not minimum_film_seconds <= expected <= maximum_film_seconds:
+    raise SystemExit(
+        f"Full screenplay audio duration {expected / 60:.2f} min is outside "
+        f"the 28.5-31.5 minute delivery window."
+    )
+
 print(json.dumps({
     "status": "fish_audio_and_character_lipsync_timeline_validated",
     "scenes": len(scenes),

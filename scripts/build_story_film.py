@@ -130,7 +130,7 @@ def get_scenes():
             else:
                 break
         voice = []
-        for v in re.finditer(r"\*\*Диктор:\*\*\s*\n(.*?)(?=\n\*\*[^*]+\*\*:|\n### |\n# |\Z)", block, re.S):
+        for v in re.finditer(r"\*\*Диктор:\*\*\s*\n(.*?)(?=\n\*\*[^*]+:\*\*|\n### |\n# |\Z)", block, re.S):
             text = re.sub(r"\s+", " ", v.group(1)).strip()
             if text:
                 voice.append(text)
@@ -305,8 +305,8 @@ def prepare():
     scenes = get_scenes()
     narration = "\n\n".join(s["narration"] for s in scenes)
     words = len(narration.split())
-    if words < 1950:
-        raise RuntimeError(f"Narration is too short after combining the main documentary and 13 narrator-room beats: {words} words (minimum 1950)")
+    if words < 4000:
+        raise RuntimeError(f"Narration is too short for the 30-minute screenplay after combining the main documentary and 13 narrator-room beats: {words} words (minimum 4000)")
     (ROOT / "production" / "narration-ru.txt").write_text(narration + "\n", encoding="utf-8")
     for scene in scenes:
         scene["location"] = location_for(scene)
