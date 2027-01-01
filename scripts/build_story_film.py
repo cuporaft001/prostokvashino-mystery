@@ -502,9 +502,9 @@ def render_actor_rigs():
     estimated_seconds = None
     if benchmark_path.is_file():
         benchmark = json.loads(benchmark_path.read_text(encoding="utf-8"))
-        if benchmark.get("engine") != RIG_RENDER_ENGINE:
+        if benchmark.get("render_engine") != RIG_RENDER_ENGINE:
             raise RuntimeError(
-                f"Renderer benchmark used {benchmark.get('engine')}, expected {RIG_RENDER_ENGINE}"
+                f"Renderer benchmark used {benchmark.get('render_engine')}, expected {RIG_RENDER_ENGINE}"
             )
         benchmark_seconds_per_frame = float(benchmark["seconds_per_frame"])
         if not math.isfinite(benchmark_seconds_per_frame) or benchmark_seconds_per_frame <= 0:
