@@ -308,7 +308,7 @@ def main():
     scene.render.resolution_percentage = 100
     # Cut-out rigs are layered 2.5D performances; EEVEE retains their materials
     # and atlas textures without the saved Cycles path-tracing cost.
-    scene.render.engine = "BLENDER_EEVEE_NEXT"
+    scene.render.engine = "BLENDER_EEVEE"
     eevee = getattr(scene, "eevee", None)
     if eevee is not None:
         if hasattr(eevee, "taa_render_samples"):
