@@ -502,8 +502,8 @@ def render_actor_rigs():
                 "render_fps": RIG_RENDER_FPS,
             }, ensure_ascii=False), flush=True)
 
-    manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
-    timeline_path.write_text(json.dumps(timeline, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    timeline_path.write_text(json.dumps(timeline, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
     # Use each unique scene pass first frame for the contact-sheet still.
     for scene in manifest["scenes"]:
@@ -594,7 +594,7 @@ def render_location_clip(background, actor_profiles, destination, duration, seed
             if not frame_dir.is_dir() or not (frame_dir / "frame_0001.png").is_file():
                 raise RuntimeError(f"Missing scene-specific performance frames for {actor_id}: {pattern}")
             filters.append(
-                f"[{input_index}:v]framerate=fps=24,format=rgba,scale={max_w}:{max_h}:"
+                f"[{input_index}:v]minterpolate=fps=24:mi_mode=mci:mc_mode=obmc:me_mode=bidir:vsbmc=1,format=rgba,scale={max_w}:{max_h}:"
                 f"force_original_aspect_ratio=decrease:flags=lanczos[actor{index}]"
             )
             output_label = "vout" if index == count - 1 else f"comp{index}"
