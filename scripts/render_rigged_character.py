@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import math
+import struct
 import sys
 from pathlib import Path
 
@@ -242,6 +243,27 @@ def apply_emotion(armature, emotion, frame_count, lipsync=None):
     }
 
 
+
+def is_complete_png(path):
+    """Check PNG signature and IEND trailer without decoding the image."""
+    try:
+        if path.stat().st_size < 128:
+            return False
+        with path.open("rb") as source:
+            header = source.read(24)
+            source.seek(-12, 2)
+            trailer = source.read(12)
+        return (
+            len(header) == 24
+            and header[:8] == b"\x89PNG\r\n\x1a\n"
+            and header[12:16] == b"IHDR"
+            and struct.unpack(">II", header[16:24])[0] > 0
+            and struct.unpack(">II", header[16:24])[1] > 0
+            and trailer == b"\x00\x00\x00\x00IEND\xaeB`\x82"
+        )
+    except (OSError, struct.error):
+        return False
+
 def main():
     args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     if len(args) < 2:
@@ -284,14 +306,23 @@ def main():
     scene.render.resolution_x = max(1, round(width * scale))
     scene.render.resolution_y = max(1, round(height * scale))
     scene.render.resolution_percentage = 100
+    # Cut-out rigs are layered 2.5D performances; EEVEE retains their materials
+    # and atlas textures without the saved Cycles path-tracing cost.
+    scene.render.engine = "BLENDER_EEVEE_NEXT"
+    eevee = getattr(scene, "eevee", None)
+    if eevee is not None:
+        if hasattr(eevee, "taa_render_samples"):
+            eevee.taa_render_samples = 32
+        if hasattr(eevee, "use_raytracing"):
+            eevee.use_raytracing = False
     scene.render.fps = render_fps
     scene.render.threads_mode = "FIXED"
-    scene.render.threads = 2
+    scene.render.threads = 1
     scene.render.use_persistent_data = True
     scene.render.image_settings.file_format = "PNG"
     scene.render.image_settings.color_mode = "RGBA"
     scene.render.image_settings.color_depth = "8"
-    scene.render.image_settings.compression = 18
+    scene.render.image_settings.compression = 6
     scene.render.film_transparent = True
     scene.render.use_file_extension = True
     scene.frame_start = 1
@@ -304,10 +335,27 @@ def main():
     emotion_report = apply_emotion(armature, emotion, frame_count, lipsync)
     apply_action(armature, action, frame_count)
 
+    rendered_now = 0
+    resumed_frames = 0
     for frame in range(1, frame_count + 1):
+        frame_path = output / f"frame_{frame:04d}.png"
+        if is_complete_png(frame_path):
+            resumed_frames += 1
+            continue
+        if frame_path.exists():
+            frame_path.unlink()
         scene.frame_set(frame)
-        scene.render.filepath = str(output / f"frame_{frame:04d}.png")
+        scene.render.filepath = str(frame_path)
         bpy.ops.render.render(write_still=True)
+        if not is_complete_png(frame_path):
+            raise RuntimeError(f"{actor_id}: Blender wrote an incomplete PNG at frame {frame}")
+        rendered_now += 1
+        if rendered_now % 12 == 0:
+            print(
+                f"RIG_RENDER_CHECKPOINT actor={actor_id} rendered={rendered_now} "
+                f"resumed={resumed_frames} total={frame_count}",
+                flush=True,
+            )
 
     report = {
         "actor": actor_id,
@@ -315,7 +363,11 @@ def main():
         "action": action,
         "emotion": emotion,
         "fps": render_fps,
+        "render_engine": scene.render.engine,
+        "render_samples": getattr(getattr(scene, "eevee", None), "taa_render_samples", None),
         "frames": frame_count,
+        "rendered_this_run": rendered_now,
+        "resumed_frames": resumed_frames,
         "duration_seconds": frame_count / render_fps,
         "render_size": [scene.render.resolution_x, scene.render.resolution_y],
         "alpha": "RGBA straight; transparent film background",

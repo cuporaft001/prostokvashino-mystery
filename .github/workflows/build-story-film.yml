@@ -1,7 +1,7 @@
 name: Build screenplay-driven Prostokvashino film
 concurrency:
   group: screenplay-film-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 on:
   workflow_dispatch:
     inputs:
@@ -79,6 +79,35 @@ jobs:
         run: |
           python3 -m py_compile scripts/build_story_film.py scripts/build_3d_locations.py scripts/build_hooded_presenter.py scripts/prepare_characters.py scripts/fish_tts.py scripts/fish_voice_cast.py scripts/test_screenplay_pipeline.py scripts/test_audio_timeline.py scripts/render_rigged_character.py scripts/generate_lipsync.py
           python3 scripts/test_screenplay_pipeline.py
+      - name: Benchmark EEVEE cutout renderer before full production
+        timeout-minutes: 10
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+          MESA_LOADER_DRIVER_OVERRIDE: llvmpipe
+        run: |
+          benchmark_dir="$RUNNER_TEMP/prostokvashino-eevee-benchmark"
+          started=$(date +%s)
+          blender --background production/actor-rigs/fyodor/fyodor_cutout_rig.blend --python scripts/render_rigged_character.py -- fyodor "$benchmark_dir" react surprise 10 - 12
+          elapsed=$(( $(date +%s) - started ))
+          python3 - "$benchmark_dir/acting-pass.json" "$elapsed" <<'PY'
+          import json, sys
+          from pathlib import Path
+          report = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+          elapsed = float(sys.argv[2])
+          rate = elapsed / max(1, int(report["frames"]))
+          report["wall_seconds"] = elapsed
+          report["seconds_per_frame"] = rate
+          target = Path("build/rig-benchmark/render-benchmark.json")
+          target.parent.mkdir(parents=True, exist_ok=True)
+          target.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+          print(json.dumps({"benchmark": str(target), "engine": report.get("render_engine"),
+                            "frames": report["frames"], "wall_seconds": elapsed,
+                            "seconds_per_frame": round(rate, 3)}, ensure_ascii=False))
+          if report.get("render_engine") != "BLENDER_EEVEE_NEXT":
+              raise SystemExit("EEVEE renderer did not activate.")
+          if rate > 3.0:
+              raise SystemExit(f"EEVEE is too slow for the full film: {rate:.2f}s/frame exceeds 3.0s/frame.")
+          PY
       - name: Build original 3D hooded presenter with rig and talking animation
         env:
           LIBGL_ALWAYS_SOFTWARE: "1"
@@ -150,9 +179,13 @@ jobs:
         uses: actions/cache@v4
         with:
           path: build/rigged-characters/
-          key: rigged-actors-${{ runner.os }}-${{ hashFiles('production/actor-rigs/**/*.blend', 'scripts/render_rigged_character.py', 'scripts/build_story_film.py', 'production/character-dialogue.json', 'docs/full-documentary-script.md', 'docs/narrator-room-script.md') }}
-      # Blender samples character poses at 12 fps; the compositor interpolates to 24 fps.
+          key: rigged-actors-${{ runner.os }}-${{ hashFiles('production/actor-rigs/**/*.blend', 'scripts/render_rigged_character.py', 'scripts/build_story_film.py', 'production/character-dialogue.json', 'docs/full-documentary-script.md', 'docs/narrator-room-script.md') }}-${{ github.run_id }}
+          restore-keys: |
+            rigged-actors-${{ runner.os }}-
+          save-always: true
+      # Blender renders cut-out rigs in EEVEE; the compositor interpolates sampled poses to 24 fps.
       - name: Render animated rigged-character RGBA passes
+        timeout-minutes: 345
         env:
           LIBGL_ALWAYS_SOFTWARE: "1"
           MESA_LOADER_DRIVER_OVERRIDE: llvmpipe

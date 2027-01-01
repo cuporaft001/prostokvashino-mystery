@@ -27,6 +27,9 @@ W, H = 1920, 1080
 FPS = 24
 RIG_RENDER_FPS = 12
 RIG_RENDER_WORKERS = 2
+RIG_RENDER_ENGINE = "BLENDER_EEVEE_NEXT"
+RIG_RENDER_VERSION = "eevee-next-resume-v1"
+RIG_RENDER_BUDGET_SECONDS = 3.5 * 60 * 60
 FRAME_END = 96
 
 CHAR_MAP = {
@@ -360,9 +363,28 @@ def render_actor_pass(actor_id, action, emotion, output_dir, frame_count=96, lip
     if not rig_path.is_file():
         raise RuntimeError(f"Missing Blender rig for {actor_id}: {rig_path}")
     output_dir.mkdir(parents=True, exist_ok=True)
-    # Reuse a complete, validated pass restored from the Actions cache. The cache key
-    # includes every rig, animation script and screenplay input, so this cannot reuse
-    # frames from a different acting/lip-sync plan.
+    lipsync_digest = (
+        hashlib.sha256(Path(lipsync_file).read_bytes()).hexdigest()
+        if lipsync_file else None
+    )
+    request = {
+        "renderer_version": RIG_RENDER_VERSION, "engine": RIG_RENDER_ENGINE,
+        "actor": actor_id, "action": action, "emotion": emotion,
+        "frames": frame_count, "fps": render_fps, "lipsync_sha256": lipsync_digest,
+    }
+    request_path = output_dir / "render-request.json"
+    try:
+        previous_request = json.loads(request_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        previous_request = None
+    if previous_request != request:
+        # Never mix images from different rigs, engine settings, actions or viseme tracks.
+        for stale in output_dir.glob("frame_*.png"):
+            stale.unlink()
+        (output_dir / "acting-pass.json").unlink(missing_ok=True)
+        request_path.write_text(json.dumps(request, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    # Compatible partial frame sets are retained; Blender skips valid frames and
+    # continues at the first missing/corrupt image after an interrupted job.
     existing = sorted(output_dir.glob("frame_*.png"))
     if len(existing) == frame_count:
         try:
@@ -372,6 +394,7 @@ def render_actor_pass(actor_id, action, emotion, output_dir, frame_count=96, lip
             if (report.get("actor") == actor_id and report.get("action") == action
                     and report.get("emotion") == emotion and report.get("frames") == frame_count
                     and report.get("fps") == render_fps
+                    and report.get("render_engine") == RIG_RENDER_ENGINE
                     and report.get("viseme_cues", 0) == (
                         len(json.loads(Path(lipsync_file).read_text(encoding="utf-8")).get("mouthCues", []))
                         if lipsync_file else 0
@@ -380,9 +403,6 @@ def render_actor_pass(actor_id, action, emotion, output_dir, frame_count=96, lip
                 return frames
         except (OSError, ValueError, RuntimeError):
             pass
-    # Incomplete/corrupt frame sets are discarded before a clean render.
-    for stale in output_dir.glob("frame_*.png"):
-        stale.unlink()
     run([
         "blender", "--background", str(rig_path),
         "--python", str(ACTOR_RENDER_SCRIPT), "--",
@@ -475,12 +495,61 @@ def render_actor_rigs():
     if not tasks:
         raise RuntimeError("No character performance or dialogue passes were scheduled.")
 
+    # Use a measured EEVEE render rate to select the highest practical sample rate.
+    benchmark_path = ROOT / "build" / "rig-benchmark" / "render-benchmark.json"
+    selected_render_fps = RIG_RENDER_FPS
+    benchmark_seconds_per_frame = None
+    estimated_seconds = None
+    if benchmark_path.is_file():
+        benchmark = json.loads(benchmark_path.read_text(encoding="utf-8"))
+        if benchmark.get("engine") != RIG_RENDER_ENGINE:
+            raise RuntimeError(
+                f"Renderer benchmark used {benchmark.get('engine')}, expected {RIG_RENDER_ENGINE}"
+            )
+        benchmark_seconds_per_frame = float(benchmark["seconds_per_frame"])
+        if not math.isfinite(benchmark_seconds_per_frame) or benchmark_seconds_per_frame <= 0:
+            raise RuntimeError(f"Invalid renderer benchmark rate: {benchmark_seconds_per_frame}")
+        while selected_render_fps > 4:
+            planned_frames = sum(
+                max(2, math.ceil(task["timeline_frames"] * selected_render_fps / FPS))
+                for task in tasks
+            )
+            estimate = planned_frames * benchmark_seconds_per_frame * 1.35 / RIG_RENDER_WORKERS
+            if estimate <= RIG_RENDER_BUDGET_SECONDS:
+                break
+            selected_render_fps = max(4, selected_render_fps - 2)
+        planned_frames = sum(
+            max(2, math.ceil(task["timeline_frames"] * selected_render_fps / FPS))
+            for task in tasks
+        )
+        estimated_seconds = planned_frames * benchmark_seconds_per_frame * 1.35 / RIG_RENDER_WORKERS
+        if estimated_seconds > RIG_RENDER_BUDGET_SECONDS:
+            raise RuntimeError(
+                "Character render plan exceeds the 3.5-hour safety budget even at 4 fps: "
+                f"{estimated_seconds / 3600:.2f}h predicted from the measured EEVEE benchmark. "
+                "Refusing to start a render that cannot reliably finish within the Actions job."
+            )
+    for task in tasks:
+        task["sampled_frames"] = max(
+            2, math.ceil(task["timeline_frames"] * selected_render_fps / FPS)
+        )
+        task["render_fps"] = selected_render_fps
+
+    print(json.dumps({
+        "status": "character_render_plan", "requested_fps": RIG_RENDER_FPS,
+        "selected_fps": selected_render_fps, "workers": RIG_RENDER_WORKERS,
+        "benchmark_seconds_per_frame": benchmark_seconds_per_frame,
+        "estimated_render_hours": round(estimated_seconds / 3600, 2) if estimated_seconds is not None else None,
+        "total_sampled_frames": sum(task["sampled_frames"] for task in tasks),
+        "task_count": len(tasks),
+    }, ensure_ascii=False), flush=True)
+
     # Two independent Blender processes run concurrently; every task has a unique output dir.
     with ThreadPoolExecutor(max_workers=RIG_RENDER_WORKERS) as pool:
         future_to_task = {
             pool.submit(
                 render_actor_pass, task["actor_id"], task["action"], task["emotion"],
-                task["output_dir"], task["sampled_frames"], task["lipsync_file"], RIG_RENDER_FPS
+                task["output_dir"], task["sampled_frames"], task["lipsync_file"], task["render_fps"]
             ): task
             for task in tasks
         }
@@ -490,7 +559,7 @@ def render_actor_rigs():
             future.result()
             target = task["target"]
             target["frames_dir"] = str(task["output_dir"].relative_to(ROOT))
-            target["render_fps"] = RIG_RENDER_FPS
+            target["render_fps"] = task["render_fps"]
             target["rendered_frame_count"] = task["sampled_frames"]
             if task["kind"] == "scene":
                 target["frame_count"] = task["timeline_frames"]
@@ -529,7 +598,7 @@ def render_actor_rigs():
         canvas.convert("RGB").save(ROOT / scene["still"], quality=95)
 
     print(json.dumps({
-        "status": "parallel_rigged_passes_ready", "render_fps": RIG_RENDER_FPS,
+        "status": "parallel_rigged_passes_ready", "render_fps": selected_render_fps,
         "workers": RIG_RENDER_WORKERS, "scene_specific_actor_passes": scene_actor_passes,
         "scene_timeline_frames": scene_actor_frames, "character_dialogue_passes": dialogue_count,
         "dialogue_timeline_frames": dialogue_frames,
