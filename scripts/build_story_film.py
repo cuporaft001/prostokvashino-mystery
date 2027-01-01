@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor, as_completed
 import hashlib
 import json
 import math
@@ -24,6 +25,8 @@ CLIPS = WORK / "clips"
 OUT = ROOT / "build" / "film"
 W, H = 1920, 1080
 FPS = 24
+RIG_RENDER_FPS = 12
+RIG_RENDER_WORKERS = 2
 FRAME_END = 96
 
 CHAR_MAP = {
@@ -349,7 +352,7 @@ def validate_actor_pass(actor_id, output_dir, expected_frames):
             raise RuntimeError(f"{actor_id}: render has no usable transparent alpha")
     return frames, [alpha_min, alpha_max]
 
-def render_actor_pass(actor_id, action, emotion, output_dir, frame_count=96, lipsync_file=None):
+def render_actor_pass(actor_id, action, emotion, output_dir, frame_count=96, lipsync_file=None, render_fps=FPS):
     rig_rel = RIG_FILES.get(actor_id)
     if not rig_rel:
         raise RuntimeError(f"No Blender rig registered for screenplay actor: {actor_id}")
@@ -368,6 +371,7 @@ def render_actor_pass(actor_id, action, emotion, output_dir, frame_count=96, lip
             report = json.loads(report_path.read_text(encoding="utf-8")) if report_path.is_file() else {}
             if (report.get("actor") == actor_id and report.get("action") == action
                     and report.get("emotion") == emotion and report.get("frames") == frame_count
+                    and report.get("fps") == render_fps
                     and report.get("viseme_cues", 0) == (
                         len(json.loads(Path(lipsync_file).read_text(encoding="utf-8")).get("mouthCues", []))
                         if lipsync_file else 0
@@ -383,7 +387,7 @@ def render_actor_pass(actor_id, action, emotion, output_dir, frame_count=96, lip
         "blender", "--background", str(rig_path),
         "--python", str(ACTOR_RENDER_SCRIPT), "--",
         actor_id, str(output_dir), action, emotion, str(frame_count),
-        str(lipsync_file) if lipsync_file else "-"
+        str(lipsync_file) if lipsync_file else "-", str(render_fps)
     ])
     frames, alpha = validate_actor_pass(actor_id, output_dir, frame_count)
     print(json.dumps({
@@ -394,7 +398,7 @@ def render_actor_pass(actor_id, action, emotion, output_dir, frame_count=96, lip
     return frames
 
 def render_actor_rigs():
-    """Render each character for the full duration of its own scene, plus each spoken line."""
+    """Render scene-directed performances in parallel at 12 fps; interpolate to 24 fps in FFmpeg."""
     manifest_path = WORK / "scene-manifest.json"
     timeline_path = ROOT / "build" / "audio" / "narration-timeline.json"
     if not manifest_path.is_file():
@@ -407,8 +411,14 @@ def render_actor_rigs():
     timeline = json.loads(timeline_path.read_text(encoding="utf-8"))
     timeline_by_index = {item["scene_index"]: item for item in timeline.get("scenes", [])}
 
+    tasks = []
     scene_actor_passes = 0
     scene_actor_frames = 0
+    dialogue_count = 0
+    dialogue_frames = 0
+
+    # Keep every scene and spoken line at its original duration. Only sample the
+    # rig at 12 fps; the compositor frame-blends to the 24-fps master timeline.
     for scene in manifest["scenes"]:
         timeline_scene = timeline_by_index.get(scene["index"])
         if timeline_scene is None:
@@ -416,28 +426,22 @@ def render_actor_rigs():
         narration_segment = timeline_scene.get("narration")
         if not narration_segment:
             continue
-        frame_count = int(narration_segment["frame_count"])
-        if frame_count < 2:
+        timeline_frames = int(narration_segment["frame_count"])
+        if timeline_frames < 2:
             raise RuntimeError(f"Scene {scene['index']} has too few narration frames for a character performance.")
         for profile in scene.get("acting_profiles", []):
             actor_id = profile["actor_id"]
-            output_dir = RIGGED_CHARACTERS / actor_id / (
-                f"scene_{scene['index'] + 1:03d}_narration"
-            )
-            render_actor_pass(
-                actor_id,
-                profile["action"],
-                profile["emotion"],
-                output_dir,
-                frame_count
-            )
-            profile["frames_dir"] = str(output_dir.relative_to(ROOT))
-            profile["frame_count"] = frame_count
+            output_dir = RIGGED_CHARACTERS / actor_id / f"scene_{scene['index'] + 1:03d}_narration"
+            sampled_frames = max(2, math.ceil(timeline_frames * RIG_RENDER_FPS / FPS))
+            tasks.append({
+                "kind": "scene", "target": profile, "actor_id": actor_id,
+                "action": profile["action"], "emotion": profile["emotion"],
+                "output_dir": output_dir, "sampled_frames": sampled_frames,
+                "timeline_frames": timeline_frames, "lipsync_file": None,
+            })
             scene_actor_passes += 1
-            scene_actor_frames += frame_count
+            scene_actor_frames += timeline_frames
 
-    dialogue_count = 0
-    dialogue_frames = 0
     for scene in manifest["scenes"]:
         timeline_scene = timeline_by_index[scene["index"]]
         dialogue = timeline_scene.get("dialogue", [])
@@ -456,40 +460,60 @@ def render_actor_rigs():
             output_dir = RIGGED_CHARACTERS / actor_id / (
                 f"dialogue_scene_{scene['index'] + 1:03d}_line_{int(line['line_index']) + 1:02d}"
             )
-            frame_count = int(line["frame_count"])
-            render_actor_pass(
-                actor_id,
-                line.get("speaker_action", "speak"),
-                line.get("speaker_emotion", "neutral"),
-                output_dir,
-                frame_count,
-                lipsync_file
-            )
-            line["frames_dir"] = str(output_dir.relative_to(ROOT))
+            timeline_frames = int(line["frame_count"])
+            sampled_frames = max(2, math.ceil(timeline_frames * RIG_RENDER_FPS / FPS))
+            tasks.append({
+                "kind": "dialogue", "target": line, "actor_id": actor_id,
+                "action": line.get("speaker_action", "speak"),
+                "emotion": line.get("speaker_emotion", "neutral"),
+                "output_dir": output_dir, "sampled_frames": sampled_frames,
+                "timeline_frames": timeline_frames, "lipsync_file": lipsync_file,
+            })
             dialogue_count += 1
-            dialogue_frames += frame_count
+            dialogue_frames += timeline_frames
 
-    # Persist exact per-scene and per-line frame paths for the compositor.
-    manifest_path.write_text(
-        json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
-        encoding="utf-8"
-    )
-    timeline_path.write_text(
-        json.dumps(timeline, ensure_ascii=False, indent=2) + "\n",
-        encoding="utf-8"
-    )
+    if not tasks:
+        raise RuntimeError("No character performance or dialogue passes were scheduled.")
 
-    # Contact stills use the first frame of each unique scene performance.
+    # Two independent Blender processes run concurrently; every task has a unique output dir.
+    with ThreadPoolExecutor(max_workers=RIG_RENDER_WORKERS) as pool:
+        future_to_task = {
+            pool.submit(
+                render_actor_pass, task["actor_id"], task["action"], task["emotion"],
+                task["output_dir"], task["sampled_frames"], task["lipsync_file"], RIG_RENDER_FPS
+            ): task
+            for task in tasks
+        }
+        completed = 0
+        for future in as_completed(future_to_task):
+            task = future_to_task[future]
+            future.result()
+            target = task["target"]
+            target["frames_dir"] = str(task["output_dir"].relative_to(ROOT))
+            target["render_fps"] = RIG_RENDER_FPS
+            target["rendered_frame_count"] = task["sampled_frames"]
+            if task["kind"] == "scene":
+                target["frame_count"] = task["timeline_frames"]
+            completed += 1
+            print(json.dumps({
+                "status": "character_pass_completed", "completed_passes": completed,
+                "total_passes": len(tasks), "actor": task["actor_id"], "kind": task["kind"],
+                "timeline_frames": task["timeline_frames"], "rendered_frames": task["sampled_frames"],
+                "render_fps": RIG_RENDER_FPS,
+            }, ensure_ascii=False), flush=True)
+
+    manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    timeline_path.write_text(json.dumps(timeline, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+
+    # Use each unique scene pass first frame for the contact-sheet still.
     for scene in manifest["scenes"]:
         profiles = scene.get("acting_profiles", [])
         if not profiles:
             continue
-        still_path = ROOT / scene["still"]
-        canvas = Image.open(still_path).convert("RGBA")
+        canvas = Image.open(ROOT / scene["still"]).convert("RGBA")
         for index, profile in enumerate(profiles):
             actor_id = profile["actor_id"]
-            frame_dir = ROOT / profile["frames_dir"]
-            frame_path = frame_dir / "frame_0001.png"
+            frame_path = ROOT / profile["frames_dir"] / "frame_0001.png"
             actor = Image.open(frame_path).convert("RGBA")
             bbox = actor.getchannel("A").point(lambda value: 255 if value > 12 else 0).getbbox()
             if not bbox:
@@ -502,16 +526,16 @@ def render_actor_rigs():
             x = int(W * centers[index] - actor.width / 2)
             y = H - actor.height - 26
             canvas.alpha_composite(actor, (x, y))
-        canvas.convert("RGB").save(still_path, quality=95)
+        canvas.convert("RGB").save(ROOT / scene["still"], quality=95)
 
     print(json.dumps({
-        "status": "full_scene_duration_rigged_passes_ready",
-        "scene_specific_actor_passes": scene_actor_passes,
-        "scene_specific_actor_frames": scene_actor_frames,
-        "character_dialogue_passes": dialogue_count,
-        "character_dialogue_frames": dialogue_frames,
-        "characters": sorted({profile["actor_id"] for scene in manifest["scenes"] for profile in scene.get("acting_profiles", [])})
-    }, ensure_ascii=False))
+        "status": "parallel_rigged_passes_ready", "render_fps": RIG_RENDER_FPS,
+        "workers": RIG_RENDER_WORKERS, "scene_specific_actor_passes": scene_actor_passes,
+        "scene_timeline_frames": scene_actor_frames, "character_dialogue_passes": dialogue_count,
+        "dialogue_timeline_frames": dialogue_frames,
+        "total_sampled_frames": sum(task["sampled_frames"] for task in tasks),
+        "characters": sorted({task["actor_id"] for task in tasks}),
+    }, ensure_ascii=False), flush=True)
 
 def render_location_clip(background, actor_profiles, destination, duration, seed,
                          camera_move="push_in", closeup=False):
@@ -570,7 +594,7 @@ def render_location_clip(background, actor_profiles, destination, duration, seed
             if not frame_dir.is_dir() or not (frame_dir / "frame_0001.png").is_file():
                 raise RuntimeError(f"Missing scene-specific performance frames for {actor_id}: {pattern}")
             filters.append(
-                f"[{input_index}:v]format=rgba,scale={max_w}:{max_h}:"
+                f"[{input_index}:v]framerate=fps=24,format=rgba,scale={max_w}:{max_h}:"
                 f"force_original_aspect_ratio=decrease:flags=lanczos[actor{index}]"
             )
             output_label = "vout" if index == count - 1 else f"comp{index}"
@@ -592,7 +616,7 @@ def render_location_clip(background, actor_profiles, destination, duration, seed
             RIGGED_CHARACTERS / actor_id / profile_key(profile)
         )
         pattern = frame_dir / "frame_%04d.png"
-        command.extend(["-framerate", "24", "-i", str(pattern)])
+        command.extend(["-framerate", str(int(profile.get("render_fps", FPS))), "-i", str(pattern)])
     command.extend([
         "-frames:v", str(total_frames), "-filter_complex", ";".join(filters),
         "-map", "[vout]", "-r", "24",
@@ -668,6 +692,7 @@ def test_acting():
         "action": line.get("speaker_action", "listen"),
         "emotion": line.get("speaker_emotion", "neutral"),
         "frames_dir": line["frames_dir"],
+        "render_fps": line.get("render_fps", FPS),
     }
     render_location_clip(
         background, [profile], silent, duration, int(scene["index"]),
@@ -816,7 +841,8 @@ def assemble():
                 "actor_id": line["speaker_actor_id"],
                 "action": line.get("speaker_action", "listen"),
                 "emotion": line.get("speaker_emotion", "neutral"),
-                "frames_dir": line["frames_dir"]
+                "frames_dir": line["frames_dir"],
+                "render_fps": line.get("render_fps", FPS)
             }
             clip_path = CLIPS / f"{i:03d}-dialogue-{line_index:02d}.mp4"
             render_location_clip(
