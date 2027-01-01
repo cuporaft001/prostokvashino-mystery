@@ -254,7 +254,10 @@ def main():
     emotion = args[3] if len(args) > 3 else "neutral"
     frame_count = int(args[4]) if len(args) > 4 else DEFAULT_FRAMES
     lipsync_arg = args[5] if len(args) > 5 else "-"
+    render_fps = int(args[6]) if len(args) > 6 else FPS
     lipsync_path = Path(lipsync_arg) if lipsync_arg != "-" else None
+    if not 1 <= render_fps <= FPS:
+        raise RuntimeError(f"{actor_id}: render_fps must be between 1 and {FPS}, got {render_fps}")
     if frame_count < 2:
         raise RuntimeError(f"{actor_id}: frame_count must be at least 2, got {frame_count}")
     lipsync = None
@@ -281,7 +284,10 @@ def main():
     scene.render.resolution_x = max(1, round(width * scale))
     scene.render.resolution_y = max(1, round(height * scale))
     scene.render.resolution_percentage = 100
-    scene.render.fps = FPS
+    scene.render.fps = render_fps
+    scene.render.threads_mode = "FIXED"
+    scene.render.threads = 2
+    scene.render.use_persistent_data = True
     scene.render.image_settings.file_format = "PNG"
     scene.render.image_settings.color_mode = "RGBA"
     scene.render.image_settings.color_depth = "8"
@@ -308,7 +314,7 @@ def main():
         "rig": armature.name,
         "action": action,
         "emotion": emotion,
-        "fps": FPS,
+        "fps": render_fps,
         "frames": frame_count,
         "duration_seconds": frame_count / FPS,
         "render_size": [scene.render.resolution_x, scene.render.resolution_y],
