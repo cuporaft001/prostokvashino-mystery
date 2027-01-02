@@ -94,19 +94,21 @@ jobs:
           from pathlib import Path
           report = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
           elapsed = float(sys.argv[2])
-          rate = elapsed / max(1, int(report["frames"]))
-          report["wall_seconds"] = elapsed
+          rendered = max(1, int(report.get("rendered_this_run", report["frames"])))
+          rate = float(report.get("render_seconds", elapsed)) / rendered
+          report["wall_seconds_including_blender_startup"] = elapsed
           report["seconds_per_frame"] = rate
           target = Path("build/rig-benchmark/render-benchmark.json")
           target.parent.mkdir(parents=True, exist_ok=True)
           target.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
           print(json.dumps({"benchmark": str(target), "engine": report.get("render_engine"),
-                            "frames": report["frames"], "wall_seconds": elapsed,
+                            "frames": report["frames"], "rendered_this_run": rendered,
+                            "wall_seconds_including_blender_startup": elapsed,
                             "seconds_per_frame": round(rate, 3)}, ensure_ascii=False))
           if report.get("render_engine") != "BLENDER_EEVEE":
               raise SystemExit("EEVEE renderer did not activate.")
           if rate > 2.5:
-              raise SystemExit(f"EEVEE benchmark exceeds the safe 3.5-hour actor-render budget: {rate:.2f}s/frame exceeds 2.5s/frame.")
+              raise SystemExit(f"EEVEE frame rendering exceeds the safe 3.5-hour actor-render budget: {rate:.2f}s/frame exceeds 2.5s/frame.")
           PY
       - name: Build original 3D hooded presenter with rig and talking animation
         env:
