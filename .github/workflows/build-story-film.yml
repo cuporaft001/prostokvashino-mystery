@@ -176,13 +176,12 @@ jobs:
           python3 -m py_compile scripts/test_audio_timeline.py
           python3 scripts/test_audio_timeline.py
       - name: Restore completed rigged-character performance frames
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v4
         with:
           path: build/rigged-characters/
           key: rigged-actors-${{ runner.os }}-${{ hashFiles('production/actor-rigs/**/*.blend', 'scripts/render_rigged_character.py', 'scripts/build_story_film.py', 'production/character-dialogue.json', 'docs/full-documentary-script.md', 'docs/narrator-room-script.md') }}-${{ github.run_id }}
           restore-keys: |
             rigged-actors-${{ runner.os }}-
-          save-always: true
       # Blender renders cut-out rigs in EEVEE; the compositor interpolates sampled poses to 24 fps.
       - name: Render animated rigged-character RGBA passes
         timeout-minutes: 345
@@ -190,6 +189,12 @@ jobs:
           LIBGL_ALWAYS_SOFTWARE: "1"
           MESA_LOADER_DRIVER_OVERRIDE: llvmpipe
         run: python3 scripts/build_story_film.py --render-actors
+      - name: Save resumable rigged-character performance frames
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: build/rigged-characters/
+          key: rigged-actors-${{ runner.os }}-${{ hashFiles('production/actor-rigs/**/*.blend', 'scripts/render_rigged_character.py', 'scripts/build_story_film.py', 'production/character-dialogue.json', 'docs/full-documentary-script.md', 'docs/narrator-room-script.md') }}-${{ github.run_id }}
       - name: Run character dialogue and phoneme-sync integration test
         run: python3 scripts/build_story_film.py --test-acting
       - name: Upload character dialogue and phoneme-sync test
