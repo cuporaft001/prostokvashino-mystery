@@ -146,16 +146,16 @@ jobs:
           PY
       - name: Build scene manifest from full screenplay and 3D sets
         run: python3 scripts/build_story_film.py --prepare
-      - name: Cache completed Fish Audio chunks, auditions and Rhubarb cues
-        uses: actions/cache@v4
+      - name: Restore completed Fish Audio chunks, auditions and Rhubarb cues
+        uses: actions/cache/restore@v4
         with:
           path: |
             build/audio/scene-audio/
             build/audio/lipsync/
             build/audio/fish-voice-cast/
-          key: fish-audio-${{ runner.os }}-${{ hashFiles('docs/full-documentary-script.md', 'docs/narrator-room-script.md', 'production/voice-cast.json', 'production/character-dialogue.json') }}
+          key: fish-audio-${{ runner.os }}-${{ inputs.model || 's3-pro-free' }}-${{ hashFiles('scripts/fish_tts.py', 'scripts/generate_lipsync.py', 'docs/full-documentary-script.md', 'docs/narrator-room-script.md', 'production/voice-cast.json', 'production/character-dialogue.json') }}
           restore-keys: |
-            fish-audio-${{ runner.os }}-
+            fish-audio-${{ runner.os }}-${{ inputs.model || 's3-pro-free' }}-
       - name: Resolve and audition distinct licensed Russian character voices through Fish Audio
         continue-on-error: true
         env:
@@ -175,6 +175,15 @@ jobs:
           ffprobe -v error -show_entries format=duration,size -of json build/audio/narration-master.wav > build/audio/narration-metadata.json
           python3 -m py_compile scripts/test_audio_timeline.py
           python3 scripts/test_audio_timeline.py
+      - name: Save resumable Fish Audio chunks and Rhubarb cues
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            build/audio/scene-audio/
+            build/audio/lipsync/
+            build/audio/fish-voice-cast/
+          key: fish-audio-${{ runner.os }}-${{ inputs.model || 's3-pro-free' }}-${{ hashFiles('scripts/fish_tts.py', 'scripts/generate_lipsync.py', 'docs/full-documentary-script.md', 'docs/narrator-room-script.md', 'production/voice-cast.json', 'production/character-dialogue.json') }}
       - name: Restore completed rigged-character performance frames
         uses: actions/cache/restore@v4
         with:
