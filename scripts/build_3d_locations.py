@@ -339,8 +339,9 @@ def create_anomaly_forest():
     ground=material("Forest earth",(.055,.09,.075))
     trunk=material("Pine bark",(.13,.09,.06))
     greens=[material("Forest pine "+str(i),c) for i,c in enumerate([(.025,.10,.08),(.035,.15,.105),(.055,.19,.13)])]
-    crystal=material("Anomaly crystal",(.18,.68,.62),metallic=.15,emission=(.25,1.0,.8),emission_strength=3.5)
-    pale=material("Crystal facets",(.55,.95,.82),emission=(.28,.8,.68),emission_strength=1.6)
+    crystal=material("Anomaly crystal",(.12,.38,.39),metallic=.28,emission=(.12,.48,.48),emission_strength=1.15)
+    pale=material("Crystal facets",(.55,.95,.92),emission=(.22,.65,.68),emission_strength=1.15)
+    filament=material("Anomaly orbit filaments",(.16,.55,.60),metallic=.25,emission=(.18,.72,.82),emission_strength=.85)
     floor=cube("Forest floor",(0,2,-.3),(42,45,.6),ground)
     for x,y,s in [(-10,0,1.5),(-8,8,1.2),(-6,13,1.1),(-4,3,1.25),(7,1,1.5),(10,8,1.2),(8,14,1.0),(4,10,1.2),(-12,13,.9),(12,4,.9)]:
         add_tree(x,y,False,s,greens,None,trunk)
@@ -348,9 +349,19 @@ def create_anomaly_forest():
         x=math.sin(i*12.7)*7.5; y=(i%9)*1.5+1
         sphere("Floating energy particle",(x,y,1.2+(i%5)*.55),(.035,.035,.035),pale,8,6)
     cylinder("Crystal plinth",(0,2,.25),.8,.5,material("Dark stone",(.09,.13,.13)),vertices=8)
-    sphere("Core halo",(0,2,1.9),(1.5,.45,1.5),crystal,24,16)
-    cone("Crystal shard",(0,2,2.0),.55,0,2.7,pale,vertices=6)
-    point_light("Anomaly glow",(0,1,2.0),650,(.22,1.0,.77),2.5)
+    # The anomaly is a faceted vertical crystal, not an oversized opaque cyan ball.
+    cone("Crystal shard",(0,2,2.0),.42,0,2.55,pale,vertices=8)
+    for idx, (radius, tilt) in enumerate(((.78,.18),(1.02,-.24),(1.24,.42))):
+        bpy.ops.mesh.primitive_torus_add(major_radius=radius,minor_radius=.018,
+            major_segments=72,minor_segments=8,location=(0,2,2.0),
+            rotation=(tilt,0,idx*.7))
+        ring=bpy.context.object; ring.name="Anomaly orbit filament "+str(idx+1); assign(ring,filament)
+    for i in range(28):
+        angle=i*2.399963; radius=.55+(i%7)*.105
+        x=math.cos(angle)*radius; y=2+math.sin(angle)*radius*.55
+        z=1.0+(i%9)*.29
+        sphere("Crystal mote "+str(i+1),(x,y,z),(.018,.018,.018),pale,8,6)
+    point_light("Anomaly glow",(0,1,2.0),260,(.22,.72,.77),1.6)
     area_light("Moon shaft",(-3,-4,10),1100,(.58,.78,1.0),7,(0,3,1))
     setup((0,-15,4.2),(0,3,1.9),(.018,.04,.038),48)
 
@@ -382,16 +393,32 @@ def create_multiverse_hall():
     floor=material("Multiverse obsidian",(.018,.025,.04),roughness=.28,metallic=.25)
     wall=material("Deep space wall",(.008,.015,.035))
     colors=[
-        material("Portal amber",(.8,.35,.09),metallic=.3,emission=(1.0,.25,.05),emission_strength=2.2),
-        material("Portal cyan",(.12,.65,.78),metallic=.25,emission=(.08,.72,1.0),emission_strength=2.6),
-        material("Portal violet",(.42,.22,.75),metallic=.2,emission=(.48,.16,1.0),emission_strength=2.4)]
+        material("Portal amber",(.8,.35,.09),metallic=.3,emission=(1.0,.25,.05),emission_strength=1.55),
+        material("Portal cyan",(.12,.65,.78),metallic=.25,emission=(.08,.72,1.0),emission_strength=1.65),
+        material("Portal violet",(.42,.22,.75),metallic=.2,emission=(.48,.16,1.0),emission_strength=1.55)]
+    portal_cores=[
+        material("Portal depth amber",(.11,.055,.045),metallic=.35,emission=(.20,.055,.025),emission_strength=.35),
+        material("Portal depth cyan",(.025,.10,.14),metallic=.4,emission=(.025,.16,.22),emission_strength=.38),
+        material("Portal depth violet",(.075,.04,.12),metallic=.4,emission=(.10,.035,.18),emission_strength=.35)]
     cube("Hall floor",(0,2,-.25),(40,32,.5),floor)
     cube("Hall back wall",(0,10,4),(40,.3,8),wall)
     for idx,x in enumerate((-6,0,6)):
         torus=bpy.ops.mesh.primitive_torus_add(major_radius=2.15,minor_radius=.17,major_segments=64,minor_segments=12,
           location=(x,5.5,3.2),rotation=(math.pi/2,0,0))
         obj=bpy.context.object; obj.name="Parallel world portal "+str(idx+1); assign(obj,colors[idx])
-        sphere("Portal core",(x,5.7,3.2),(1.7,.08,1.7),colors[idx],32,20)
+        sphere("Portal core",(x,5.7,3.2),(1.58,.055,1.58),portal_cores[idx],40,24)
+        # Fine concentric rings and floating markers give each threshold real depth.
+        for ring_index, radius in enumerate((1.28, 1.42)):
+            bpy.ops.mesh.primitive_torus_add(major_radius=radius,minor_radius=.018,
+                major_segments=72,minor_segments=8,location=(x,5.62,3.2),
+                rotation=(math.pi/2,0,0))
+            detail=bpy.context.object; detail.name=f"Portal {idx+1} inner tracer {ring_index+1}"
+            assign(detail,colors[idx])
+        for marker in range(8):
+            angle=marker*math.tau/8
+            sphere(f"Portal {idx+1} marker {marker+1}",
+                (x+1.78*math.cos(angle),5.48,3.2+1.78*math.sin(angle)),
+                (.045,.035,.045),colors[idx],12,8)
         cube("Portal threshold",(x,5.5,.18),(4.5,1.0,.35),floor,.08)
         point_light("Portal spill "+str(idx),(x,3.6,3.2),550,[(1,.25,.08),(.08,.65,1),(.45,.18,1)][idx],2.0)
     area_light("Hall top light",(0,-3,10),1200,(.38,.55,1.0),8,(0,4,2))
