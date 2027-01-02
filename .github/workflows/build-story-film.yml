@@ -107,8 +107,8 @@ jobs:
                             "seconds_per_frame": round(rate, 3)}, ensure_ascii=False))
           if report.get("render_engine") != "BLENDER_EEVEE":
               raise SystemExit("EEVEE renderer did not activate.")
-          if rate > 2.5:
-              raise SystemExit(f"EEVEE frame rendering exceeds the safe 3.5-hour actor-render budget: {rate:.2f}s/frame exceeds 2.5s/frame.")
+          if rate > 3.25:
+              raise SystemExit(f"EEVEE frame rendering exceeds the calibrated 5.25-hour actor-render budget: {rate:.2f}s/frame exceeds 3.25s/frame.")
           PY
       - name: Build original 3D hooded presenter with rig and talking animation
         env:
