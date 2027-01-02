@@ -6,6 +6,7 @@ import json
 import math
 import struct
 import sys
+import time
 from pathlib import Path
 
 import bpy
@@ -342,6 +343,7 @@ def main():
 
     rendered_now = 0
     resumed_frames = 0
+    render_seconds = 0.0
     for frame in range(1, frame_count + 1):
         frame_path = output / f"frame_{frame:04d}.png"
         if is_complete_png(frame_path):
@@ -351,7 +353,9 @@ def main():
             frame_path.unlink()
         scene.frame_set(frame)
         scene.render.filepath = str(frame_path)
+        render_started = time.monotonic()
         bpy.ops.render.render(write_still=True)
+        render_seconds += time.monotonic() - render_started
         if not is_complete_png(frame_path):
             raise RuntimeError(f"{actor_id}: Blender wrote an incomplete PNG at frame {frame}")
         rendered_now += 1
@@ -372,6 +376,8 @@ def main():
         "render_samples": getattr(getattr(scene, "eevee", None), "taa_render_samples", None),
         "frames": frame_count,
         "rendered_this_run": rendered_now,
+        "render_seconds": round(render_seconds, 3),
+        "render_seconds_per_frame": round(render_seconds / max(1, rendered_now), 3),
         "resumed_frames": resumed_frames,
         "duration_seconds": frame_count / render_fps,
         "render_size": [scene.render.resolution_x, scene.render.resolution_y],
