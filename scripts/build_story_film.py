@@ -672,8 +672,15 @@ def render_location_clip(background, actor_profiles, destination, duration, seed
             pattern = frame_dir / "frame_%04d.png"
             if not frame_dir.is_dir() or not (frame_dir / "frame_0001.png").is_file():
                 raise RuntimeError(f"Missing scene-specific performance frames for {actor_id}: {pattern}")
+            sample_fps = max(1, int(profile.get("render_fps", FPS)))
+            # minterpolate ends at the final sampled timestamp ((N-1)/fps), not
+            # at the full image-sequence duration (N/fps). Clone the last pose
+            # for one source-frame interval so overlay=shortest cannot truncate
+            # the dialogue/narration shot before its exact timeline frame count.
+            hold_last_pose = 1.0 / sample_fps
             filters.append(
-                f"[{input_index}:v]minterpolate=fps=24:mi_mode=mci:mc_mode=obmc:me_mode=bidir:vsbmc=1,format=rgba,scale={max_w}:{max_h}:"
+                f"[{input_index}:v]minterpolate=fps=24:mi_mode=mci:mc_mode=obmc:me_mode=bidir:vsbmc=1,"
+                f"tpad=stop_mode=clone:stop_duration={hold_last_pose:.6f},format=rgba,scale={max_w}:{max_h}:"
                 f"force_original_aspect_ratio=decrease:flags=lanczos[actor{index}]"
             )
             output_label = "vout" if index == count - 1 else f"comp{index}"
@@ -787,7 +794,7 @@ def test_acting():
     ])
     metadata = json.loads(subprocess.check_output([
         "ffprobe", "-v", "error", "-show_entries",
-        "format=duration,size:stream=codec_type,width,height,r_frame_rate,sample_rate",
+        "format=duration,size:stream=codec_type,width,height,r_frame_rate,sample_rate,duration,nb_frames",
         "-of", "json", str(destination)
     ]))
     video = next((s for s in metadata.get("streams", []) if s.get("codec_type") == "video"), None)
@@ -795,8 +802,22 @@ def test_acting():
     output_duration = float(metadata["format"]["duration"])
     if not video or video.get("width") != W or video.get("height") != H or not audio_stream:
         raise RuntimeError(f"Character dialogue integration test has invalid media streams: {metadata}")
-    if abs(output_duration - duration) > 0.12 or destination.stat().st_size < 100_000:
-        raise RuntimeError(f"Character dialogue test failed duration/size validation: {metadata}")
+    video_duration = float(video.get("duration", output_duration))
+    audio_duration = float(audio_stream.get("duration", output_duration))
+    av_delta = abs(video_duration - audio_duration)
+    duration_tolerance = 0.08
+    if (
+        abs(video_duration - duration) > duration_tolerance
+        or abs(audio_duration - duration) > duration_tolerance
+        or av_delta > duration_tolerance
+        or destination.stat().st_size < 100_000
+    ):
+        raise RuntimeError(
+            "Character dialogue test failed per-stream duration/size validation: "
+            f"expected={duration:.3f}s video={video_duration:.3f}s "
+            f"audio={audio_duration:.3f}s A/V delta={av_delta:.3f}s "
+            f"metadata={metadata}"
+        )
 
     lipsync = json.loads((ROOT / line["lip_sync_file"]).read_text(encoding="utf-8"))
     report = {
