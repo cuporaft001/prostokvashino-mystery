@@ -128,15 +128,17 @@ def build():
         line("Hood_cord_"+suf,[(sign*.24,-.455,1.90),(sign*.26,-.48,1.66),(sign*.23,-.47,1.49)],.012,seam,"neck")
     eyes=[]
     for sign,suf in [(-1,"L"),(1,"R")]:
-        orb("Eye_socket_"+suf,(sign*.118,-.485,2.265),(.083,.027,.059),skin2,"head")
-        eye=orb("Eye_"+suf,(sign*.118,-.498,2.265),(.054,.022,.039),white,"head",24,16)
-        orb("Iris_"+suf,(sign*.118,-.520,2.263),(.024,.012,.027),iris,"head",20,12)
-        stroke("Upper_eyelid_"+suf,[(sign*.055,-.515,2.265),(sign*.08,-.525,2.295),(sign*.118,-.526,2.302),(sign*.155,-.525,2.295),(sign*.18,-.515,2.265)],.010,skin2)
-        stroke("Lower_eyelid_"+suf,[(sign*.06,-.515,2.246),(sign*.118,-.523,2.235),(sign*.176,-.515,2.246)],.007,seam)
-        orb("Pupil_"+suf,(sign*.118,-.531,2.263),(.011,.007,.015),pupil,"head",16,10)
-        orb("Eye_glint_"+suf,(sign*.125,-.539,2.275),(.006,.004,.007),white,"head",12,8)
-        line("Brow_"+suf,[(sign*.175,-.505,2.335),(sign*.12,-.520,2.355),(sign*.065,-.505,2.335)],.013,shadow)
-        eyes.append(eye)
+        orb("Eye_socket_"+suf,(sign*.118,-.485,2.265),(.086,.027,.062),skin2,"head")
+        eye=orb("Eye_"+suf,(sign*.118,-.498,2.265),(.061,.022,.043),white,"head",28,18)
+        iris_obj=orb("Iris_"+suf,(sign*.118,-.520,2.263),(.029,.013,.031),iris,"head",24,16)
+        upper_lid=stroke("Upper_eyelid_"+suf,[(sign*.052,-.515,2.265),(sign*.078,-.525,2.295),(sign*.118,-.526,2.302),(sign*.158,-.525,2.295),(sign*.184,-.515,2.265)],.009,skin2)
+        lower_lid=stroke("Lower_eyelid_"+suf,[(sign*.055,-.515,2.246),(sign*.118,-.523,2.235),(sign*.181,-.515,2.246)],.006,seam)
+        pupil_obj=orb("Pupil_"+suf,(sign*.118,-.532,2.263),(.014,.007,.020),pupil,"head",20,12)
+        glint_obj=orb("Eye_glint_"+suf,(sign*.128,-.541,2.277),(.008,.004,.009),white,"head",12,8)
+        line("Brow_"+suf,[(sign*.175,-.505,2.335),(sign*.12,-.520,2.355),(sign*.065,-.505,2.335)],.011,shadow)
+        # Blink the complete eye assembly together; leaving irises/pupils unscaled
+        # was the source of the detached, uncanny-looking eyes in the render.
+        eyes.extend([eye, iris_obj, pupil_obj, glint_obj, upper_lid, lower_lid])
         orb("Ear_"+suf,(sign*.295,-.34,2.15),(.060,.075,.105),skin2,"head",20,12)
         orb("Ear_inner_"+suf,(sign*.314,-.407,2.15),(.022,.018,.060),skin,"head",16,10)
         stroke("Brow_detail_"+suf,[(sign*.18,-.51,2.335),(sign*.12,-.531,2.355),(sign*.06,-.51,2.335)],.012,shadow)
