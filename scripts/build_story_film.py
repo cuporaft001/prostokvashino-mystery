@@ -249,17 +249,19 @@ def profile_key(profile):
     return f"{profile['action']}__{profile['emotion']}"
 
 def actor_layout(count):
-    """Return evenly spaced actor centers and per-actor bounds for any cast size."""
+    """Cinema-scale framing: characters must read clearly at 1080p."""
     count = int(count)
     if count < 1:
         return [], 0, 0
     if count == 1:
-        return [0.50], 680, 790
+        return [0.50], 1040, 1030
     if count == 2:
-        return [0.32, 0.68], 520, 650
-    centers = [0.12 + 0.76 * index / (count - 1) for index in range(count)]
-    max_width = min(420, max(160, int(W * 0.72 / count)))
-    return centers, max_width, 540
+        return [0.29, 0.71], 790, 970
+    if count == 3:
+        return [0.18, 0.50, 0.82], 590, 900
+    centers = [0.10 + 0.80 * index / (count - 1) for index in range(count)]
+    max_width = min(500, max(300, int(W * 0.80 / count)))
+    return centers, max_width, 850
 
 def compose(scene):
     location = scene["location"]
@@ -273,19 +275,50 @@ def compose(scene):
     seed = int(hashlib.sha256(str(scene["index"]).encode()).hexdigest()[:8], 16)
     rng = random.Random(seed)
     text = scene["description"].lower()
+    fx_layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    fx_draw = ImageDraw.Draw(fx_layer, "RGBA")
     if any(x in text for x in ("энерги", "аномал", "посох", "разлом", "светящ")):
-        cx, cy = int(W * .52), int(H * .43)
-        for radius, alpha in ((230, 18), (150, 25), (72, 38)):
-            draw.ellipse((cx-radius, cy-radius, cx+radius, cy+radius), fill=(76,214,220,alpha))
-        for _ in range(100):
-            x, y = rng.gauss(cx, 210), rng.gauss(cy, 180)
-            r = rng.choice((2,3,5,7))
-            draw.ellipse((x-r,y-r,x+r,y+r), fill=(142,245,239,rng.randint(65,180)))
+        # Replace the crude solid cyan disc with a restrained layered anomaly:
+        # soft volumetric glow, fine orbit filaments and individually-sized sparks.
+        cx, cy = int(W * (.48 + rng.uniform(-.06, .06))), int(H * (.43 + rng.uniform(-.05, .05)))
+        glow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        gd = ImageDraw.Draw(glow, "RGBA")
+        gd.ellipse((cx-260, cy-230, cx+260, cy+230), fill=(73, 198, 218, 48))
+        glow = glow.filter(ImageFilter.GaussianBlur(92))
+        fx_layer = Image.alpha_composite(fx_layer, glow)
+        fx_draw = ImageDraw.Draw(fx_layer, "RGBA")
+        for radius, alpha, width in ((150, 95, 2), (194, 58, 1), (228, 34, 1)):
+            box = (cx-radius, cy-radius*.78, cx+radius, cy+radius*.78)
+            fx_draw.arc(box, start=12 + seed % 70, end=292 + seed % 50, fill=(150, 236, 245, alpha), width=width)
+        for _ in range(72):
+            angle = rng.random() * math.tau
+            radius = rng.uniform(78, 260)
+            x, y = cx + math.cos(angle)*radius, cy + math.sin(angle)*radius*.76
+            r = rng.choice((1, 1, 2, 3))
+            alpha = rng.randint(55, 175)
+            fx_draw.ellipse((x-r, y-r, x+r, y+r), fill=(185, 245, 248, alpha))
+        for _ in range(12):
+            x, y = rng.uniform(cx-260, cx+260), rng.uniform(cy-190, cy+190)
+            fx_draw.line((x-18, y+7, x, y, x+24, y-12), fill=(172, 238, 246, 85), width=1)
     if any(x in text for x in ("зим", "снег", "метел", "снегуроч", "дед мороз")):
-        for _ in range(220):
-            x, y = rng.randrange(W), rng.randrange(H)
-            r = rng.choice((1,2,3))
-            draw.ellipse((x-r,y-r,x+r,y+r), fill=(255,255,255,rng.randint(80,190)))
+        # Three depth planes; tiny distant flakes and a few soft foreground flakes.
+        for plane, amount in ((0, 150), (1, 95), (2, 34)):
+            for _ in range(amount):
+                x, y = rng.randrange(W), rng.randrange(H)
+                r = (1, 2) if plane == 0 else ((2, 3) if plane == 1 else (3, 5))
+                size = rng.choice(r)
+                alpha = rng.randint(35, 105) if plane == 0 else rng.randint(55, 145)
+                fx_draw.ellipse((x-size, y-size, x+size, y+size), fill=(242, 249, 255, alpha))
+    # Subtle edge falloff adds depth without crushing the original artwork.
+    vignette = Image.new("L", (W, H), 0)
+    vd = ImageDraw.Draw(vignette)
+    for inset in range(0, 330, 18):
+        alpha = int(2 + (inset / 330) ** 2 * 13)
+        vd.rectangle((inset, inset*.55, W-inset, H-inset*.55), outline=alpha, width=18)
+    shade = Image.new("RGBA", (W, H), (4, 9, 18, 0))
+    shade.putalpha(vignette)
+    fx_layer = Image.alpha_composite(fx_layer, shade)
+    bg = Image.alpha_composite(bg, fx_layer)
     # Character layers are rendered later from Blender armature rigs as animated RGBA sequences.
     # Never paste source sheets here: some legacy holiday sheets contain a baked checkerboard.
     cast_layer = Image.new("RGBA", (W,H), (0,0,0,0))
@@ -659,7 +692,7 @@ def render_location_clip(background, actor_profiles, destination, duration, seed
         count = len(profiles)
         centers, max_w, max_h = actor_layout(count)
         if closeup and count == 1:
-            max_w, max_h = 1050, 1030
+            max_w, max_h = 1320, 1060
         current = "bg"
         for index, profile in enumerate(profiles):
             actor_id = profile["actor_id"]
