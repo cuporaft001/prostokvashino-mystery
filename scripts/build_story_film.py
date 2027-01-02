@@ -29,7 +29,7 @@ RIG_RENDER_FPS = 12
 RIG_RENDER_WORKERS = 2
 RIG_RENDER_ENGINE = "BLENDER_EEVEE"
 RIG_RENDER_VERSION = "eevee-low-samples-v2"
-RIG_RENDER_BUDGET_SECONDS = 3.5 * 60 * 60
+RIG_RENDER_BUDGET_SECONDS = 5.25 * 60 * 60
 FRAME_END = 96
 
 CHAR_MAP = {
@@ -538,7 +538,7 @@ def render_actor_rigs():
         estimated_seconds = planned_frames * benchmark_seconds_per_frame * 1.35 / RIG_RENDER_WORKERS
         if estimated_seconds > RIG_RENDER_BUDGET_SECONDS:
             raise RuntimeError(
-                "Character render plan exceeds the 3.5-hour safety budget even at 4 fps: "
+                "Character render plan exceeds the 5.25-hour safety budget even at 4 fps: "
                 f"{estimated_seconds / 3600:.2f}h predicted from the measured EEVEE benchmark. "
                 "Refusing to start a render that cannot reliably finish within the Actions job."
             )
