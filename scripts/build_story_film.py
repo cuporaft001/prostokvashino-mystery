@@ -248,6 +248,19 @@ def camera_move_for(scene):
 def profile_key(profile):
     return f"{profile['action']}__{profile['emotion']}"
 
+def actor_layout(count):
+    """Return evenly spaced actor centers and per-actor bounds for any cast size."""
+    count = int(count)
+    if count < 1:
+        return [], 0, 0
+    if count == 1:
+        return [0.50], 680, 790
+    if count == 2:
+        return [0.32, 0.68], 520, 650
+    centers = [0.12 + 0.76 * index / (count - 1) for index in range(count)]
+    max_width = min(420, max(160, int(W * 0.72 / count)))
+    return centers, max_width, 540
+
 def compose(scene):
     location = scene["location"]
     source = LOCATIONS / f"{location}.png"
@@ -568,7 +581,7 @@ def render_actor_rigs():
                 "status": "character_pass_completed", "completed_passes": completed,
                 "total_passes": len(tasks), "actor": task["actor_id"], "kind": task["kind"],
                 "timeline_frames": task["timeline_frames"], "rendered_frames": task["sampled_frames"],
-                "render_fps": RIG_RENDER_FPS,
+                "render_fps": task["render_fps"],
             }, ensure_ascii=False), flush=True)
 
     manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
@@ -589,9 +602,8 @@ def render_actor_rigs():
                 raise RuntimeError(f"{actor_id}: transparent acting frame contains no visible pixels")
             actor = actor.crop(bbox)
             count = len(profiles)
-            max_w, max_h = ((680, 790) if count == 1 else ((520, 650) if count == 2 else (420, 540)))
+            centers, max_w, max_h = actor_layout(count)
             actor.thumbnail((max_w, max_h), Image.Resampling.LANCZOS)
-            centers = [0.50] if count == 1 else ([0.32, 0.68] if count == 2 else [0.18, 0.50, 0.82])
             x = int(W * centers[index] - actor.width / 2)
             y = H - actor.height - 26
             canvas.alpha_composite(actor, (x, y))
@@ -645,11 +657,9 @@ def render_location_clip(background, actor_profiles, destination, duration, seed
         filters.append("[bg]format=yuv420p[vout]")
     else:
         count = len(profiles)
+        centers, max_w, max_h = actor_layout(count)
         if closeup and count == 1:
             max_w, max_h = 1050, 1030
-        else:
-            max_w, max_h = ((680, 790) if count == 1 else ((520, 650) if count == 2 else (420, 540)))
-        centers = [0.50] if count == 1 else ([0.32, 0.68] if count == 2 else [0.18, 0.50, 0.82])
         current = "bg"
         for index, profile in enumerate(profiles):
             actor_id = profile["actor_id"]

@@ -79,6 +79,15 @@ for scene_index, line in dialogue_lines:
         raise SystemExit(f"Incomplete character dialogue metadata in scene {scene_index}: {line}")
 if not actors:
     raise SystemExit("Screenplay did not resolve any character rigs")
+
+for cast_size in range(1, 9):
+    centers, max_width, max_height = module.actor_layout(cast_size)
+    if len(centers) != cast_size or any(not 0.0 < x < 1.0 for x in centers):
+        raise SystemExit(f"Actor layout produced invalid centers for cast size {cast_size}: {centers}")
+    if centers != sorted(centers) or max_width < 1 or max_height < 1:
+        raise SystemExit(f"Actor layout is not ordered or has invalid bounds for cast size {cast_size}")
+if len(module.actor_layout(4)[0]) != 4:
+    raise SystemExit("Four-character ensemble placement is not supported")
 missing_rigs = [actor_id for actor_id in actors if actor_id not in module.RIG_FILES or not (ROOT / module.RIG_FILES[actor_id]).is_file()]
 if missing_rigs:
     raise SystemExit(f"Missing Blender character rigs: {missing_rigs}")
