@@ -760,8 +760,8 @@ def render_studio_clip(background, presenter_pattern, destination, duration, see
     vf = (
         f"[0:v]scale=2000:1125:force_original_aspect_ratio=increase,crop=2000:1125,"
         f"zoompan=z='{zoom}':x='{x_expr}':y='{y_expr}':d=1:s=1920x1080:fps=24[bg];"
-        f"[1:v]format=rgba,scale=720:1080[host];"
-        f"[bg][host]overlay=x=1200:y=0:shortest=1,format=yuv420p[v]"
+        f"[1:v]format=rgba,scale=900:1350[host];"
+        f"[bg][host]overlay=x=960:y=-55:shortest=1,format=yuv420p[v]"
     )
     run([
         "ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
